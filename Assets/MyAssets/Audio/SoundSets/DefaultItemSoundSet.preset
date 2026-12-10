@@ -1,0 +1,268 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!181963792 &2655988077585873504
+Preset:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: DefaultItemSoundSet
+  m_TargetType:
+    m_NativeTypeID: 114
+    m_ManagedTypePPtr: {fileID: 11500000, guid: 623db75d86c28c94a8f31054e96f966d, type: 3}
+    m_ManagedTypeFallback: 
+  m_Properties:
+  - target: {fileID: 0}
+    propertyPath: m_Enabled
+    value: 1
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: m_EditorHideFlags
+    value: 0
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: m_EditorClassIdentifier
+    value: Assembly-CSharp::StarterAssets.ItemSoundSet
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: PickUp.Sound.Clips.Array.size
+    value: 1
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: 'PickUp.Sound.Clips.Array.data[0]'
+    value: 
+    objectReference: {fileID: 8300000, guid: e2bedf77dc85cde489b7c2aa9708f2b0, type: 3}
+  - target: {fileID: 0}
+    propertyPath: PickUp.Sound.Volume
+    value: 1
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: PickUp.Sound.MinPitch
+    value: 0.95
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: PickUp.Sound.MaxPitch
+    value: 1.05
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: PickUp.IfEmptyUse
+    value: -1
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: Drop.Sound.Clips.Array.size
+    value: 1
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: 'Drop.Sound.Clips.Array.data[0]'
+    value: 
+    objectReference: {fileID: 8300000, guid: f38d93fed2a03a44797f07bc9c685854, type: 3}
+  - target: {fileID: 0}
+    propertyPath: Drop.Sound.Volume
+    value: 1
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: Drop.Sound.MinPitch
+    value: 0.95
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: Drop.Sound.MaxPitch
+    value: 1.05
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: Drop.IfEmptyUse
+    value: 0
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: Throw.Sound.Clips.Array.size
+    value: 8
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: 'Throw.Sound.Clips.Array.data[0]'
+    value: 
+    objectReference: {fileID: 8300000, guid: c0a8365eb24dcb144806033b9cc724f2, type: 3}
+  - target: {fileID: 0}
+    propertyPath: 'Throw.Sound.Clips.Array.data[1]'
+    value: 
+    objectReference: {fileID: 8300000, guid: 61a562d991402b64b8537acf34b77a83, type: 3}
+  - target: {fileID: 0}
+    propertyPath: 'Throw.Sound.Clips.Array.data[2]'
+    value: 
+    objectReference: {fileID: 8300000, guid: 34d74c107ae340346bfdacd23463e6d1, type: 3}
+  - target: {fileID: 0}
+    propertyPath: 'Throw.Sound.Clips.Array.data[3]'
+    value: 
+    objectReference: {fileID: 8300000, guid: 51b25a9b1228ce8418eb75451e1da795, type: 3}
+  - target: {fileID: 0}
+    propertyPath: 'Throw.Sound.Clips.Array.data[4]'
+    value: 
+    objectReference: {fileID: 8300000, guid: a06de4bb904c87740aa872c47a734bf0, type: 3}
+  - target: {fileID: 0}
+    propertyPath: 'Throw.Sound.Clips.Array.data[5]'
+    value: 
+    objectReference: {fileID: 8300000, guid: ef56d3156998ef441bc6bcca2994c06d, type: 3}
+  - target: {fileID: 0}
+    propertyPath: 'Throw.Sound.Clips.Array.data[6]'
+    value: 
+    objectReference: {fileID: 8300000, guid: 4209f2ddd0798e841aaf952b0ff892f8, type: 3}
+  - target: {fileID: 0}
+    propertyPath: 'Throw.Sound.Clips.Array.data[7]'
+    value: 
+    objectReference: {fileID: 8300000, guid: bc8582729c167314b9bd09e92638c281, type: 3}
+  - target: {fileID: 0}
+    propertyPath: Throw.Sound.Volume
+    value: 1
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: Throw.Sound.MinPitch
+    value: 0.95
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: Throw.Sound.MaxPitch
+    value: 1.05
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: Throw.IfEmptyUse
+    value: 0
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: Use.Sound.Clips.Array.size
+    value: 4
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: 'Use.Sound.Clips.Array.data[0]'
+    value: 
+    objectReference: {fileID: 8300000, guid: 2c2c440cc94226f4095cc6cf99b412c7, type: 3}
+  - target: {fileID: 0}
+    propertyPath: 'Use.Sound.Clips.Array.data[1]'
+    value: 
+    objectReference: {fileID: 8300000, guid: f7abb7a75f8bfdf49bb4aeda8062b7bf, type: 3}
+  - target: {fileID: 0}
+    propertyPath: 'Use.Sound.Clips.Array.data[2]'
+    value: 
+    objectReference: {fileID: 8300000, guid: 0de662adc554c3e49967e8bd31543a80, type: 3}
+  - target: {fileID: 0}
+    propertyPath: 'Use.Sound.Clips.Array.data[3]'
+    value: 
+    objectReference: {fileID: 8300000, guid: 8a8572e16a533f0458757ad5aa1937d5, type: 3}
+  - target: {fileID: 0}
+    propertyPath: Use.Sound.Volume
+    value: 1
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: Use.Sound.MinPitch
+    value: 0.95
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: Use.Sound.MaxPitch
+    value: 1.05
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: Use.IfEmptyUse
+    value: -1
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: Impact.Sound.Clips.Array.size
+    value: 5
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: 'Impact.Sound.Clips.Array.data[0]'
+    value: 
+    objectReference: {fileID: 8300000, guid: 9cfc342d4c7282a44b9291f88dc39e9a, type: 3}
+  - target: {fileID: 0}
+    propertyPath: 'Impact.Sound.Clips.Array.data[1]'
+    value: 
+    objectReference: {fileID: 8300000, guid: 4c055c1712a5fe74b8c23ed9762e1bbc, type: 3}
+  - target: {fileID: 0}
+    propertyPath: 'Impact.Sound.Clips.Array.data[2]'
+    value: 
+    objectReference: {fileID: 8300000, guid: da6771f15eece6b4ebda21c74374b3b1, type: 3}
+  - target: {fileID: 0}
+    propertyPath: 'Impact.Sound.Clips.Array.data[3]'
+    value: 
+    objectReference: {fileID: 8300000, guid: 4c20aca8223d3b74a9919302295be6fa, type: 3}
+  - target: {fileID: 0}
+    propertyPath: 'Impact.Sound.Clips.Array.data[4]'
+    value: 
+    objectReference: {fileID: 8300000, guid: 3eea1756f17162a44845f72409dc7a6a, type: 3}
+  - target: {fileID: 0}
+    propertyPath: Impact.Sound.Volume
+    value: 1
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: Impact.Sound.MinPitch
+    value: 0.95
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: Impact.Sound.MaxPitch
+    value: 1.05
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: Impact.IfEmptyUse
+    value: -1
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: Consuming.Sound.Clips.Array.size
+    value: 1
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: 'Consuming.Sound.Clips.Array.data[0]'
+    value: 
+    objectReference: {fileID: 8300000, guid: 76d1bd5e37e036a448894d7302b5da28, type: 3}
+  - target: {fileID: 0}
+    propertyPath: Consuming.Sound.Volume
+    value: 1
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: Consuming.Sound.MinPitch
+    value: 0.95
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: Consuming.Sound.MaxPitch
+    value: 1.05
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: Consuming.IfEmptyUse
+    value: -1
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: Consumed.Sound.Clips.Array.size
+    value: 1
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: 'Consumed.Sound.Clips.Array.data[0]'
+    value: 
+    objectReference: {fileID: 8300000, guid: 15579d40c5ccfc347926a3858e405b26, type: 3}
+  - target: {fileID: 0}
+    propertyPath: Consumed.Sound.Volume
+    value: 1
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: Consumed.Sound.MinPitch
+    value: 0.95
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: Consumed.Sound.MaxPitch
+    value: 1.05
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: Consumed.IfEmptyUse
+    value: -1
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: ImpactMinSpeed
+    value: 1.5
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: ImpactFullVolumeSpeed
+    value: 6
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: ImpactCooldown
+    value: 0.12
+    objectReference: {fileID: 0}
+  m_ExcludedProperties: []
+  m_CoupledType:
+    m_NativeTypeID: 0
+    m_ManagedTypePPtr: {fileID: 0}
+    m_ManagedTypeFallback: 
+  m_CoupledProperties: []

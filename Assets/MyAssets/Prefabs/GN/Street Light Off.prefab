@@ -1,0 +1,111 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &1372998075421003909
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1288937081425297482, guid: f46a750b6f2a7c7489d5502b455a987a, type: 3}
+      propertyPath: m_VersionIndex
+      value: 1351
+      objectReference: {fileID: 0}
+    - target: {fileID: 1484090952714717686, guid: f46a750b6f2a7c7489d5502b455a987a, type: 3}
+      propertyPath: m_VersionIndex
+      value: 1128
+      objectReference: {fileID: 0}
+    - target: {fileID: 1666494049141002831, guid: f46a750b6f2a7c7489d5502b455a987a, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0ad642b17438bce46b41802d80aa2b47, type: 2}
+    - target: {fileID: 4229067011001465301, guid: f46a750b6f2a7c7489d5502b455a987a, type: 3}
+      propertyPath: m_VersionIndex
+      value: 987
+      objectReference: {fileID: 0}
+    - target: {fileID: 4501028332761339447, guid: f46a750b6f2a7c7489d5502b455a987a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -26.6875
+      objectReference: {fileID: 0}
+    - target: {fileID: 4501028332761339447, guid: f46a750b6f2a7c7489d5502b455a987a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 7.500264
+      objectReference: {fileID: 0}
+    - target: {fileID: 4501028332761339447, guid: f46a750b6f2a7c7489d5502b455a987a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 99.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 4501028332761339447, guid: f46a750b6f2a7c7489d5502b455a987a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.00016261435
+      objectReference: {fileID: 0}
+    - target: {fileID: 4501028332761339447, guid: f46a750b6f2a7c7489d5502b455a987a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.9238795
+      objectReference: {fileID: 0}
+    - target: {fileID: 4501028332761339447, guid: f46a750b6f2a7c7489d5502b455a987a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.0000673571
+      objectReference: {fileID: 0}
+    - target: {fileID: 4501028332761339447, guid: f46a750b6f2a7c7489d5502b455a987a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.38268363
+      objectReference: {fileID: 0}
+    - target: {fileID: 4501028332761339447, guid: f46a750b6f2a7c7489d5502b455a987a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 179.986
+      objectReference: {fileID: 0}
+    - target: {fileID: 4501028332761339447, guid: f46a750b6f2a7c7489d5502b455a987a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: -45
+      objectReference: {fileID: 0}
+    - target: {fileID: 4501028332761339447, guid: f46a750b6f2a7c7489d5502b455a987a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: -0.014007568
+      objectReference: {fileID: 0}
+    - target: {fileID: 5657145826069676013, guid: f46a750b6f2a7c7489d5502b455a987a, type: 3}
+      propertyPath: m_VersionIndex
+      value: 1214
+      objectReference: {fileID: 0}
+    - target: {fileID: 5947785229440794911, guid: f46a750b6f2a7c7489d5502b455a987a, type: 3}
+      propertyPath: m_VersionIndex
+      value: 1214
+      objectReference: {fileID: 0}
+    - target: {fileID: 6413135325560749305, guid: f46a750b6f2a7c7489d5502b455a987a, type: 3}
+      propertyPath: m_VersionIndex
+      value: 1233
+      objectReference: {fileID: 0}
+    - target: {fileID: 7027698463795233389, guid: f46a750b6f2a7c7489d5502b455a987a, type: 3}
+      propertyPath: m_VersionIndex
+      value: 1252
+      objectReference: {fileID: 0}
+    - target: {fileID: 7478894864239871056, guid: f46a750b6f2a7c7489d5502b455a987a, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7973703382275200476, guid: f46a750b6f2a7c7489d5502b455a987a, type: 3}
+      propertyPath: m_VersionIndex
+      value: 1601
+      objectReference: {fileID: 0}
+    - target: {fileID: 7973703382275200476, guid: f46a750b6f2a7c7489d5502b455a987a, type: 3}
+      propertyPath: m_SelectedEdges.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7973703382275200476, guid: f46a750b6f2a7c7489d5502b455a987a, type: 3}
+      propertyPath: m_SelectedFaces.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7973703382275200476, guid: f46a750b6f2a7c7489d5502b455a987a, type: 3}
+      propertyPath: m_SelectedVertices.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8660998158978997309, guid: f46a750b6f2a7c7489d5502b455a987a, type: 3}
+      propertyPath: m_Name
+      value: Street Light Off
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f46a750b6f2a7c7489d5502b455a987a, type: 3}

@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 623db75d86c28c94a8f31054e96f966d, type: 3}
+  m_Name: PoopItemSounds
+  m_EditorClassIdentifier: Assembly-CSharp::StarterAssets.ItemSoundSet
+  PickUp:
+    Sound:
+      Clips:
+      - {fileID: 8300000, guid: fe07a06bf2ecf1f4680517ca91cb558d, type: 3}
+      Volume: 1
+      MinPitch: 0.95
+      MaxPitch: 1.05
+    IfEmptyUse: -1
+  Drop:
+    Sound:
+      Clips:
+      - {fileID: 8300000, guid: 44c84744842d32745b79e7cbf3a70c3c, type: 3}
+      Volume: 1
+      MinPitch: 0.95
+      MaxPitch: 1.05
+    IfEmptyUse: 0
+  Throw:
+    Sound:
+      Clips:
+      - {fileID: 8300000, guid: c0a8365eb24dcb144806033b9cc724f2, type: 3}
+      - {fileID: 8300000, guid: 61a562d991402b64b8537acf34b77a83, type: 3}
+      - {fileID: 8300000, guid: 34d74c107ae340346bfdacd23463e6d1, type: 3}
+      - {fileID: 8300000, guid: 51b25a9b1228ce8418eb75451e1da795, type: 3}
+      - {fileID: 8300000, guid: a06de4bb904c87740aa872c47a734bf0, type: 3}
+      - {fileID: 8300000, guid: ef56d3156998ef441bc6bcca2994c06d, type: 3}
+      - {fileID: 8300000, guid: 4209f2ddd0798e841aaf952b0ff892f8, type: 3}
+      - {fileID: 8300000, guid: bc8582729c167314b9bd09e92638c281, type: 3}
+      Volume: 1
+      MinPitch: 0.95
+      MaxPitch: 1.05
+    IfEmptyUse: 0
+  Use:
+    Sound:
+      Clips: []
+      Volume: 1
+      MinPitch: 0.95
+      MaxPitch: 1.05
+    IfEmptyUse: -1
+  Impact:
+    Sound:
+      Clips:
+      - {fileID: 8300000, guid: 76dfac13f21e99840b45e8a2a6645913, type: 3}
+      - {fileID: 8300000, guid: 3faf040f7b998664b9b52dec8c13574b, type: 3}
+      - {fileID: 8300000, guid: ffad58a417ace7c47a1cb0e3b9c7cc89, type: 3}
+      - {fileID: 8300000, guid: 8674de85bc5c9d348b0a922f575b8eb9, type: 3}
+      Volume: 1
+      MinPitch: 0.95
+      MaxPitch: 1.05
+    IfEmptyUse: -1
+  Consuming:
+    Sound:
+      Clips:
+      - {fileID: 8300000, guid: 76d1bd5e37e036a448894d7302b5da28, type: 3}
+      Volume: 1
+      MinPitch: 0.95
+      MaxPitch: 1.05
+    IfEmptyUse: -1
+  Consumed:
+    Sound:
+      Clips:
+      - {fileID: 8300000, guid: 15579d40c5ccfc347926a3858e405b26, type: 3}
+      Volume: 1
+      MinPitch: 0.95
+      MaxPitch: 1.05
+    IfEmptyUse: -1
+  ImpactMinSpeed: 1.5
+  ImpactFullVolumeSpeed: 6
+  ImpactCooldown: 0.12

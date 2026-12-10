@@ -1,0 +1,106 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &1788136946918037442
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 464925291592564288, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 1e61ef7d893e7a1478b938ea2b5a7b8f, type: 2}
+    - target: {fileID: 498687802341617158, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
+      propertyPath: ItemName
+      value: Tip of the Day
+      objectReference: {fileID: 0}
+    - target: {fileID: 5631039596277013798, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
+      propertyPath: PrefabId
+      value: 3dc5ba84853a41d429af12fff0050c43
+      objectReference: {fileID: 0}
+    - target: {fileID: 6458156614722838934, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
+      propertyPath: m_Name
+      value: TipOfTheDay
+      objectReference: {fileID: 0}
+    - target: {fileID: 7403218608469683084, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
+      propertyPath: m_text
+      value: '<b>TIP OF THE DAY</b>
+
+        <size=70%>Day 2</size>
+
+
+        The
+        tip goes here.'
+      objectReference: {fileID: 0}
+    - target: {fileID: 8122309324143555355, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8122309324143555355, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8122309324143555355, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8122309324143555355, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8122309324143555355, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8122309324143555355, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8122309324143555355, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8122309324143555355, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8122309324143555355, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8122309324143555355, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8844206918847829407, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 8173174588734895477, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6458156614722838934, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7228015966660257152}
+  m_SourcePrefab: {fileID: 100100000, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
+--- !u!1 &4706057295361603156 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6458156614722838934, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
+  m_PrefabInstance: {fileID: 1788136946918037442}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7228015966660257152
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4706057295361603156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b02f67ddd03aedf4fbdec193c26e7824, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StarterAssets.TipNote

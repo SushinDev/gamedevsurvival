@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &4153173374005365834
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 27193283033951943, guid: afcdf7e857e2cb0449d503d77a76527d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -132.9375
+      objectReference: {fileID: 0}
+    - target: {fileID: 27193283033951943, guid: afcdf7e857e2cb0449d503d77a76527d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 16.125004
+      objectReference: {fileID: 0}
+    - target: {fileID: 27193283033951943, guid: afcdf7e857e2cb0449d503d77a76527d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 251.91331
+      objectReference: {fileID: 0}
+    - target: {fileID: 27193283033951943, guid: afcdf7e857e2cb0449d503d77a76527d, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 27193283033951943, guid: afcdf7e857e2cb0449d503d77a76527d, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.70710677
+      objectReference: {fileID: 0}
+    - target: {fileID: 27193283033951943, guid: afcdf7e857e2cb0449d503d77a76527d, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 27193283033951943, guid: afcdf7e857e2cb0449d503d77a76527d, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 27193283033951943, guid: afcdf7e857e2cb0449d503d77a76527d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: -90
+      objectReference: {fileID: 0}
+    - target: {fileID: 27193283033951943, guid: afcdf7e857e2cb0449d503d77a76527d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 27193283033951943, guid: afcdf7e857e2cb0449d503d77a76527d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 804821109931488381, guid: afcdf7e857e2cb0449d503d77a76527d, type: 3}
+      propertyPath: m_Name
+      value: BigCrate_Cardboard Variant
+      objectReference: {fileID: 0}
+    - target: {fileID: 3584980654917373076, guid: afcdf7e857e2cb0449d503d77a76527d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 6d32fbfbb4f21e04fbe2dd20e4ee3ac1, type: 2}
+    - target: {fileID: 5317711560225104142, guid: afcdf7e857e2cb0449d503d77a76527d, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6900618325161662412, guid: afcdf7e857e2cb0449d503d77a76527d, type: 3}
+      propertyPath: m_LODs.Array.data[0].renderers.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6900618325161662412, guid: afcdf7e857e2cb0449d503d77a76527d, type: 3}
+      propertyPath: m_LODs.Array.data[0].renderers.Array.data[0].renderer
+      value: 
+      objectReference: {fileID: 7359360579514611930}
+    - target: {fileID: 6900618325161662412, guid: afcdf7e857e2cb0449d503d77a76527d, type: 3}
+      propertyPath: m_LODs.Array.data[0].renderers.Array.data[1].renderer
+      value: 
+      objectReference: {fileID: 604434272640303326}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: afcdf7e857e2cb0449d503d77a76527d, type: 3}
+--- !u!23 &604434272640303326 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 3584980654917373076, guid: afcdf7e857e2cb0449d503d77a76527d, type: 3}
+  m_PrefabInstance: {fileID: 4153173374005365834}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &7359360579514611930 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 6882268074067129488, guid: afcdf7e857e2cb0449d503d77a76527d, type: 3}
+  m_PrefabInstance: {fileID: 4153173374005365834}
+  m_PrefabAsset: {fileID: 0}

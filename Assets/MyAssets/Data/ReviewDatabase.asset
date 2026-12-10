@@ -1,0 +1,1418 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97c11ea5649bc4d40aad7ef937bb6691, type: 3}
+  m_Name: ReviewDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::StarterAssets.ReviewDatabase
+  GoodReviews:
+  - I've never seen *a Game Noun* in real life but *Game Title* has me ready to *Game
+    Verb* the first one I see! *Positive Expletive*!
+  - I played *Game Title* for so long, it had me dreaming about *Game Plural Noun*
+    in my sleep. Not just *Game Gerund* them but also *Gerund*! In *a Positive Adjective*
+    way.
+  - I was so addicted to *Game Title* I found myself trying to *Game Verb* in real
+    life. I couldn't find any *Game Plural Noun* to try it on though and had to settle
+    for *Game Gerund* *LivingThings*.
+  - I mean this in the best way, but *Game Title*'s *Game Gerund* mechanic really
+    reminds me of a trick my *Person* could do. And the *Game Noun* is just *Positive
+    Adjective*!
+  - I've always had a strong urge to *Game Verb* *A Game Noun* in real life but felt
+    it was socially unacceptable, so when I saw *Game Title* I absolutely lost my
+    *Fluid*!
+  - Last week my *Body Part* stopped working and I never thought I would be happy
+    again. But then I got *Game Title*. I still can't *Verb* in real life but at
+    least I can *Positive Adverb* *Game Verb* virtual *Game Plural Noun*. *Positive
+    Expletive*!
+  AverageReviews:
+  - I felt the *Game Gerund* was lacking, but the fact that you could do it to *Game
+    Plural Noun* is really *positive adjective* and kind of makes up for it. If they
+    add *plural noun* or *gerund* in *Game Title* 2, it would be a hit!
+  - It's really cool that you can *Game Verb* *Game Plural Noun* in *Game Title*,
+    but I thought it was a missed opportunity that you couldn't *Game Verb* *LivingThings*
+    as well. Needs some *activity* and it would be *positive adjective*.
+  - I feel *negative adverb* misled that *Game Title* is about *Game Plural Noun*.
+    I was expecting that you could *Game Verb* *a living thing* instead. As soon
+    as they fix that, this game will be as *Positive Adjective* as I was expecting.
+  - Picked up *Game Title* from *Place* on my way back from *Activity* and it has
+    *Positive Adjective* *Game Gerund*; however, I found the inclusion of *Game Plural
+    Noun* to be *Negative Adjective*.
+  - I found *Game Title* laying around in *place* so I picked it up and tried it.
+    To my surprise, the game was just about *game gerund* *game noun*...that's it.
+    I kept playing, expecting to *goal* to no avail. Literally all you do is *game
+    verb* *game plural noun*.
+  BadReviews:
+  - '*Game Title* is the worst game I''ve ever played. Who even thought to make *a
+    Game Gerund* game featuring *Game Plural Noun*? After I found out the only thing
+    you can do is *Game Verb*, I put the controller down.'
+  - Of all the things the developer could choose to let players *Game Verb*, they
+    chose *Game Plural Noun*. Why not have you *Game Verb* *a noun*? Or *a noun 2*?
+    But no. Instead, it's *a Game Noun*. *Game Title* is *insult*.
+  - I'd rather *Verb* my own *Body Part* than *Game Verb* one more *Game Noun*. *Game
+    Title* is *Insult*.
+  - I bought *Game Title* for my *Person* instead of *a Thing* and I am severely
+    disappointed because *they* started acting out *Game Noun* *Game Gerund* in real
+    life.
+  - Alright, this review has nothing to do with the gameplay of *Game Title*, but
+    I'm pretty sure my copy is *Negative Adjective* because the *Game Plural Noun*
+    are *Gerund* instead of *Game Gerund*.
+  - My copy of *Game Title* arrived covered in *Fluid*. I was looking forward to
+    playing with *Game Plural Noun* but I don't even want to open the game anymore.
+  - The *Game Plural Noun* remind me too much of my *Person*, who actually died of
+    *Game Gerund*. For that reason alone I have to leave a bad review.
+  - I was unable to buy *Game Title* at *Place*; therefore, I am giving it a negative
+    review. But I heard the *Game Gerund* is *Positive Adjective* and the *Game Plural
+    Noun* are *Positive Adjective 2*.
+  - What can be said about *Game Title* that has not already been said about *Proper
+    Place*? The *Game Gerund* mechanic is *Negative Adjective*. *Game Plural Noun*
+    are not enough to make up for it.
+  GoodReviews2:
+  - The moment I saw *Game Character* *Game Gerund* *a Game Noun* on the box cover
+    I knew I had to have *Game Title*. And *positive expletive*, I was right. *Game
+    Gerund* through *Game Location* was unforgettably *positive adjective*.
+  - I always wanted to *Game Verb* things in *Game Location* and this game delivered
+    at every moment. And *Game Character* being the medium for *Game Gerund* *Game
+    Plural Noun* is a *positive adjective* choice.
+  - '*Game Character* *Game Gerund* in *Game Location* bears *a positive adjective*
+    resemblance of my *person* which is all I needed to fall in love with *Game Title*.
+    But, what''s funny is my *person* also likes to *Game Verb* *Game Plural Noun*. '
+  - I came for the *Game Gerund*, but stayed for the *Game Plural Noun*. Running
+    through *Game Location* as *Game Character* was more fun than when I went *Activity*
+    in *Proper Place*.
+  - '*Game Character* reminds me of my *person*, who used to say "*A Game Noun* in
+    the *body part* is worth two in *Game Location*". I never knew what *they* could
+    possibly mean until I played *Game Title*. Unfortunately *they* died from *Game
+    Gerund* but now I have something to remember *them* by.'
+  AverageReviews2:
+  - The portrayal of *Game Location* is so accurate that I am almost certain the
+    developer has lived there before. However, I'm pretty sure *Game Gerund* *Game
+    Plural Noun* is frowned upon there, so I have to deduct points for accuracy.
+    All in all, *Game Title* really makes you feel like *Game Character*.
+  - I found *Game Character* especially *positive adjective*, and the level design
+    of *Game Location* is just...*positive expletive*! But my compliments stop there.
+    When I had to *Game Verb* *a Game Noun* I spit my *food* all over my screen.
+    I should never have had to see that.
+  BadReviews2:
+  - The developer for *Game Title* probably gets all their ideas from their *person*.
+    In what world would *Game Character* ever *Game Verb* *a Game Noun*? I could
+    see *them* *Gerund* *a person 2* but this is just *negative adjective*.
+  - I just have to say, I live in *Game Location* and *Game Title* isn't anywhere
+    close to my lived experience. I've never seen *Game Character* nor has anyone
+    tried to *Game Verb* me, or a *Game Noun* for that matter. Do your research next
+    time.
+  - I booted up *Game Title* to unwind after a long day of *Game Gerund* at *Game
+    Location* only to find that is all you do in the game. And the *Game Noun* reminds
+    me too much of my *person*, who left me for someone that looks like *Game Character*.
+    Needless to say, I am driving to *place* to return this as I write this review.
+  GoodReviews3:
+  - '*Game Title* can only be described as the *Media* of *Game Style* games. The
+    way you *positive adverb* *Game Verb* *game plural noun* inspires me to *Verb*
+    and I will never forget the new love of my life, *Game Character*. My new life
+    goal is to *Game Goal* in *Game Location*.'
+  - 'It took me *a length of time* full of *Game Gerund* to beat *Game Title* and
+    I never want to see a *Game Noun* again. '
+  AverageReviews3: []
+  BadReviews3:
+  - I really had to *negative verb* myself to beat *Game Title*. It took *Game Gerund*
+    all *length of time* and by the time I was finished I was covered in *fluid*,
+    only to see that at the end, you *Game Goal*. If I ever see a *Game Style* *Game
+    Noun* again it will be too soon.
+  GameTitles:
+  - The *Noun* of the *Negative Adjective* *LivingThings*
+  - '*Adjective* *Plural Noun*'
+  - '*Things* of *Proper Place*'
+  - '*Name*''s *Positive Adjective* Adventure'
+  - '*Gerund* *LivingThings*'
+  - '*Negative Adjective* *Body Part* Simulator'
+  - Escape from *Proper Place*
+  - '*Thing* Tycoon'
+  - '*Length of Time* at *Place*'
+  - '*Adjective* *Noun* Deluxe'
+  - Super *Negative Adjective* *Thing*
+  - '*Gerund* with *LivingThings*'
+  - '*LivingThings* aren''t *Positive Adjective*'
+  - Probably *Negative Adjective*
+  - '*Positive Adjective* *Fluid*'
+  - '*Activity* with *Person*'
+  - I have no *Body Part* and I must *Verb*
+  - '*Verb* ''til You *Verb 2*'
+  RandomMechanics: 'fight / fighting
+
+    punch / punching
+
+    kick / kicking
+
+    wrestle
+    / wrestling
+
+    grapple / grappling
+
+    stab / stabbing
+
+    slash / slashing
+
+    attack
+    / attacking
+
+    shoot / shooting
+
+    throw / throwing
+
+    jump / platforming
+
+    climb
+    / climbing
+
+    race / racing
+
+    run from / escaping
+
+    swim / swimming
+
+    ride
+    / riding
+
+    kick-flip / kick-flipping
+
+    dance-off / dancing
+
+    creep /
+    creeping
+
+    sneak / sneaking
+
+    steal / stealing
+
+    hack / hacking
+
+    explore
+    / exploring
+
+    discover / discovering
+
+    deduce / deducting
+
+    loot / looting
+
+    forage
+    / foraging
+
+    gather / gathering
+
+    collect / collecting
+
+    mine / mining
+
+    fish
+    / fishing
+
+    farm / farming
+
+    cook / cooking
+
+    craft / crafting
+
+    build
+    / building
+
+    manage / managing
+
+    plan / planning
+
+    grind / grinding
+
+    date
+    / dating
+
+    marry / marrying
+
+    hug / hugging
+
+    adopt / adopting
+
+    tame
+    / taming
+
+    prank / pranking
+
+    juggle / juggling
+
+    solicit / soliciting
+
+    sue
+    / suing
+
+    consume / consuming
+
+    eat / eating
+
+    drink / drinking
+
+    lick
+    / licking'
+  RandomSubjects: 'wizard / wizards
+
+    witch / witches
+
+    knight / knights
+
+    princess
+    / princesses
+
+    dragon / dragons
+
+    elf / elves
+
+    goblin / goblins
+
+    slime
+    / slimes
+
+    zombie / zombies
+
+    skeleton / skeletons
+
+    ghost / ghosts
+
+    vampire
+    / vampires
+
+    werewolf / werewolves
+
+    demon / demons
+
+    clown / clowns
+
+    robot
+    / robots
+
+    alien / aliens
+
+    spaceship / spaceships
+
+    pirate / pirates
+
+    ninja
+    / ninjas
+
+    samurai / samurai
+
+    cowboy / cowboys
+
+    dinosaur / dinosaurs
+
+    castle
+    / castles
+
+    grandma / grannies
+
+    grandpa / grandads
+
+    mom / mommies
+
+    dad
+    / daddies
+
+    cop / police
+
+    criminal / criminals
+
+    chef / chefs
+
+    landlord
+    / landlords
+
+    neighbor / neighbors
+
+    cat / cats
+
+    puppy / puppies
+
+    rat
+    / rats
+
+    fish / fish
+
+    potato / potatoes
+
+    berry / berries
+
+    pickle
+    / pickles'
+  RandomLocations: 'the sewers
+
+    the city
+
+    the afterlife
+
+    the before times
+
+    a
+    convenience store
+
+    an alley
+
+    a dumpster
+
+    the woods
+
+    an island
+
+    the
+    bathroom
+
+    the grocery store
+
+    my backyard
+
+    my grandma''s house
+
+    my
+    dentist''s office
+
+    the gas station
+
+    the local library
+
+    a parking
+    lot
+
+    a bus stop
+
+    a graveyard
+
+    a crypt
+
+    the beyond
+
+    the outskirts
+
+    the
+    abyss
+
+    neverland'
+  RandomCharacters: 'John Gamedev (he)
+
+    an android (it)
+
+    some guy (he)
+
+    some
+    gal (she)
+
+    a rat (it)
+
+    a witch (she)
+
+    slime (it)
+
+    a cat (it)
+
+    a
+    dog (it)
+
+    a goose (it)
+
+    a detective (they)
+
+    a hitman (they)
+
+    a
+    prince (he)
+
+    a princess (she)
+
+    a vampire (they)
+
+    a wizard (he)
+
+    a
+    knight (he)
+
+    an orphan (they)
+
+    a mom (she)
+
+    a dad (he)'
+  RandomStyles: 'cozy
+
+    retro
+
+    horror
+
+    wholesome
+
+    edgy
+
+    erotic
+
+    cyberpunk
+
+    steampunk
+
+    80''s
+
+    fantasy
+
+    medieval
+
+    dystopian
+
+    utopian
+
+    modern
+
+    futuristic
+
+    historical
+
+    gothic
+
+    eldritch
+
+    tactical
+
+    casual
+
+    anime
+
+    survival
+
+    violent
+
+    comedic
+
+    fast
+    paced
+
+    turn based'
+  RandomGoals: 'win
+
+    escape the island
+
+    save the princess
+
+    pay rent
+
+    become
+    mayor
+
+    just play the game
+
+    survive
+
+    eat everything
+
+    become debt-free
+
+    achieve
+    world domination
+
+    destroy the ring
+
+    go home
+
+    not die
+
+    extract
+
+    grind
+    for loot
+
+    level up
+
+    save a prince
+
+    save a princess
+
+    solve the
+    crime
+
+    solve the mystery'
+  Banks:
+  - Name: =NOUNS===========
+    Words: 
+    Includes: 
+  - Name: Noun
+    Words: 
+    Includes: 'Thing
+
+      LivingThing
+
+      Body Part'
+  - Name: Plural Noun
+    Words: 
+    Includes: 'Things
+
+      LivingThings'
+  - Name: Thing
+    Words: 'toaster
+
+      used car
+
+      college fund
+
+      contraceptive
+
+      robot'
+    Includes: food
+  - Name: Things
+    Words: 'socks
+
+      toasters
+
+      crayons
+
+      batteries
+
+      spoons
+
+      rubber
+      ducks
+
+      college funds
+
+      food
+
+      contraceptives
+
+      robots'
+    Includes: foods
+  - Name: Food
+    Words: 'meatloaf
+
+      pickle
+
+      tuna salad
+
+      casserole
+
+      hot
+      dog
+
+      sandwich'
+    Includes: 
+  - Name: Foods
+    Words: 'meatloaves
+
+      pickles
+
+      tuna salads
+
+      casseroles
+
+      hot
+      dogs
+
+      sandwiches
+
+      nuts'
+    Includes: 
+  - Name: Person
+    Words: 'mom (she)
+
+      dad (he)
+
+      grandma (she)
+
+      grandpa (he)
+
+      uncle
+      (he)
+
+      aunt (she)
+
+      brother (he)
+
+      sister (she)
+
+      son (he)
+
+      daughter
+      (she)
+
+      cousin (they)
+
+      boss (they)
+
+      roommate (they)
+
+      neighbor
+      (they)
+
+      mailman (he)
+
+      dentist (she)
+
+      landlord (he)
+
+      therapist
+      (she)
+
+      parole officer (she)
+
+      chef (he)
+
+      babysitter (she)
+
+      mistress
+      (she)
+
+      cab driver (he)
+
+      AI girlfriend (she)
+
+      AI boyfriend
+      (he)
+
+      stalker (they)
+
+      wife (she)
+
+      husband (he)'
+    Includes: 
+  - Name: People
+    Words: 'parents
+
+      grandparents
+
+      coworkers
+
+      neighbors
+
+      roommates
+
+      in-laws
+
+      nurses
+
+      accountants
+
+      clowns
+
+      firefighters
+
+      lawyers
+
+      dentists'
+    Includes: 
+  - Name: Animal
+    Words: 'puppy (it)
+
+      kitten (it)'
+    Includes: 
+  - Name: Animals
+    Words: 'puppies
+
+      kittens'
+    Includes: 
+  - Name: LivingThing
+    Words: 
+    Includes: 'Person
+
+      Animal'
+  - Name: LivingThings
+    Words: 
+    Includes: 'People
+
+      Animals'
+  - Name: Place
+    Words: 'the sewers
+
+      the city
+
+      the afterlife
+
+      the before times
+
+      a
+      convenience store
+
+      an alley
+
+      a dumpster
+
+      the woods
+
+      an
+      island
+
+      the bathroom
+
+      the grocery store
+
+      my backyard
+
+      my
+      grandma''s house
+
+      my dentist''s office
+
+      the gas station
+
+      the
+      local library
+
+      a parking lot
+
+      a bus stop
+
+      a graveyard
+
+      a
+      crypt
+
+      the beyond
+
+      the outskirts
+
+      the abyss
+
+      neverland'
+    Includes: 
+  - Name: =ACTIONS===========
+    Words: 
+    Includes: 
+  - Name: Verb
+    Words: 'juggle
+
+      eat
+
+      suckle
+
+      kick-flip
+
+      drop
+
+      pop
+
+      lick'
+    Includes: 'Positive Verb
+
+      Negative Verb'
+  - Name: Positive Verb
+    Words: 'kiss
+
+      hug
+
+      marry
+
+      tickle
+
+      adopt
+
+      smooch
+
+      caress
+
+      nurture
+
+      love
+
+      compliment'
+    Includes: 
+  - Name: Negative Verb
+    Words: 'punch
+
+      sue
+
+      kick
+
+      wrestle
+
+      stab
+
+      prank
+
+      hate
+
+      attack
+
+      threaten
+
+      bite
+
+      insult'
+    Includes: 
+  - Name: Gerund
+    Words: 'licking
+
+      punching
+
+      hugging
+
+      marrying
+
+      suing
+
+      juggling
+
+      eating
+
+      kicking
+
+      tickling
+
+      adopting
+
+      wrestling
+
+      burying
+
+      fighting
+
+      racing
+
+      role-playing
+
+      stabbing
+
+      kick-flipping
+
+      pranking
+
+      fishing
+
+      dropping
+
+      popping
+
+      smooching'
+    Includes: 
+  - Name: =DESCRIPTORS===========
+    Words: 
+    Includes: 
+  - Name: Adjective
+    Words: moist
+    Includes: 'Positive Adjective
+
+      Negative Adjective'
+  - Name: Positive Adjective
+    Words: 'majestic
+
+      spicy
+
+      erotic
+
+      hot
+
+      alluring
+
+      flawless
+
+      compelling
+
+      peak
+
+      goated
+
+      addictive
+
+      crisp
+
+      juicy
+
+      chill
+
+      polished
+
+      underrated
+
+      high-effort
+
+      masterful
+
+      genuine
+
+      real
+
+      turbo
+
+      appealing
+
+      cool'
+    Includes: 
+  - Name: Negative Adjective
+    Words: 'soggy
+
+      cursed
+
+      sticky
+
+      haunted
+
+      crusty
+
+      damp
+
+      unhinged
+
+      broken
+
+      glitchy
+
+      cringey
+
+      overrated
+
+      janky
+
+      sweaty
+
+      buggy
+
+      mid
+
+      grindy
+
+      shallow
+
+      soulless
+
+      AI-generated
+
+      low-effort'
+    Includes: 
+  - Name: Adverb
+    Words: 'mildly
+
+      technically
+
+      occasionally
+
+      strictly'
+    Includes: 'Positive Adverb
+
+      Negative Adverb'
+  - Name: Positive Adverb
+    Words: 'happily
+
+      genuinely
+
+      masterfully
+
+      effortlessly
+
+      seamlessly'
+    Includes: 
+  - Name: Negative Adverb
+    Words: 'sadly
+
+      regretfully
+
+      sloppily
+
+      painfully
+
+      unforgivably
+
+      barely'
+    Includes: 
+  - Name: =PROPER NOUNS===========
+    Words: 
+    Includes: 
+  - Name: Name
+    Words: 'Gary
+
+      Linda
+
+      Doug
+
+      Brenda
+
+      Kevin
+
+      Jim'
+    Includes: 
+  - Name: Proper Place
+    Words: 'North America
+
+      South America
+
+      Central America
+
+      the
+      Caribbean
+
+      Europe
+
+      Western Europe
+
+      Eastern Europe
+
+      Scandinavia
+
+      the
+      Mediterranean
+
+      Asia
+
+      East Asia
+
+      Southeast Asia
+
+      South
+      Asia
+
+      Central Asia
+
+      the Middle East
+
+      Africa
+
+      Sub-Saharan
+      Africa
+
+      North Africa
+
+      Oceania
+
+      Antarctica
+
+      the Arctic
+
+      the
+      USA
+
+      Canada
+
+      Mexico
+
+      Brazil
+
+      Argentina
+
+      Chile
+
+      Peru
+
+      Colombia
+
+      Costa
+      Rica
+
+      Jamaica
+
+      England
+
+      Scotland
+
+      Ireland
+
+      France
+
+      Germany
+
+      Italy
+
+      Spain
+
+      Portugal
+
+      the
+      Netherlands
+
+      Belgium
+
+      Switzerland
+
+      Austria
+
+      Sweden
+
+      Norway
+
+      Denmark
+
+      Finland
+
+      Iceland
+
+      Poland
+
+      Greece
+
+      Turkey
+
+      Japan
+
+      South
+      Korea
+
+      China
+
+      India
+
+      Thailand
+
+      Vietnam
+
+      Indonesia
+
+      the
+      Philippines
+
+      Malaysia
+
+      Singapore
+
+      Taiwan
+
+      Egypt
+
+      Morocco
+
+      South
+      Africa
+
+      Kenya
+
+      Nigeria
+
+      Australia
+
+      New Zealand
+
+      Fiji'
+    Includes: 
+  - Name: Media
+    Words: 'Dark Souls
+
+      Citizen Kane
+
+      Skyrim
+
+      Zelda
+
+      Resident
+      Evil
+
+      Metal Gear Solid
+
+      Shrek
+
+      Pokemon
+
+      Tetris
+
+      Minecraft
+
+      Fortnite
+
+'
+    Includes: 
+  - Name: =SPECIFIC THINGS===========
+    Words: 
+    Includes: 
+  - Name: Expletive
+    Words: 'frick
+
+      drat
+
+      yikes
+
+      yikers
+
+      ugh
+
+      unbelievable'
+    Includes: 
+  - Name: Positive Expletive
+    Words: 'bazinga
+
+      yahoo
+
+      jackpot
+
+      rad
+
+      yippee
+
+      great
+
+      yeah
+
+      WOW'
+    Includes: 
+  - Name: Insult
+    Words: 'a joke
+
+      trash
+
+      just plain bad
+
+      not very erotic
+
+      a
+      dumpster fire
+
+      an asset flip
+
+      a 0/10
+
+      slop'
+    Includes: 
+  - Name: Body Part
+    Words: 'throat
+
+      forehead
+
+      liver
+
+      eye
+
+      heart
+
+      brain
+
+      spine
+
+      package
+
+      junk
+
+      hand
+
+      stomach'
+    Includes: 
+  - Name: Fluid
+    Words: 'vomit
+
+      blood
+
+      sticky stuff
+
+      filth
+
+      eggs
+
+      sweat
+
+      tears
+
+      milk
+
+      salt
+
+      beans
+
+      juice
+
+      guts
+
+      glue
+
+      mayonnaise'
+    Includes: 
+  - Name: Activity
+    Words: 'spelunking
+
+      rock climbing
+
+      shopping
+
+      sleeping
+
+      smooching
+
+      appraising'
+    Includes: 
+  - Name: Goal
+    Words: 'win
+
+      escape the island
+
+      save the princess
+
+      pay rent
+
+      become
+      mayor
+
+      just play the game
+
+      survive
+
+      eat everything
+
+      become
+      debt-free
+
+      achieve world domination
+
+      destroy the ring
+
+      go
+      home
+
+      not die
+
+      extract
+
+      grind for loot
+
+      level up
+
+      save
+      a prince
+
+      save a princess
+
+      solve the crime
+
+      solve the mystery'
+    Includes: 
+  - Name: Length of Time
+    Words: 'Night
+
+      Day
+
+      Week
+
+      Year
+
+      Evening
+
+      Afternoon
+
+      Morning
+
+      Fortnight
+
+      Eternity
+
+      Minute
+
+      Hour'
+    Includes: 
+  PlayerWordCap: 0.25
+  PlayerWordBanks:
+  - Source: 0
+    Bank: Media
+  - Source: 1
+    Bank: Verb
+  - Source: 2
+    Bank: Gerund
+  - Source: 3
+    Bank: Noun
+  - Source: 4
+    Bank: Plural Noun
+  - Source: 5
+    Bank: Place
+  - Source: 6
+    Bank: Person
+  - Source: 7
+    Bank: Adjective
+  - Source: 8
+    Bank: Goal
+  InspirationLetters:
+  - "What do you spend the most time thinking about? *?Plural Noun* \nMine is *Plural
+    Noun*! Wait, no...it's *Food*."
+  - "What is your life goal? *?goal* \nMine is *goal*"
