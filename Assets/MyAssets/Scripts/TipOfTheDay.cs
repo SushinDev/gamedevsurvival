@@ -21,9 +21,12 @@ namespace StarterAssets
         public DayCycle Days;
         [Tooltip("Optional. Where the old tips are laid out each morning")]
         public TipShelf Shelf;
+        [Tooltip("The word banks a tip's *Noun*, *Person* and so on are picked from, the same as reviews. Taken from the computer's Game Dev App if left empty")]
+        public ReviewDatabase WordBanks;
 
         [Header("Tips")]
-        [Tooltip("In the order they're given, one a morning. Drag the handles on the left to reorder")]
+        [Tooltip("In the order they're given, one a morning. Drag the handles on the left to reorder. Word bank tokens like *Noun*, *a Person* or *Name 2* are " +
+                 "filled in the same way as reviews, and the same day's tip always gets the same words. ** is a real star")]
         [TextArea(2, 5)] public List<string> Tips = new List<string>();
         [Tooltip("After the last tip, start again from the first. Off, the notes stop once every tip has been given")]
         public bool StartOverWhenDone = true;
@@ -118,6 +121,7 @@ namespace StarterAssets
         {
             string tip = TipFor(daysPassed);
             if (string.IsNullOrWhiteSpace(tip)) return null;
+            tip = FillWords(tip, daysPassed);
 
             if (TipPrefab == null)
             {
@@ -145,6 +149,37 @@ namespace StarterAssets
             else if (note.TryGetComponent(out Item item)) item.ItemName = noteName;
 
             return note;
+        }
+
+        // fills in the tip's word bank tokens. The picks are seeded by the day, so a tip laid out on the shelf again the next
+        // morning reads the same as when it was left. Tokens about the player's game (*Game Noun* and so on) have no game to
+        // come from, so they're left in brackets
+        private string FillWords(string tip, int daysPassed)
+        {
+            if (tip.IndexOf('*') < 0) return tip;
+
+            if (WordBanks == null)
+            {
+                GameDevApp app = FindFirstObjectByType<GameDevApp>(FindObjectsInactive.Include);
+                if (app != null) WordBanks = app.Reviews;
+            }
+
+            if (WordBanks == null)
+            {
+                Debug.LogWarning("TipOfTheDay: no Word Banks set and no Game Dev App to take them from, so tokens in tips can't be filled in.", this);
+                return tip;
+            }
+
+            Random.State before = Random.state;
+            Random.InitState(unchecked(daysPassed * 7919 + 17));
+            try
+            {
+                return WordBanks.Write(tip, (key, capital) => "[" + key + "]");
+            }
+            finally
+            {
+                Random.state = before;
+            }
         }
 
         // every tip note in the world goes: lying about, in a crate or in the player's hand

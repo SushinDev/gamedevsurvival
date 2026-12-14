@@ -34,6 +34,20 @@ namespace StarterAssets
         private float _timer;
 
         public static void Register(Transform dirt, float penalty) { if (dirt != null) _dirt[dirt] = penalty; }
+
+        /// <summary>The dirt in the whole house added up: every piece's Environment penalty, seen or not.</summary>
+        public static float TotalDirt
+        {
+            get
+            {
+                float total = 0.0f;
+                foreach (KeyValuePair<Transform, float> entry in _dirt)
+                {
+                    if (entry.Key != null && entry.Key.gameObject.activeInHierarchy) total += entry.Value;
+                }
+                return total;
+            }
+        }
         public static void Unregister(Transform dirt) { _dirt.Remove(dirt); }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

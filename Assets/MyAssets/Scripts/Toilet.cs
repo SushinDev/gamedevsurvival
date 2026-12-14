@@ -8,7 +8,7 @@ namespace StarterAssets
     /// Put this on the toilet (or a parent of its collider). Looking at it with empty hands and pressing the pickup key flushes it:
     ///   1. the flush sound and Flush Effect play
     ///   2. Flush Delay later it always goes down: the flushed sound plays, flushable items in the Bowl Zone (Item > Flushable:
-    ///      poop, rat poop, dirty tissues) are destroyed, and every stain in the Clean Zone is washed away. Anything else in the
+    ///      poop, rat poop, dirty tissues) are destroyed, each poop giving Motivation Per Poop, and every stain in the Clean Zone is washed away. Anything else in the
     ///      bowl is swallowed too, but only for now: it's hidden away.
     ///   3. if anything was swallowed, Clog Delay later it clogs: the clog sound and Clog Spray play, and exactly the things
     ///      that didn't belong shoot back out of the bowl, so it's clear what caused it.
@@ -29,6 +29,8 @@ namespace StarterAssets
         public string Name = "Toilet";
         [Tooltip("Shown next to the pickup key while it can be flushed")]
         public string FlushPrompt = "Flush";
+        [Tooltip("Motivation given for each poop (rat poop too) a flush gets rid of")]
+        [Min(0.0f)] public float MotivationPerPoop = 2.5f;
 
         [Header("Timing")]
         [Tooltip("Seconds from pressing flush until it goes down")]
@@ -333,10 +335,10 @@ namespace StarterAssets
         public void Interact(PlayerInteraction player)
         {
             if (IsFlushing) return;
-            StartCoroutine(Flush());
+            StartCoroutine(Flush(player != null ? player.GetComponent<PlayerStats>() : null));
         }
 
-        private IEnumerator Flush()
+        private IEnumerator Flush(PlayerStats stats)
         {
             IsFlushing = true;
 
@@ -348,11 +350,14 @@ namespace StarterAssets
             // it always goes down: flushable things are gone, anything else is swallowed for now
             FindInBowl();
             PlaySound(FlushedSound, "Flushed Sound");
+            PlaytestLog.Count("Flushed the toilet");
+            int poops = 0;
             for (int i = 0; i < _inBowl.Count; i++)
             {
                 Item item = _inBowl[i];
                 if (item.Flushable)
                 {
+                    if (IsPoop(item)) poops++;
                     LeaveDestroyedEffect(item);
 
                     // switched off first so nothing else deals with it in the frame before it's gone
@@ -365,6 +370,7 @@ namespace StarterAssets
                 }
             }
             _inBowl.Clear();
+            RewardPoops(stats, poops);
 
             DecalAnchor.CleanInside(transform, CleanCenter, CleanSize);
 
@@ -379,6 +385,17 @@ namespace StarterAssets
             yield return new WaitForSeconds(ReadyDelay);
 
             IsFlushing = false;
+        }
+
+        // one popup for everything that went down
+        private void RewardPoops(PlayerStats stats, int poops)
+        {
+            PlaytestLog.Count("Poops flushed", poops);
+            if (stats == null || poops <= 0) return;
+
+            float before = stats.Motivation;
+            stats.Motivation += MotivationPerPoop * poops;
+            StatChangePopup.ShowSince(stats, StatType.Motivation, before, true, false, true);
         }
 
         // the puff left behind where a flushed item was, facing the way the prefab was made (it cleans itself up)

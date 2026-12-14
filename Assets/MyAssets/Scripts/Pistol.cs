@@ -14,11 +14,13 @@ namespace StarterAssets
     /// The bang is the item's Use sound (in its Item Sound Set), like any other item.
     /// Each shot plays the Muzzle Flash, kicks the gun back in the hand (recoil) and gives the camera a kick.
     /// Once the last shot is gone it turns into the Item's Replacement Prefab (an empty pistol), after the recoil settles.
-    /// Thrown, it goes off once when it first hits something, wherever the barrel happens to point.
+    /// Thrown, it goes off when it first hits something, wherever the barrel happens to point: one shot, or a random burst.
+    /// Automatic keeps it firing while Use is held (an SMG). Infinite Ammo never runs out. Clean Radius makes each shot
+    /// wipe the stains where it lands, and Harmless stops shots hurting anything (a cleaning spray).
     /// </summary>
     [RequireComponent(typeof(Item))]
     [DefaultExecutionOrder(1000)] // after PlayerInteraction has placed it in the hand, so the recoil is added on top
-    public class Pistol : MonoBehaviour, IUsable, IUseCanMiss, ISaveState
+    public class Pistol : MonoBehaviour, IUsable, IUseCanMiss, IUseWhileHeld, IPlaysOwnUseSound, ISaveState
     {
         [Header("Ammo")]
         [Tooltip("Shots it holds when bought")]
@@ -28,12 +30,21 @@ namespace StarterAssets
         [Tooltip("Seconds after the last shot before it turns into the Item's Replacement Prefab (the empty pistol), " +
                  "so the recoil and muzzle flash finish first. Stays as it is if the Item has no Replacement Prefab")]
         [Min(0.0f)] public float EmptySwapDelay = 0.4f;
+        [Tooltip("Never runs out. Max Ammo doesn't matter then")]
+        public bool InfiniteAmmo = false;
+        [Tooltip("Keeps firing, every Fire Cooldown, for as long as Use is held down")]
+        public bool Automatic = false;
 
         [Header("Thrown")]
         [Tooltip("When thrown, it fires a bullet the first time it hits something, wherever the barrel points. Once per throw")]
         public bool DischargeWhenThrown = true;
-        [Tooltip("Push the gun gets back from the barrel when it goes off on its own")]
+        [Tooltip("Push the gun gets back from the barrel when it goes off on its own, for each shot")]
         public float DischargeKick = 0.5f;
+        [Tooltip("Fewest shots it goes off with when it lands. Each landing picks a random number from Min to Max, " +
+                 "fired Fire Cooldown apart, wherever the barrel points as it tumbles. 1 and 1 is a single shot")]
+        [Min(1)] public int DischargeBurstMin = 1;
+        [Tooltip("Most shots it goes off with when it lands")]
+        [Min(1)] public int DischargeBurstMax = 1;
 
         [Header("Bullet")]
         [Tooltip("The bullet that's fired. Needs a PistolBullet. Its look (a mesh, particle trails) is up to you")]
@@ -43,6 +54,8 @@ namespace StarterAssets
         [Min(0.1f)] public float BulletSpeed = 15.0f;
         [Tooltip("How far a bullet can travel in all, bounces included, before it's gone")]
         public float Range = 40.0f;
+        [Tooltip("How much gravity pulls the bullet down as it flies, so it arcs. 0 flies straight, 1 is normal gravity")]
+        [Min(0.0f)] public float BulletGravity = 0.0f;
         [Tooltip("How far each shot can stray from where it's aimed, in degrees, at random. 0 is dead on")]
         [Range(0.0f, 10.0f)] public float SpreadAngle = 0.25f;
         [Tooltip("How wide the bullet counts as when hitting rats, items and other loose things, in metres, so near misses still hit. " +
@@ -57,6 +70,15 @@ namespace StarterAssets
         [Tooltip("Push given to loose things it hits, like items and dead rats")]
         public float HitForce = 6.0f;
 
+        [Header("Cleaning")]
+        [Tooltip("Above 0, each shot cleans every stain within this many metres of where it lands, with a sparkle")]
+        [Min(0.0f)] public float CleanRadius = 0.0f;
+        [Tooltip("Motivation the player gets for each shot that cleans something. Nothing for missing")]
+        public float MotivationPerClean = 0.0f;
+        [Tooltip("Shots don't kill rats, hurt the player, break or push items, or make sparks and ricochet sounds. " +
+                 "They just stop at the first thing they meet (and clean there, with a Clean Radius)")]
+        public bool Harmless = false;
+
         [Header("Damage")]
         [Tooltip("Health the player loses when a ricochet hits them. 100 or more knocks them out (they pass out)")]
         public float PlayerDamage = 100.0f;
@@ -68,6 +90,8 @@ namespace StarterAssets
         [Header("Rewards")]
         [Tooltip("Inspiration the player gets for every shot fired")]
         public float InspirationPerShot = 3.0f;
+        [Tooltip("The Inspiration popup for each shot makes no sound. For automatic guns, where it would play many times a second")]
+        public bool SilentShotPopup = false;
         [Tooltip("Optional extra Inspiration for killing a rat with a shot, on top of the rat's own Motivation reward. 0 for none")]
         public float KillInspiration = 0.0f;
 
@@ -113,18 +137,30 @@ namespace StarterAssets
         public SoundEvent HitSound;
         [Tooltip("Plays from the pistol when it's out of ammo")]
         public SoundEvent EmptySound;
+        [Tooltip("The item's Use sound is a loop, like an automatic gun firing. It starts with the first shot and stops as soon as " +
+                 "Use is let go, the ammo runs out or it leaves the hand, instead of playing once per shot. Thrown bursts loop it too")]
+        public bool LoopUseSound = false;
+        [Tooltip("Plays the loop, from the gun. Added for you if left empty")]
+        public AudioSource LoopAudio;
 
         /// <summary>Shots left.</summary>
         public int Ammo { get; private set; }
 
         public bool LastUseWorked { get; private set; }
         /// <summary>Greys Use out on the prompt once it's empty.</summary>
-        public bool CanUseNow => Ammo > 0;
+        public bool CanUseNow => InfiniteAmmo || Ammo > 0;
+
+        public bool UseWhileHeld => Automatic;
+
+        public bool PlaysOwnUseSound => LoopUseSound;
 
         private float _nextShotTime;
         private float _recoilStart = -100.0f;
         private float _swapAt = -1.0f; // when it turns into the empty pistol, or -1 for not yet
         private bool _armed;           // thrown, and hasn't hit anything yet
+        private Coroutine _burst;      // going off on its own after landing
+        private int _useFrame = -1;    // the last frame OnUse was called, so the loop stops the frame Use is let go
+        private bool _looping;
         private float _builtShake = float.NaN;
         private Item _item;
         private static readonly RaycastHit[] _aimHits = new RaycastHit[16];
@@ -133,7 +169,7 @@ namespace StarterAssets
         {
             _item = GetComponent<Item>();
             Ammo = MaxAmmo;
-            if (Ammo <= 0) _swapAt = 0.0f;
+            if (Ammo <= 0 && !InfiniteAmmo) _swapAt = 0.0f;
             if (MuzzleFlash == null && Muzzle != null) MuzzleFlash = Muzzle.GetComponentInChildren<ParticleSystem>(true);
         }
 
@@ -147,6 +183,7 @@ namespace StarterAssets
         {
             _item.OnThrown -= HandleThrown;
             _item.OnGrabbed -= HandleGrabbed;
+            StopFiringLoop();
         }
 
         string ISaveState.SaveState() => Ammo.ToString();
@@ -154,7 +191,7 @@ namespace StarterAssets
         void ISaveState.LoadState(string state)
         {
             if (int.TryParse(state, out int ammo)) Ammo = Mathf.Clamp(ammo, 0, MaxAmmo);
-            _swapAt = Ammo <= 0 ? 0.0f : -1.0f;
+            _swapAt = Ammo <= 0 && !InfiniteAmmo ? 0.0f : -1.0f;
         }
 
         /// <summary>Puts shots back in, up to Max Ammo. For ammo pickups later on.</summary>
@@ -165,12 +202,18 @@ namespace StarterAssets
         }
 
         private void HandleThrown(Vector3 velocity) => _armed = DischargeWhenThrown;
-        private void HandleGrabbed() => _armed = false;
+        private void HandleGrabbed()
+        {
+            _armed = false;
+            // picked back up mid burst: it stops going off
+            if (_burst != null) { StopCoroutine(_burst); _burst = null; }
+            StopFiringLoop();
+        }
 
         private void Update()
         {
             // out of shots: becomes the empty pistol (not while stored in a crate, which would drop it out)
-            if (_swapAt < 0.0f || Ammo > 0 || Time.time < _swapAt) return;
+            if (_swapAt < 0.0f || Ammo > 0 || InfiniteAmmo || Time.time < _swapAt) return;
             if (_item.ReplacementPrefab == null || _item.InContainer) return;
 
             _swapAt = -1.0f;
@@ -179,11 +222,12 @@ namespace StarterAssets
 
         public void OnUse(PlayerStats user)
         {
+            _useFrame = Time.frameCount;
             LastUseWorked = false;
             if (Time.time < _nextShotTime) return;
             _nextShotTime = Time.time + FireCooldown;
 
-            if (Ammo <= 0)
+            if (Ammo <= 0 && !InfiniteAmmo)
             {
                 if (EmptySound != null) SoundManager.PlayAt(EmptySound, transform.position, SoundGroup.Items, this, "Pistol > Empty Sound");
                 return;
@@ -192,14 +236,15 @@ namespace StarterAssets
             Camera cam = Camera.main;
             if (cam == null) return;
 
-            Ammo--;
+            if (!InfiniteAmmo) Ammo--;
             LastUseWorked = true;
+            if (LoopUseSound) StartFiringLoop();
 
             if (user != null && InspirationPerShot != 0.0f)
             {
                 float before = user.Inspiration;
                 user.AddInspiration(InspirationPerShot);
-                StatChangePopup.ShowSince(user, StatType.Inspiration, before, true);
+                StatChangePopup.ShowSince(user, StatType.Inspiration, before, true, SilentShotPopup);
             }
 
             if (Fire(cam.transform.position, cam.transform.forward, user))
@@ -208,7 +253,34 @@ namespace StarterAssets
                 Kick();
             }
 
-            if (Ammo <= 0) _swapAt = Time.time + EmptySwapDelay;
+            if (Ammo <= 0 && !InfiniteAmmo)
+            {
+                _swapAt = Time.time + EmptySwapDelay;
+                StopFiringLoop();
+            }
+        }
+
+        // ---------- the firing loop ----------
+
+        private void StartFiringLoop()
+        {
+            if (LoopAudio == null)
+            {
+                LoopAudio = gameObject.AddComponent<AudioSource>();
+                LoopAudio.playOnAwake = false;
+                LoopAudio.spatialBlend = 1.0f;
+                SoundManager.Route(LoopAudio, SoundGroup.Items);
+            }
+
+            SoundEvent sound = _item.FindOrReport(ItemSound.Use);
+            if (sound != null) _looping = SoundManager.StartLoop(LoopAudio, sound, this, "Item Sounds > Use (loop)");
+        }
+
+        private void StopFiringLoop()
+        {
+            if (!_looping) return;
+            _looping = false;
+            SoundManager.StopLoop(LoopAudio);
         }
 
         // ---------- the shot ----------
@@ -282,8 +354,29 @@ namespace StarterAssets
         {
             if (!_armed || _item.IsHeld) return;
             _armed = false;
-            if (Ammo <= 0) return;
+            if (Ammo <= 0 && !InfiniteAmmo) return;
 
+            int min = Mathf.Max(1, DischargeBurstMin);
+            int shots = Random.Range(min, Mathf.Max(min, DischargeBurstMax) + 1);
+            if (_burst != null) StopCoroutine(_burst);
+            _burst = StartCoroutine(Discharge(shots));
+        }
+
+        // the shots after landing, Fire Cooldown apart. stops early if it runs dry or is picked up
+        private IEnumerator Discharge(int shots)
+        {
+            for (int i = 0; i < shots; i++)
+            {
+                if (i > 0) yield return new WaitForSeconds(Mathf.Max(0.02f, FireCooldown));
+                if (_item.IsHeld || (Ammo <= 0 && !InfiniteAmmo)) break;
+                DischargeOnce();
+            }
+            _burst = null;
+            StopFiringLoop();
+        }
+
+        private void DischargeOnce()
+        {
             Vector3 direction = Muzzle != null ? Muzzle.forward : transform.forward;
             Vector3 start = Muzzle != null ? Muzzle.position : transform.position;
 
@@ -296,9 +389,10 @@ namespace StarterAssets
 
             if (!Launch(start, direction, null)) return;
             // nobody used it, so the bang (the item's Use sound) is played here, from where it lies
-            _item.PlaySoundHere(ItemSound.Use);
-            Ammo--;
-            if (Ammo <= 0) _swapAt = Time.time + EmptySwapDelay;
+            if (LoopUseSound) StartFiringLoop();
+            else _item.PlaySoundHere(ItemSound.Use);
+            if (!InfiniteAmmo) Ammo--;
+            if (Ammo <= 0 && !InfiniteAmmo) _swapAt = Time.time + EmptySwapDelay;
 
             Rigidbody body = GetComponent<Rigidbody>();
             if (body != null && !body.isKinematic && DischargeKick != 0.0f)
@@ -310,6 +404,9 @@ namespace StarterAssets
         // added on top of where PlayerInteraction put it this frame
         private void LateUpdate()
         {
+            // Use let go (it's called every frame while held down), or the gun dropped: the firing loop stops
+            if (_looping && _burst == null && _useFrame < Time.frameCount) StopFiringLoop();
+
             if (!_item.IsHeld) return;
 
             float since = Time.time - _recoilStart;

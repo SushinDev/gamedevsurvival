@@ -90,7 +90,8 @@ namespace StarterAssets
             if (char.IsControl(c)) return; // backspace and enter are handled in Update
             if (MaxLength > 0 && _value.Length >= MaxLength) return;
 
-            _value += c;
+            // fully drunk, vowels sometimes come out wrong
+            _value += DrunkEffects.Slur(c);
             Refresh();
             PlayTerminalSound(t => t.KeyTyped, "Key Typed");
         }

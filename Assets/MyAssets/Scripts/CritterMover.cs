@@ -47,6 +47,12 @@ namespace StarterAssets
         public abstract bool TryGetWanderPoint(float radius, bool nearWall, float heightChange, out Vector3 point);
 
         /// <summary>
+        /// Leaves the ground and flies off at velocity, like a leap. It lands and carries on by itself, the same as after
+        /// being thrown. False if it can't right now (held, already in the air, mid-jump), or this mover can't leap.
+        /// </summary>
+        public virtual bool Launch(Vector3 velocity) => false;
+
+        /// <summary>
         /// A spot about distance along the way to target, following the route around walls where the mover knows it.
         /// pathLength is the whole way to target. False if target can't be reached.
         /// </summary>

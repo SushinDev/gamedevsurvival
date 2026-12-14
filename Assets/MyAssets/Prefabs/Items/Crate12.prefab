@@ -3707,6 +3707,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StarterAssets.Item
   ItemName: Crate
   IsFood: 0
+  IsDeadCritter: 0
+  Flushable: 0
+  CanBeBagged: 0
   PickupPrompt: Pick up
   UsePrompt: Scoop up
   ThrowPrompt: Throw
@@ -3719,8 +3722,12 @@ MonoBehaviour:
   MouthRotation: {x: 0, y: 0, z: 0}
   HoldPosition: {x: -0.25, y: -0.8, z: 0.25}
   HoldRotation: {x: 0, y: 0, z: 0}
+  PlaceRotation: {x: 0, y: 0, z: 0}
   ThrowSpeed: 4
   IgnorePlayerTime: 0.3
+  ThrowSpinMin: 0.1
+  ThrowSpinMax: 0.4
+  ThrowFlipAmount: 0.85
   HealthChange: 0
   PeeNeedChange: 0
   PoopNeedChange: 0
@@ -3736,6 +3743,8 @@ MonoBehaviour:
       m_Calls: []
   IsPoisonFood: 0
   DirtyPrefab: {fileID: 0}
+  CleanPrefab: {fileID: 0}
+  BreaksWhenShot: 0
   Sounds: {fileID: 0}
   ImpactAudio: {fileID: 4737510875702772255}
 --- !u!114 &5852550493095272232
@@ -3750,6 +3759,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 89fdaa67ce4f52740b9182766e157fc6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StarterAssets.Crate
+  DisplayName: 
+  SaveKey: 
   Capacity: 12
   InsideCenter: {x: 0, y: 0.28125, z: 0}
   InsideSize: {x: 0.825, y: 0.4375, z: 0.825}

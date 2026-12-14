@@ -18,6 +18,8 @@ namespace StarterAssets
         public float MaxHealth = 10.0f;
         [Tooltip("Dies instantly when the player throws it")]
         public bool DiesWhenThrown = true;
+        [Tooltip("Any damage kills it outright, so a drop of pee is enough. Off, it takes Max Health worth of damage, like the super rat")]
+        public bool DiesInOneHit = false;
         [Tooltip("What replaces the critter when it dies. Poop for now")]
         public GameObject DeadPrefab;
         [Tooltip("Motivation the player gets for killing it themselves: throwing it, peeing on it or biting it. " +
@@ -100,6 +102,8 @@ namespace StarterAssets
 
         [Tooltip("Plays while it is eating, and stops when it finishes or is interrupted")]
         public ParticleSystem EatParticles;
+        [Tooltip("Eats dead critters (items with Is Dead Critter ticked), like the super rat. Off, it leaves them alone")]
+        public bool EatsDeadCritters = false;
 
         [Header("Poop")]
         [Tooltip("Where its poop appears. An empty child at the back of the critter")]
@@ -185,7 +189,7 @@ namespace StarterAssets
         {
             if (IsDead) return;
 
-            Health -= amount;
+            Health = DiesInOneHit && amount > 0.0f ? 0.0f : Health - amount;
             if (Health <= 0.0f) Die(CurrentVelocity(), byPlayer);
         }
 
@@ -207,6 +211,7 @@ namespace StarterAssets
 
         private void RewardKill(float multiplier = 1.0f)
         {
+            PlaytestLog.Count("Killed " + (_item != null ? _item.ItemName : "a critter"));
             float amount = MotivationForKill * multiplier;
             if (amount == 0.0f) return;
 
@@ -622,6 +627,7 @@ namespace StarterAssets
         private bool IsFoodStillValid(Item food)
         {
             if (food == null || food == _item || food.IsHeld || food.InContainer) return false;
+            if (food.IsDeadCritter && !EatsDeadCritters) return false;
 
             // a crate with something edible inside counts as food: it gets eaten and the contents spill out
             return food.IsFood || food.IsPoisonFood || (food.AsCrate != null && food.AsCrate.ContainsEdible);

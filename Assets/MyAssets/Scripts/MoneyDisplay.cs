@@ -13,7 +13,7 @@ namespace StarterAssets
         [Tooltip("The text that shows the money. Found on this object if left empty")]
         public TMP_Text Text;
         [Tooltip("{0} is the amount. Debt gets a minus in front of it all, like -$25.00")]
-        public string Format = "${0:#,0.00}";
+        public string Format = "${0:#,0}";
         [Tooltip("The money's colour while the player is in debt")]
         public Color DebtColor = new Color(1.0f, 0.35f, 0.3f);
         [Tooltip("The player's stats. Found in the scene if left empty")]
@@ -103,7 +103,7 @@ namespace StarterAssets
         private void Show(float money)
         {
             if (Text == null) return;
-            Text.text = PlayerStats.Dollars(money, Format);
+            Text.text = PlayerStats.WholeDollars(money, Format);
 
             // red while in debt. the pop flashes from (and back to) this colour
             if (!_normalColorSet) { _normalColor = _baseColor; _normalColorSet = true; }
@@ -159,7 +159,7 @@ namespace StarterAssets
 
             string sign = amount < 0.0f ? "-" : "+";
             Note.text = NoteFormat
-                .Replace("{amount}", sign + string.Format("${0:#,0.00}", Mathf.Abs(amount)))
+                .Replace("{amount}", sign + PlayerStats.WholeDollars(Mathf.Abs(amount)))
                 .Replace("{reason}", reason);
             Note.color = _noteColor;
             _noteTimer = 0.0f;

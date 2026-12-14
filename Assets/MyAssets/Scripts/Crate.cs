@@ -224,7 +224,7 @@ namespace StarterAssets
 
         public bool CanStore(Item item)
         {
-            if (item == null || item == _item || IsFull || item.InContainer) return false;
+            if (item == null || item == _item || IsFull || item.InContainer || !item.CanGoInCrates) return false;
 
             // tipped over, it would only fall straight back out. a crate in the player's hands tilts as they look about, but
             // they're holding it, so that doesn't count
@@ -405,6 +405,28 @@ namespace StarterAssets
             }
 
             PlaceContents();
+        }
+
+        /// <summary>
+        /// Gets rid of every empty crate item, as there's no other way to. The Day Cycle does it each night. Fixed crates and
+        /// one in the player's hands stay.
+        /// </summary>
+        public static void RemoveEmpty()
+        {
+            // a copy, as switching one off takes it out of the list
+            foreach (Item item in new List<Item>(Item.All))
+            {
+                if (item == null || item.IsHeld || item.InContainer) continue;
+
+                Crate crate = item.AsCrate;
+                if (crate == null) continue;
+
+                crate.Prune();
+                if (crate.Count > 0) continue;
+
+                item.gameObject.SetActive(false);
+                Destroy(item.gameObject);
+            }
         }
 
         // forgets items destroyed by something else. true if any were

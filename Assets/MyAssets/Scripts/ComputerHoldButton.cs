@@ -13,6 +13,9 @@ namespace StarterAssets
         /// <summary>True while the cursor is pressing this button.</summary>
         public bool IsHeld { get; private set; }
 
+        /// <summary>True stops the hold loop while this is held, like when holding it does nothing any more.</summary>
+        public bool Silenced { get; set; }
+
         public override void OnPointerDown(PointerEventData eventData)
         {
             base.OnPointerDown(eventData);

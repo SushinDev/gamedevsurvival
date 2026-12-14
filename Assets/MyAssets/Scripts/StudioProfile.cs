@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace StarterAssets
 {
@@ -63,6 +64,11 @@ namespace StarterAssets
         public GameDevApp App;
         [Tooltip("The studio name at the top of the home screen. Click it to type a new name")]
         public ComputerTextField NameField;
+        [Tooltip("A button by the studio name (like a pencil). Clicking it starts typing a new name, same as clicking the name")]
+        public Button EditButton;
+        [Tooltip("Shown behind the studio name only while a new name is being typed, so it looks like a box to type in. " +
+                 "Put it just before the name in the hierarchy so it draws behind the text")]
+        public GameObject NameEditBox;
         [Tooltip("The status and its blurb, at the bottom of the home screen")]
         public TMP_Text StatusText;
         [Tooltip("How many games of each rating, on the Reviews screen")]
@@ -137,6 +143,7 @@ namespace StarterAssets
                 NameField.Placeholder = DefaultStudioName;
                 NameField.Value = CurrentName;
                 NameField.OnSubmitted += _ => ComputerTextField.Unfocus();
+                if (EditButton != null) EditButton.onClick.AddListener(NameField.Focus);
             }
         }
 
@@ -167,6 +174,7 @@ namespace StarterAssets
             if (NameField == null) return;
 
             bool focused = ComputerTextField.Focused == NameField;
+            if (NameEditBox != null && NameEditBox.activeSelf != focused) NameEditBox.SetActive(focused);
             if (focused) { _editing = true; return; }
             if (!_editing) return;
             _editing = false;

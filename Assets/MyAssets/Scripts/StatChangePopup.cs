@@ -64,19 +64,21 @@ namespace StarterAssets
         }
 
         /// <summary>Pops up a change next to a stat's bar, like +40 Inspiration. Does nothing if there's no popup on the HUD.</summary>
-        /// <summary>always: shows it even if it's smaller than Minimum Change, for small changes that still matter (like a gunshot)</summary>
-        public static void Show(StatType stat, float amount, bool always = false)
+        /// <summary>always: shows it even if it's smaller than Minimum Change, for small changes that still matter (like a gunshot).
+        /// silent: no gain or loss sound, for popups that come thick and fast (like an automatic gun).
+        /// exact: shows a decimal, like +2.5, instead of rounding to a whole number</summary>
+        public static void Show(StatType stat, float amount, bool always = false, bool silent = false, bool exact = false)
         {
-            if (Instance != null) Instance.ShowChange(stat, amount, always);
+            if (Instance != null) Instance.ShowChange(stat, amount, always, silent, exact);
         }
 
         /// <summary>Pops up how far a stat really moved since 'before', which can be less than asked for if it hit the top or bottom.</summary>
-        public static void ShowSince(PlayerStats stats, StatType stat, float before, bool always = false)
+        public static void ShowSince(PlayerStats stats, StatType stat, float before, bool always = false, bool silent = false, bool exact = false)
         {
-            if (stats != null) Show(stat, stats.Get(stat) - before, always);
+            if (stats != null) Show(stat, stats.Get(stat) - before, always, silent, exact);
         }
 
-        public void ShowChange(StatType stat, float amount, bool always = false)
+        public void ShowChange(StatType stat, float amount, bool always = false, bool silent = false, bool exact = false)
         {
             if (Mathf.Approximately(amount, 0.0f) || (!always && Mathf.Abs(amount) < MinimumChange)) return;
 
@@ -103,11 +105,12 @@ namespace StarterAssets
             bool gain = amount > 0.0f;
             text.color = gain ? GainColor : LossColor;
             text.text = Format
-                .Replace("{amount}", (gain ? "+" : "-") + Mathf.Abs(amount).ToString("0.#"))
+                .Replace("{amount}", (gain ? "+" : "-") + (exact ? Mathf.Abs(amount).ToString("0.#")
+                                                                 : Mathf.Max(1, Mathf.RoundToInt(Mathf.Abs(amount))).ToString()))
                 .Replace("{stat}", NameOf(stat));
 
             _popups.Add(new Popup { Rect = rect, Text = text, Start = start, Color = text.color });
-            SoundManager.Play(Audio, gain ? GainSound : LossSound, this, gain ? "Gain Sound" : "Loss Sound");
+            if (!silent) SoundManager.Play(Audio, gain ? GainSound : LossSound, this, gain ? "Gain Sound" : "Loss Sound");
         }
 
         private void Update()

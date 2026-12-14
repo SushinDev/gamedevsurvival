@@ -54,6 +54,11 @@ namespace StarterAssets
         // the rate takes effect straight away, without waiting out the old timer
         private float _progress;
         private float _scanTimer;
+        // a rat that's due but has only watched spawners waits this long before trying again
+        private float _retryTimer;
+        private const float RetrySeconds = 0.5f;
+        // the last SpawnRat failed only because the player was looking
+        private bool _watched;
 
         private static readonly List<RatSpawner> Spawners = new List<RatSpawner>();
 
@@ -106,8 +111,13 @@ namespace StarterAssets
             if (_progress < 1.0f) return;
 
             // only ever one at a time, even after a long frame
-            _progress = 0.0f;
-            SpawnRat();
+            _progress = 1.0f;
+            _retryTimer -= Time.deltaTime;
+            if (_retryTimer > 0.0f) return;
+
+            // the player looking only puts it off: it comes as soon as they look away
+            if (!SpawnRat() && _watched) _retryTimer = RetrySeconds;
+            else _progress = 0.0f;
         }
 
         /// <summary>Counts the food and dirt in the scene and works out the rate from them.</summary>
@@ -133,6 +143,8 @@ namespace StarterAssets
         [ContextMenu("Spawn Rat Now")]
         public bool SpawnRat()
         {
+            _watched = false;
+
             if (MaxRats > 0 && CountRats() >= MaxRats) return false;
 
             // try spawners in a random order so one that can't spawn doesn't block the rest
@@ -145,7 +157,9 @@ namespace StarterAssets
 
             foreach (RatSpawner spawner in order)
             {
-                if (spawner != null && spawner.isActiveAndEnabled && spawner.Spawn() != null) return true;
+                if (spawner == null || !spawner.isActiveAndEnabled) continue;
+                if (spawner.Spawn() != null) return true;
+                if (spawner.WasWatched) _watched = true;
             }
 
             if (Spawners.Count == 0) Debug.LogWarning("[RatSpawning] Time for a rat, but there are no Rat Spawners in the scene.", this);

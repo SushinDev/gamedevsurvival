@@ -494,6 +494,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StarterAssets.Item
   ItemName: Bill
   IsFood: 0
+  IsDeadCritter: 0
   Flushable: 0
   CanBeBagged: 1
   PickupPrompt: Pick up
@@ -506,8 +507,9 @@ MonoBehaviour:
   ReplacementPrefab: {fileID: 0}
   BittenPrefab: {fileID: 0}
   MouthRotation: {x: 0, y: 0, z: 0}
-  HoldPosition: {x: -0.35, y: -0.03, z: -0.5}
-  HoldRotation: {x: 0, y: 0, z: 6}
+  MouthPosition: {x: 0, y: 0, z: 0}
+  HoldPosition: {x: -0.1, y: -0.03, z: -0.5}
+  HoldRotation: {x: 0, y: 0, z: -5}
   PlaceRotation: {x: 89.98001, y: 180, z: 0}
   ThrowSpeed: 3
   IgnorePlayerTime: 0.3

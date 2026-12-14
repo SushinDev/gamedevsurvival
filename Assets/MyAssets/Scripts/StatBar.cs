@@ -102,6 +102,13 @@ namespace StarterAssets
         [Tooltip("How many times per second the urgent border flips between its two colours")]
         public float UrgentFlashesPerSecond = 4.0f;
 
+        [Header("Environment Outline (Inspiration and Motivation only)")]
+        [Tooltip("The border shows what a spotless or filthy home is doing to this stat. At Environment 0: Inspiration is Gaining, " +
+                 "Motivation is Losing. At Environment 100: Motivation is Gaining. The urgent and active colours come first")]
+        public bool ShowEnvironmentOutline = true;
+        public Color EnvironmentGainingColor = new Color(0.25f, 0.9f, 0.25f, 1.0f);
+        public Color EnvironmentLosingColor = Color.red;
+
         [Header("Active (ready) State")]
         [Tooltip("When the bar counts as active. Urgent (the Urgency Shake settings above) takes priority over active")]
         public ShakeCondition Active = ShakeCondition.Never;
@@ -227,12 +234,19 @@ namespace StarterAssets
             UrgentVignette.enabled = c.a > 0.0f;
         }
 
+        // the value out of 100, for the thresholds. pee and poop can hold more than 100, so for them it's how full they are
+        private float Percent => Stats == null ? _value : _value * PlayerStats.MaxValue / Capacity;
+
+        private float Capacity => Stat == StatType.PeeNeed ? Stats.PeeCapacity
+                                : Stat == StatType.PoopNeed ? Stats.PoopCapacity
+                                : PlayerStats.MaxValue;
+
         private bool IsUrgent()
         {
             if (UrgentWhileStarvingOrDehydrated && Stats != null && Stats.IsLosingHealthFromNeeds) return true;
 
-            return Shake == ShakeCondition.WhenAtOrAbove ? _value >= ShakeThreshold
-                 : Shake == ShakeCondition.WhenAtOrBelow ? _value <= ShakeThreshold
+            return Shake == ShakeCondition.WhenAtOrAbove ? Percent >= ShakeThreshold
+                 : Shake == ShakeCondition.WhenAtOrBelow ? Percent <= ShakeThreshold
                  : false;
         }
 
@@ -245,9 +259,25 @@ namespace StarterAssets
                 return false;
             }
 
-            return Active == ShakeCondition.WhenAtOrAbove ? _value >= ActiveThreshold
-                 : Active == ShakeCondition.WhenAtOrBelow ? _value <= ActiveThreshold
+            return Active == ShakeCondition.WhenAtOrAbove ? Percent >= ActiveThreshold
+                 : Active == ShakeCondition.WhenAtOrBelow ? Percent <= ActiveThreshold
                  : false;
+        }
+
+        private bool TryGetEnvironmentColor(out Color color)
+        {
+            color = DefaultBorderColor;
+            if (!ShowEnvironmentOutline || Stats == null) return false;
+
+            bool filthy = Stats.Environment <= PlayerStats.MinValue;
+            bool spotless = Stats.Environment >= PlayerStats.MaxValue;
+
+            if (Stat == StatType.Inspiration && filthy) color = EnvironmentGainingColor;
+            else if (Stat == StatType.Motivation && filthy) color = EnvironmentLosingColor;
+            else if (Stat == StatType.Motivation && spotless) color = EnvironmentGainingColor;
+            else return false;
+
+            return true;
         }
 
         private void UpdateBorder(bool urgent)
@@ -260,9 +290,13 @@ namespace StarterAssets
                 bool first = Mathf.Repeat(Time.unscaledTime * UrgentFlashesPerSecond, 1.0f) < 0.5f;
                 Border.color = first ? UrgentBorderColorA : UrgentBorderColorB;
             }
+            else if (IsActive())
+            {
+                Border.color = ActiveBorderColor;
+            }
             else
             {
-                Border.color = IsActive() ? ActiveBorderColor : DefaultBorderColor;
+                Border.color = TryGetEnvironmentColor(out Color color) ? color : DefaultBorderColor;
             }
         }
 
@@ -334,7 +368,8 @@ namespace StarterAssets
 
             if (Fill == null || Background == null) return;
 
-            float t = Mathf.Clamp01((value - PlayerStats.MinValue) / (PlayerStats.MaxValue - PlayerStats.MinValue));
+            float max = Stats != null ? Capacity : PlayerStats.MaxValue;
+            float t = Mathf.Clamp01((value - PlayerStats.MinValue) / (max - PlayerStats.MinValue));
             Fill.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Background.rect.width * t);
         }
 

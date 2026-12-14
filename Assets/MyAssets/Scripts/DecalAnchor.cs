@@ -146,6 +146,9 @@ namespace StarterAssets
         private void OnDisable() { _all.Remove(this); }
 
         private static readonly List<DecalAnchor> _all = new List<DecalAnchor>();
+
+        /// <summary>Every stain (decal) in the level right now. Read only: clean them with CleanNear and the like.</summary>
+        public static IReadOnlyList<DecalAnchor> All => _all;
         private static readonly List<DecalAnchor> _washed = new List<DecalAnchor>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

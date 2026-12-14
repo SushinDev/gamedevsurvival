@@ -51,7 +51,9 @@ namespace StarterAssets
             foreach (Item item in _toWash)
             {
                 Vector3 at = item.transform.position;
-                if (item.MakeClean() != null && WashSound != null && WashSound.IsSet)
+                if (item.MakeClean() == null) continue;
+                PlaytestLog.Count("Washed dirty items");
+                if (WashSound != null && WashSound.IsSet)
                     SoundManager.PlayAt(WashSound, at, SoundGroup.Items, this, "Wash Sound");
             }
         }

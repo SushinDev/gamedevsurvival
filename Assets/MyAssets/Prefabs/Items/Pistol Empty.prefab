@@ -25,6 +25,10 @@ PrefabInstance:
       value: Empty Pistol
       objectReference: {fileID: 0}
     - target: {fileID: 4356762473954292681, guid: 723294684e4719040b079ae47cdd5bbf, type: 3}
+      propertyPath: CanBeBagged
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4356762473954292681, guid: 723294684e4719040b079ae47cdd5bbf, type: 3}
       propertyPath: HoldRotation.x
       value: -30
       objectReference: {fileID: 0}

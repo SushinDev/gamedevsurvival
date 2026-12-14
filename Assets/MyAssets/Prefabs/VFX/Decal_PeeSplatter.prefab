@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3887907500058181507}
   - component: {fileID: 1848646002139083602}
   - component: {fileID: 1484349237690780460}
+  - component: {fileID: 258685829083025185}
   m_Layer: 0
   m_Name: Decal_PeeSplatter
   m_TagString: Untagged
@@ -60,6 +61,32 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StarterAssets.SavedObject
   PrefabId: 9924871c69c63c341bce8237fb735d3e
+--- !u!114 &258685829083025185
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1609422557560095170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e27e0224462a58e47b2f61fda5921354, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StarterAssets.DecalDrips
+  Chance: 0.25
+  Drips: {x: 1, y: 2}
+  Drip:
+    Width: 0.03
+    Length: {x: 0.5, y: 1.5}
+    Speed: 0.35
+    Wobble: 0.35
+    EndBlob: 1.5
+  DripTexture: {fileID: 2800000, guid: e697f685b5fac0a4c893442f124b119f, type: 3}
+  CeilingDrips: {fileID: 2553681227052355056, guid: 189deea4d6da33a4d88d35fec490dce2, type: 3}
+  CeilingDripTime: {x: 2, y: 15}
+  MinSteepness: 0.7
+  StartSpread: 0.2
+  MinSpacing: 0.12
 --- !u!1 &6246542822440497885
 GameObject:
   m_ObjectHideFlags: 0

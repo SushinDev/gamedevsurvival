@@ -48,7 +48,7 @@ namespace StarterAssets
             {
                 float price = CurrentPrice;
                 string text = CanAfford(price) ? TakePrompt : CantAffordPrompt;
-                return text.Replace("{price}", PlayerStats.Dollars(price, "${0:0.00}"));
+                return text.Replace("{price}", PlayerStats.WholeDollars(price, "${0:0}"));
             }
         }
 

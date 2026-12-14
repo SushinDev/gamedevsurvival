@@ -45,6 +45,26 @@ namespace StarterAssets
     }
 
     /// <summary>
+    /// Optional, next to IUsable, for an item that plays its Use sound itself, like an automatic gun whose Use sound is a
+    /// loop that runs while it fires.
+    /// </summary>
+    public interface IPlaysOwnUseSound
+    {
+        /// <summary>True stops the player playing the item's Use sound each time it's used, as the item plays it itself.</summary>
+        bool PlaysOwnUseSound { get; }
+    }
+
+    /// <summary>
+    /// Optional, next to IUsable, for an item that keeps being used for as long as Use is held down, like an automatic gun.
+    /// The item's own OnUse decides how often anything actually happens.
+    /// </summary>
+    public interface IUseWhileHeld
+    {
+        /// <summary>Whether holding Use down right now keeps using it.</summary>
+        bool UseWhileHeld { get; }
+    }
+
+    /// <summary>
     /// Put this on every item that can be picked up. The item needs a Rigidbody and at least one Collider.
     /// PlayerInteraction handles picking it up, using it and throwing it.
     /// </summary>
@@ -57,6 +77,8 @@ namespace StarterAssets
 
         [Tooltip("Rats will go for this item and eat it")]
         public bool IsFood = false;
+        [Tooltip("A dead rat. Only critters with Eats Dead Critters ticked (the super rat) go for it as food")]
+        public bool IsDeadCritter = false;
 
         [Tooltip("Goes down the toilet when flushed, like poop and dirty tissues. Anything else in the toilet clogs it")]
         public bool Flushable = false;
@@ -64,6 +86,8 @@ namespace StarterAssets
         [Tooltip("A trash bag can bin this if it's trash (has a Dirt component). Untick it for trash that shouldn't be bagged, " +
                  "like a full trash bag. Crates, empty trash bags and live rats are never bagged either way")]
         public bool CanBeBagged = true;
+        [Tooltip("It can be put in crates and on fridge shelves. Untick it for things that shouldn't be, like trash bags")]
+        public bool CanGoInCrates = true;
 
         [Header("Prompts")]
         [Tooltip("What the player can do when looking at the item, shown next to the pickup key. Usually 'Pick up'")]
@@ -86,14 +110,22 @@ namespace StarterAssets
         public GameObject ReplacementPrefab;
         [Tooltip("Optional. The item turns into this as soon as the player starts eating it, and eating carries on with the new one. E.g. a live rat becomes a dead rat")]
         public GameObject BittenPrefab;
-        [Tooltip("Extra rotation while at the mouth, e.g. to tip a drink back")]
+        [Tooltip("Extra rotation while at the mouth, e.g. to tip a drink back. Set it with a preview in Tools > Held Item View")]
         public Vector3 MouthRotation = Vector3.zero;
+        [Tooltip("Moves this item from the player's Mouth Offset while at the mouth, relative to the camera (X right, Y up, " +
+                 "Z forward). e.g. more Z if it clips into the camera. Set it with a preview in Tools > Held Item View")]
+        public Vector3 MouthPosition = Vector3.zero;
+
+        /// <summary>Drunk rather than eaten: it does more for Thirst than for Hunger. For the drinking speed upgrade.</summary>
+        public bool IsDrink => ThirstChange > 0.0f && ThirstChange > HungerChange;
+        /// <summary>Eaten: food, or anything else the player is told they Eat. Not drinks, medicine or bandages.</summary>
+        public bool IsEaten => !IsDrink && (HungerChange > 0.0f || string.Equals(UsePrompt, "Eat", System.StringComparison.OrdinalIgnoreCase));
 
         /// <summary>How much of the item is left. It stays that way if the player stops part way.</summary>
         public float HP { get; private set; }
 
         [Header("Holding")]
-        [Tooltip("Position of the item relative to the player's Hold Point while it is held")]
+        [Tooltip("Position of the item relative to the player's Hold Point while it is held. Set it with a preview in Tools > Held Item View")]
         public Vector3 HoldPosition = Vector3.zero;
         [Tooltip("Rotation (euler angles) of the item relative to the player's Hold Point while it is held")]
         public Vector3 HoldRotation = Vector3.zero;
@@ -131,6 +163,9 @@ namespace StarterAssets
         public float InspirationChange = 0.0f;
         [Tooltip("Added to the player's Motivation when the item is used, e.g. coffee. Negative values take it away")]
         public float MotivationChange = 0.0f;
+        [Tooltip("Added to the player's hidden Drunkenness when the item is used, e.g. 100 for a beer. For Hold To Consume items " +
+                 "it's spread across the whole item, like the other changes. Never pops up")]
+        public float DrunkennessChange = 0.0f;
         [Tooltip("Sickness gained per second while the item is held, e.g. for poop. 0 for harmless items")]
         public float SicknessWhileHeld = 0.0f;
         [Tooltip("Destroy the item after it is used, e.g. for food. Leave off for things like a phone")]
@@ -214,6 +249,10 @@ namespace StarterAssets
 
         private bool _madeDirty;
 
+        /// <summary>When peeing on this item can give Inspiration again (Time.time). Set by Pee Inspiration, and kept when the item
+        /// turns into another one, like its dirty version.</summary>
+        [System.NonSerialized] public float PeeInspirationReadyAt;
+
         /// <summary>
         /// Swaps the item for its Dirty Prefab, where it is and moving the way it was. One held in the player's hand stays in
         /// their hand. Does nothing if it has no Dirty Prefab or is stored in a crate. Returns the dirty item, or null.
@@ -260,6 +299,9 @@ namespace StarterAssets
                 Debug.LogWarning("Item: '" + prefab.name + "' has no Item, so '" + name + "' can't turn into it.", this);
                 return null;
             }
+
+            // the new one is the same thing, so it can't be peed on for Inspiration any sooner
+            swapped.PeeInspirationReadyAt = PeeInspirationReadyAt;
 
             PlayerInteraction holder = IsHeld ? FindHolder() : null;
             if (holder != null)
@@ -473,9 +515,14 @@ namespace StarterAssets
             }
         }
 
+        // reused for measuring animated meshes, so it doesn't make a new mesh each time
+        private static Mesh _bakedMesh;
+
         /// <summary>
         /// The box around the item's visible parts, measured from its origin in its own rotation (at world scale).
         /// Used to keep a held item out of walls and to stand items up inside crates.
+        /// Parts that are switched off (hidden helpers) don't count, and animated meshes (like a rat's) are measured in the
+        /// pose they're in now: their own bounds are padded for animation and came out about twice the size.
         /// </summary>
         public Bounds GetVisualBounds()
         {
@@ -485,15 +532,34 @@ namespace StarterAssets
 
             foreach (Renderer part in GetComponentsInChildren<Renderer>())
             {
-                if (!(part is MeshRenderer) && !(part is SkinnedMeshRenderer)) continue;
+                if (!part.enabled) continue;
 
-                Bounds local = part.localBounds;
+                Bounds local;
+                bool scaled;
+                if (part is SkinnedMeshRenderer skinned && skinned.sharedMesh != null)
+                {
+                    if (_bakedMesh == null) _bakedMesh = new Mesh { name = "Item bounds" };
+                    // without "use scale", the baked vertices come out around the renderer at world scale, only not turned with it
+                    // (with it, the scale is applied a second time the wrong way and the rat measures 5 cm)
+                    skinned.BakeMesh(_bakedMesh, false);
+                    _bakedMesh.RecalculateBounds();
+                    local = _bakedMesh.bounds;
+                    scaled = true;
+                }
+                else if (part is MeshRenderer)
+                {
+                    local = part.localBounds;
+                    scaled = false;
+                }
+                else continue;
+
                 Vector3 min = local.min, max = local.max;
 
                 for (int corner = 0; corner < 8; corner++)
                 {
                     Vector3 point = new Vector3((corner & 1) == 0 ? min.x : max.x, (corner & 2) == 0 ? min.y : max.y, (corner & 4) == 0 ? min.z : max.z);
-                    Vector3 offset = toLocal * (part.transform.TransformPoint(point) - transform.position);
+                    Vector3 world = scaled ? part.transform.position + part.transform.rotation * point : part.transform.TransformPoint(point);
+                    Vector3 offset = toLocal * (world - transform.position);
 
                     if (!found) { bounds = new Bounds(offset, Vector3.zero); found = true; }
                     else bounds.Encapsulate(offset);
@@ -553,6 +619,14 @@ namespace StarterAssets
 
             RunUseActions(user);
 
+            // things that can miss, like paper towels, report their own successes
+            if (GetComponent<IUseCanMiss>() == null)
+            {
+                PlaytestLog.Count((IsDrink ? "Drank " : IsFood ? "Ate " : "Used ") + ItemName);
+                if (IsDrink) PlaytestLog.First("drink");
+                else if (IsFood) PlaytestLog.First("meal");
+            }
+
             return ConsumeOnUse;
         }
 
@@ -606,6 +680,9 @@ namespace StarterAssets
         public bool ConsumeTick(PlayerStats user, float seconds)
         {
             float eaten = Mathf.Min(HP, HPPerSecond * seconds);
+            PlaytestLog.Count((IsDrink ? "Drank " : IsEaten ? "Ate " : "Used ") + ItemName, eaten / MaxHP);
+            if (IsDrink) PlaytestLog.First("drink");
+            else if (IsEaten) PlaytestLog.First("meal");
             HP -= eaten;
             ApplyStats(user, eaten / MaxHP);
 
@@ -616,6 +693,12 @@ namespace StarterAssets
             return true;
         }
 
+        /// <summary>
+        /// Gives the player this share of the item's stat changes without using any of it up, for things that work like
+        /// this item, like drinking from the sink. withoutInspiration leaves its Inspiration out.
+        /// </summary>
+        public void ApplyShare(PlayerStats user, float share, bool withoutInspiration) => ApplyStats(user, share, !withoutInspiration);
+
         private static float[] StatsNow(PlayerStats user)
         {
             float[] values = new float[System.Enum.GetValues(typeof(StatType)).Length];
@@ -623,7 +706,7 @@ namespace StarterAssets
             return values;
         }
 
-        private void ApplyStats(PlayerStats user, float share)
+        private void ApplyStats(PlayerStats user, float share, bool inspiration = true)
         {
             if (user == null) return;
 
@@ -633,8 +716,9 @@ namespace StarterAssets
             user.ChangeHunger(HungerChange * share);
             user.ChangeThirst(ThirstChange * share);
             user.AddSickness(SicknessChange * share);
-            user.AddInspiration(InspirationChange * share);
+            if (inspiration) user.AddInspiration(InspirationChange * share);
             user.AddMotivation(MotivationChange * share);
+            user.AddDrunkenness(DrunkennessChange * share);
         }
 
         private void RunUseActions(PlayerStats user)

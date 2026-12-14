@@ -127,7 +127,6 @@ GameObject:
   - component: {fileID: 2085873993816599765}
   - component: {fileID: 2619513664937575116}
   - component: {fileID: 2486686884505187146}
-  - component: {fileID: 5771803876154468268}
   - component: {fileID: 7414945552157934905}
   m_Layer: 0
   m_Name: TrashBag
@@ -194,8 +193,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StarterAssets.Item
   ItemName: Trash Bag
   IsFood: 0
+  IsDeadCritter: 0
   Flushable: 0
-  CanBeBagged: 1
+  CanBeBagged: 0
+  CanGoInCrates: 0
   PickupPrompt: Pick up
   UsePrompt: Bin it
   ThrowPrompt: Throw
@@ -206,8 +207,10 @@ MonoBehaviour:
   ReplacementPrefab: {fileID: 0}
   BittenPrefab: {fileID: 0}
   MouthRotation: {x: 0, y: 0, z: 0}
+  MouthPosition: {x: 0, y: 0, z: 0}
   HoldPosition: {x: 0, y: -0.3, z: 0}
   HoldRotation: {x: 0, y: 0, z: -17.52}
+  PlaceRotation: {x: 0, y: 0, z: 0}
   ThrowSpeed: 6
   IgnorePlayerTime: 0.3
   ThrowSpinMin: 0.1
@@ -221,6 +224,7 @@ MonoBehaviour:
   SicknessChange: 0
   InspirationChange: 0
   MotivationChange: 0
+  DrunkennessChange: 0
   SicknessWhileHeld: 0
   ConsumeOnUse: 0
   OnUsed:
@@ -228,6 +232,7 @@ MonoBehaviour:
       m_Calls: []
   IsPoisonFood: 0
   DirtyPrefab: {fileID: 0}
+  CleanPrefab: {fileID: 0}
   BreaksWhenShot: 0
   Sounds: {fileID: 11400000, guid: fccdbb572f853d84c9416d7e6efd8786, type: 2}
   ImpactAudio: {fileID: 2085873993816599765}
@@ -360,7 +365,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3cf7d58f2cf7bf6469963de5e9f3c73e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StarterAssets.UsageMeter
-  Capacity: 15
+  Capacity: 10
   Used: 0
   Visual: {fileID: 2580556403469162273}
   StartScale: {x: 0.2, y: 1.5, z: 0.35}
@@ -381,19 +386,6 @@ MonoBehaviour:
   Reach: 3
   MotivationPerItem: 3.33
   ShowPopup: 1
---- !u!114 &5771803876154468268
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6488231845423065111}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 35abc09daa96ff446aa0045bf9ad77a9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::StarterAssets.Dirt
-  EnvironmentPenalty: 5
 --- !u!114 &7414945552157934905
 MonoBehaviour:
   m_ObjectHideFlags: 0

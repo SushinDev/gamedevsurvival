@@ -78,8 +78,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StarterAssets.Item
   ItemName: Pistol
   IsFood: 0
+  IsDeadCritter: 0
   Flushable: 0
-  CanBeBagged: 1
+  CanBeBagged: 0
   PickupPrompt: Pick up
   UsePrompt: Shoot
   ThrowPrompt: Throw
@@ -113,6 +114,7 @@ MonoBehaviour:
       m_Calls: []
   IsPoisonFood: 0
   DirtyPrefab: {fileID: 0}
+  CleanPrefab: {fileID: 0}
   BreaksWhenShot: 0
   Sounds: {fileID: 11400000, guid: 8b8016de5f61ce4438b441e1ce34b6fd, type: 2}
   ImpactAudio: {fileID: 0}
@@ -131,19 +133,29 @@ MonoBehaviour:
   MaxAmmo: 8
   FireCooldown: 0.1
   EmptySwapDelay: 0.4
+  InfiniteAmmo: 0
+  Automatic: 0
   DischargeWhenThrown: 1
   DischargeKick: 0.5
+  DischargeBurstMin: 1
+  DischargeBurstMax: 1
   BulletPrefab: {fileID: 703455647589438427, guid: 854f07b8d240289469a70bed4d4b55b1, type: 3}
   BulletSpeed: 90
   Range: 90
+  SpreadAngle: 0.25
+  HitWidth: 0.25
   MaxRicochets: 4
   RicochetChance: 0.75
   RicochetScatter: 8
   HitForce: 6
+  CleanRadius: 0
+  MotivationPerClean: 0
+  Harmless: 0
   PlayerDamage: 100
   CanHitPlayerBeforeRicochet: 0
   KnockoutInspiration: 100
   InspirationPerShot: 10
+  SilentShotPopup: 1
   KillInspiration: 0
   Muzzle: {fileID: 5590059157959700888}
   MuzzleFlash: {fileID: 0}
@@ -181,6 +193,8 @@ MonoBehaviour:
     Volume: 1
     MinPitch: 0.95
     MaxPitch: 1.05
+  LoopUseSound: 0
+  LoopAudio: {fileID: 0}
 --- !u!114 &1655775782931398770
 MonoBehaviour:
   m_ObjectHideFlags: 0

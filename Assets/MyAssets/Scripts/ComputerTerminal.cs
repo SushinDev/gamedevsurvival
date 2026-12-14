@@ -42,10 +42,15 @@ namespace StarterAssets
         [Min(0.0f)] public float SitDownTime = 0.6f;
         [Tooltip("Seconds the camera takes to glide back to the player's view when getting up. 0 snaps straight back")]
         [Min(0.0f)] public float GetUpTime = 0.5f;
+        [Tooltip("Where the exit hint sits beside this screen. X is how far past the screen's right edge, in screen widths. " +
+                 "Y is how far up the screen: 0 the bottom, 1 the top")]
+        public Vector2 ExitHintPlace = new Vector2(0.08f, 0.5f);
 
         [Header("Status")]
         [Tooltip("Optional. Text on the screen that shows what the last button did")]
         public TMP_Text StatusText;
+        [Tooltip("Optional. Shown behind the status text only while it says something, so it can be read over whatever is under it")]
+        public GameObject StatusBacking;
 
         [Header("Sounds")]
         [Tooltip("Plays the computer's one-shot sounds: sitting down, clicks, typing")]
@@ -152,6 +157,7 @@ namespace StarterAssets
 
             // the status line keeps sample text in the editor so it can be laid out, but starts the game empty
             if (StatusText != null) StatusText.text = "";
+            if (StatusBacking != null) StatusBacking.SetActive(false);
 
             // every button on the screen squashes a little while pressed
             if (ScreenCanvas != null)
@@ -327,7 +333,7 @@ namespace StarterAssets
         {
             ComputerHoldButton hold = _pressed != null ? _pressed.GetComponent<ComputerHoldButton>() : null;
 
-            if (hold != null && hold.IsHeld) SoundManager.StartLoop(HoldAudio, HoldLoop, this, "Hold Loop");
+            if (hold != null && hold.IsHeld && !hold.Silenced) SoundManager.StartLoop(HoldAudio, HoldLoop, this, "Hold Loop");
             else SoundManager.StopLoop(HoldAudio);
         }
 
@@ -436,6 +442,7 @@ namespace StarterAssets
         public void ShowMessage(string message)
         {
             if (StatusText != null) StatusText.text = message;
+            if (StatusBacking != null) StatusBacking.SetActive(!string.IsNullOrEmpty(message));
         }
     }
 }

@@ -33,6 +33,8 @@ namespace StarterAssets
         public TMP_Text DevelopLabel;
         public RectTransform BarBack;
         public RectTransform BarFill;
+        [Tooltip("Optional. Next to the bar: the extra chance of success overworking this part is adding")]
+        public TMP_Text BonusText;
         public Button NextButton;
         [Tooltip("Optional. Sums up the game so far, updating as the player types")]
         public TMP_Text PitchText;
@@ -80,7 +82,7 @@ namespace StarterAssets
         [Tooltip("Debug: the % chance of each quality tier (best first) when it was rolled")]
         public float[] ChancePercents;
 
-        [Tooltip("True once a game using it has shipped, so its quality has been seen in a review. Until then the Game Mechanics list shows ???")]
+        [Tooltip("True once a game using it has shipped, so its quality has been seen in a review. Until then the Ideas list shows ???")]
         public bool Revealed;
     }
 
@@ -178,6 +180,12 @@ namespace StarterAssets
     {
         UnlockComplexity,   // Value is the complexity it unlocks
         DevelopSeconds,     // Value is how many seconds Develop takes to reach 100%
+        InspirationCost,    // Value multiplies the Inspiration used locking ideas in and working, like 0.75 for 25% less
+        MotivationCost,     // Value multiplies the Motivation used working, like 0.75 for 25% less
+        PeeCapacity,        // Value multiplies how much pee can be held, like 2 for twice as much
+        PoopCapacity,       // Value multiplies how much poop can be held
+        EatSpeed,           // Value is how many times faster food is eaten
+        DrinkSpeed,         // Value is how many times faster drinks and water are drunk
     }
 
     /// <summary>Something the player can buy with Game Dev EXP on the Upgrades screen.</summary>
@@ -192,15 +200,22 @@ namespace StarterAssets
         [Min(0)] public int Cost = 10;
         [Tooltip("Id of the upgrade that has to be bought first. Blank for none")]
         public string Requires = "";
+        [Tooltip("Id of a second upgrade that also has to be bought first. Blank for none")]
+        public string AlsoRequires = "";
         public UpgradeEffect Effect;
-        [Tooltip("Unlock Complexity: the complexity it unlocks. Develop Seconds: how many seconds Develop takes to reach 100%")]
+        [Tooltip("Unlock Complexity: the complexity it unlocks. Develop Seconds: how many seconds Develop takes to reach 100%. " +
+                 "Inspiration Cost / Motivation Cost: what that stat's cost is multiplied by, like 0.75 for 25% less. " +
+                 "Pee / Poop Capacity and Eat / Drink Speed: how many times bigger or faster than normal, like 2. " +
+                 "When several of the same kind are owned, the best one counts")]
         public float Value;
 
         public GameDevUpgrade() { }
 
-        public GameDevUpgrade(string id, string name, string description, int cost, string requires, UpgradeEffect effect, float value)
+        public GameDevUpgrade(string id, string name, string description, int cost, string requires, UpgradeEffect effect, float value,
+                              string alsoRequires = "")
         {
             Id = id; Name = name; Description = description; Cost = cost; Requires = requires; Effect = effect; Value = value;
+            AlsoRequires = alsoRequires;
         }
     }
 
@@ -214,14 +229,15 @@ namespace StarterAssets
         public float Thirst = 0.3f;
         public float Inspiration = 0.0f;
 
-        public void Apply(PlayerStats stats, float seconds)
+        /// <summary>Uses up the stats for this many seconds of work. The scales come from cost upgrades, 1 being full cost.</summary>
+        public void Apply(PlayerStats stats, float seconds, float motivationScale = 1.0f, float inspirationScale = 1.0f)
         {
-            stats.AddMotivation(-Motivation * seconds);
+            stats.AddMotivation(-Motivation * motivationScale * seconds);
             stats.AddRest(-Rest * seconds);
             // working burns through food and drink, which turn into poop and pee need like any other
             stats.DigestHunger(Hunger * seconds);
             stats.DigestThirst(Thirst * seconds);
-            stats.AddInspiration(-Inspiration * seconds);
+            stats.AddInspiration(-Inspiration * inspirationScale * seconds);
         }
     }
 
@@ -236,7 +252,7 @@ namespace StarterAssets
     /// </summary>
     public class GameDevApp : MonoBehaviour
     {
-        private enum Screen { Home, Complexity, Title, Part, ShipIt, Review, Mechanics, Library, Upgrades }
+        private enum Screen { Home, Complexity, Title, Part, ShipIt, Review, Ideas, Library, Upgrades }
 
         /// <summary>Every part in the order the screens come, each with the complexity it first appears at.</summary>
         public static readonly WordKind[] PartOrder =
@@ -250,6 +266,9 @@ namespace StarterAssets
 
         [Header("References")]
         public ComputerTerminal Terminal;
+        [Tooltip("Every number that tunes how it plays: quality, rules, develop and polish times, overwork, pay, reviews, EXP and upgrades. " +
+                 "Found on this object if left empty")]
+        public GameDevBalance Balance;
         public GameObject HomePanel;
         public GameObject TitlePanel;
         public GameObject CoreMechanicPanel;
@@ -257,7 +276,7 @@ namespace StarterAssets
         public GameObject ShipItPanel;
         public GameObject ReviewPanel;
         [Tooltip("Lists every core mechanic and core subject the player has made")]
-        public GameObject MechanicsPanel;
+        [FormerlySerializedAs("MechanicsPanel")] public GameObject IdeasPanel;
         [Tooltip("Lists every game the player has shipped. Click one to read its review")]
         public GameObject LibraryPanel;
         [Tooltip("Text at the top of the screen showing the title of the game being made, on every screen after the title is picked")]
@@ -266,7 +285,7 @@ namespace StarterAssets
         [Header("Home")]
         public Button MakeGameButton;
         public TMP_Text MakeGameLabel;
-        public Button GameMechanicsButton;
+        [FormerlySerializedAs("GameMechanicsButton")] public Button IdeasButton;
         public Button ReviewsButton;
         public Button UpgradesButton;
 
@@ -284,6 +303,8 @@ namespace StarterAssets
         public TMP_Text MechanicDevelopLabel;
         public RectTransform MechanicBarBack;
         public RectTransform MechanicBarFill;
+        [Tooltip("Optional. Next to the bar: the extra chance of success overworking it is adding")]
+        public TMP_Text MechanicBonusText;
         public Button MechanicNextButton;
         [Tooltip("Optional. Sums up the game so far, updating as the player types")]
         public TMP_Text MechanicPitchText;
@@ -297,6 +318,8 @@ namespace StarterAssets
         public TMP_Text SubjectDevelopLabel;
         public RectTransform SubjectBarBack;
         public RectTransform SubjectBarFill;
+        [Tooltip("Optional. Next to the bar: the extra chance of success overworking it is adding")]
+        public TMP_Text SubjectBonusText;
         public Button SubjectNextButton;
         [Tooltip("Optional. Sums up the game so far, updating as the player types")]
         public TMP_Text SubjectPitchText;
@@ -321,16 +344,77 @@ namespace StarterAssets
             Pitch = "*a Game Style* *Game Gerund* game where you play as *Game Character*. The goal is to *Game Goal*.",
         };
 
+        [Header("Screen Text")]
+        [Tooltip("Title screen: the line explaining what to do")]
+        [TextArea(1, 3)] public string TitleScreenHint = "Every game needs a new title.";
+        [Tooltip("Title screen: grey text in the empty title box")]
+        public string TitleBoxText = "Title";
+        [Tooltip("Core Mechanic screen: the line explaining what to do")]
+        [TextArea(1, 3)] public string MechanicScreenHint = "What players do: a verb and its -ing form.";
+        [Tooltip("Core Mechanic screen: grey text in the empty verb box")]
+        public string VerbBoxText = "Verb, e.g. fight";
+        [Tooltip("Core Mechanic screen: grey text in the empty -ing box")]
+        public string GerundBoxText = "Gerund, e.g. fighting";
+        [Tooltip("Core Subject screen: the line explaining what to do")]
+        [TextArea(1, 3)] public string SubjectScreenHint = "What the game is about: a noun and its plural.";
+        [Tooltip("Core Subject screen: grey text in the empty noun box")]
+        public string NounBoxText = "Noun, e.g. robot";
+        [Tooltip("Core Subject screen: grey text in the empty plural box")]
+        public string PluralNounBoxText = "Plural noun, e.g. robots";
+        [Tooltip("Location screen: the line explaining what to do")]
+        [TextArea(1, 3)] public string LocationScreenHint = "Where the game takes place.";
+        [Tooltip("Location screen: grey text in the empty box")]
+        public string LocationBoxText = "Location, e.g. hell";
+        [Tooltip("Main Character screen: the line explaining what to do")]
+        [TextArea(1, 3)] public string CharacterScreenHint = "Who you play as, with 'a' if they need it, and their pronoun.";
+        [Tooltip("Main Character screen: grey text in the empty character box")]
+        public string CharacterBoxText = "Who, e.g. a store clerk";
+        [Tooltip("Main Character screen: grey text in the empty pronoun box")]
+        public string PronounBoxText = "Pronoun: he, she, they or it";
+        [Tooltip("Core Style screen: the line explaining what to do")]
+        [TextArea(1, 3)] public string StyleScreenHint = "How the game feels, in one adjective.";
+        [Tooltip("Core Style screen: grey text in the empty box")]
+        public string StyleBoxText = "Style, e.g. gorey";
+        [Tooltip("Main Goal screen: the line explaining what to do")]
+        [TextArea(1, 3)] public string GoalScreenHint = "What the player is trying to do. Write it as it reads after 'to'.";
+        [Tooltip("Main Goal screen: grey text in the empty box")]
+        public string GoalBoxText = "Goal, e.g. kill god";
+        [Tooltip("Ship It screen: the line explaining what to do")]
+        [TextArea(1, 3)] public string ShipItScreenHint = "Polish your game until it shines, then ship it.";
+
+        [Header("Error Messages")]
+        [Tooltip("Shown when Next is pressed on the title screen with nothing typed")]
+        public string TitleEmptyHint = "Type a title first.";
+        [Tooltip("Shown when the title was used before. {0} is the title")]
+        public string TitleUsedHint = "You've already made a game called '{0}'.";
+        [Tooltip("Core Mechanic: shown when Lock is pressed with no verb")]
+        public string VerbEmptyHint = "Type a verb first, like 'fight'.";
+        [Tooltip("Core Mechanic: shown when the -ing box is empty. {0} is the verb")]
+        public string GerundEmptyHint = "Type the -ing form of '{0}' too.";
+        [Tooltip("Core Mechanic: shown when the -ing form doesn't end in 'ing' (if the balance settings ask for that)")]
+        public string GerundNotIngHint = "The gerund has to end in 'ing', like 'fighting'.";
+        [Tooltip("Core Mechanic: shown when the -ing form doesn't match the verb (if the balance settings ask for that). {0} is the verb, {1} the -ing form")]
+        public string GerundMismatchHint = "'{1}' isn't the -ing form of '{0}'.";
+        [Tooltip("Core Subject: shown when Lock is pressed with no noun")]
+        public string NounEmptyHint = "Type a noun first, like 'rat'.";
+        [Tooltip("Core Subject: shown when the plural box is empty. {0} is the noun")]
+        public string PluralEmptyHint = "Type the plural of '{0}' too.";
+        [Tooltip("Location: shown when Lock is pressed with nothing typed")]
+        public string LocationEmptyHint = "Type where it happens, like 'hell', 'a haunted mall' or 'Ohio'.";
+        [Tooltip("Main Character: shown when Lock is pressed with nothing typed")]
+        public string CharacterEmptyHint = "Type who you play as, like 'a store clerk' or 'John Something'.";
+        [Tooltip("Main Character: shown when the pronoun isn't he, she, they or it. {0} is the character")]
+        public string PronounHint = "Type he, she, they or it for {0}'s pronoun.";
+        [Tooltip("Core Style: shown when Lock is pressed with nothing typed")]
+        public string StyleEmptyHint = "Type a style, like 'gorey' or 'cozy'.";
+        [Tooltip("Main Goal: shown when Lock is pressed with nothing typed")]
+        public string GoalEmptyHint = "Type the goal, like 'kill god' or 'win the lottery'.";
+
         [Header("Complexity Screen")]
         [Tooltip("Shown after Develop Game, to pick how complex the new game is")]
         public GameObject ComplexityPanel;
         [Tooltip("One button per complexity, 1 to 3. Locked ones are greyed out")]
         public Button[] ComplexityButtons = new Button[MaxComplexity];
-        [Tooltip("Highest complexity the player can make before buying any upgrades. Higher ones are unlocked on the Upgrades screen. " +
-                 "Raise it to test bigger games without buying them")]
-        [Range(1, MaxComplexity)] public int StartingComplexity = 1;
-        [Tooltip("Pay is multiplied by this for each complexity, 1 to 3, since bigger games take longer to make")]
-        public float[] PayMultipliers = { 1.0f, 2.5f, 5.0f };
 
         [Header("Ship It Screen")]
         [Tooltip("Optional. Sums up the game about to ship")]
@@ -339,6 +423,8 @@ namespace StarterAssets
         public TMP_Text PolishLabel;
         public RectTransform PolishBarBack;
         public RectTransform PolishBarFill;
+        [Tooltip("Optional. Next to the bar: the extra chance of success overworking the polish is adding")]
+        public TMP_Text PolishBonusText;
         [FormerlySerializedAs("DistributeButton")] public Button ShipButton;
 
         [Header("Pitch")]
@@ -450,14 +536,15 @@ namespace StarterAssets
         [Tooltip("Plays as the Accept button shows")]
         public SoundEvent AcceptRevealSound = new SoundEvent();
 
-        [Header("Game Mechanics Screen")]
+        [Header("Ideas Screen")]
         [Tooltip("One line per mechanic or subject, a page at a time")]
-        public TMP_Text MechanicsListText;
+        [FormerlySerializedAs("MechanicsListText")] public TMP_Text IdeasListText;
         [Tooltip("Ideas per page. 0 fits as many as the list's space holds at its biggest font size, so resizing the list just works")]
-        [Min(0)] public int MechanicsPerPage = 0;
-        public TMP_Text MechanicsPageText;
-        public Button MechanicsPrevButton;
-        public Button MechanicsNextButton;
+        [FormerlySerializedAs("MechanicsPerPage")]
+        [Min(0)] public int IdeasPerPage = 0;
+        [FormerlySerializedAs("MechanicsPageText")] public TMP_Text IdeasPageText;
+        [FormerlySerializedAs("MechanicsPrevButton")] public Button IdeasPrevButton;
+        [FormerlySerializedAs("MechanicsNextButton")] public Button IdeasNextButton;
 
         [Header("Stripes")]
         [Tooltip("Background behind every other idea on the Ideas page, so the list is easier to read")]
@@ -474,69 +561,33 @@ namespace StarterAssets
         public Button LibraryPrevButton;
         public Button LibraryNextButton;
 
-        [Header("Quality")]
-        [Tooltip("Best first. Colors show in the review. Chances blend from the 'No Inspiration' column to the 'Full Inspiration' column as Inspiration goes up")]
-        public QualityTier[] QualityTiers =
-        {
-            new QualityTier("Very High", new Color(0.64f, 0.21f, 0.93f), 0.0f, 10.0f, 1.0f),   // purple
-            new QualityTier("High", new Color(1.0f, 0.76f, 0.15f), 1.0f, 20.0f, 0.75f),        // gold
-            new QualityTier("Average", new Color(0.24f, 0.75f, 0.26f), 20.0f, 50.0f, 0.5f),    // green
-            new QualityTier("Low", new Color(0.62f, 0.62f, 0.62f), 49.0f, 10.0f, 0.25f),       // grey
-            new QualityTier("Very Low", new Color(0.55f, 0.35f, 0.17f), 30.0f, 10.0f, 0.0f),   // brown
-        };
-        [Tooltip("How Inspiration blends between the two chance columns. X is Inspiration from 0 to 1, Y is 0 (No Inspiration chances) to 1 (Full Inspiration chances)")]
-        public AnimationCurve InspirationCurve = AnimationCurve.EaseInOut(0.0f, 0.0f, 1.0f, 1.0f);
-        [Tooltip("How many quality levels a word drops each time it is reused")]
-        [Min(0)] public int ReuseQualityDrop = 1;
-
-        [Header("Rules")]
-        [Tooltip("The gerund has to end in 'ing', like 'Fighting'")]
-        public bool GerundMustEndInIng = true;
-        [Tooltip("The gerund has to be the -ing form of the verb typed with it (fight -> fighting, make -> making, run -> running, die -> dying)")]
-        public bool GerundMustMatchVerb = true;
-        [Tooltip("Holding Develop or Polish does nothing at 0 Motivation")]
-        public bool WorkNeedsMotivation = true;
-        [Tooltip("Inspiration used up in one go when a new core idea (mechanic or subject) is locked in. " +
-                 "The idea's quality is rolled first, at the Inspiration the player had before paying. Reusing an old word is free")]
-        [Min(0.0f)] public float LockInInspirationCost = 25.0f;
-
-        [Header("Develop (Core Mechanic and Core Subject)")]
-        [Tooltip("Seconds Develop has to be held on each part before moving on, before any speed upgrades. " +
-                 "Upgrades make it fill faster, and overwork speeds up by the same amount")]
-        [FormerlySerializedAs("FoundationSeconds"), Min(0.1f)] public float DevelopSeconds = 10.0f;
-        [Tooltip("Stats used up per second while holding Develop")]
-        [FormerlySerializedAs("FoundationDrain")] public WorkDrain DevelopDrain = new WorkDrain();
+        [Header("Develop")]
         [Tooltip("What the Develop button says until the idea is locked in. After that it shows Develop and its percent")]
         public string LockToDevelopText = "Lock Idea to Develop";
 
-        [Header("Polish (Ship It screen)")]
-        [Tooltip("Seconds Polish has to be held before the game can be shipped")]
-        [Min(0.1f)] public float PolishSeconds = 10.0f;
-        [Tooltip("Stats used up per second while holding Polish")]
-        public WorkDrain PolishDrain = new WorkDrain();
-
         [Header("Overwork")]
-        [Tooltip("Score each idea's Develop (and the Polish) adds once its overwork is maxed out. Score runs from 0 to 1, so 0.05 is +5%")]
-        [Range(0.0f, 0.5f)] public float OverworkMaxBonus = 0.05f;
-        [Tooltip("Extra seconds of holding past 100% to max out the overwork. The bonus builds up evenly until then, " +
-                 "and holding any longer does nothing (and costs nothing)")]
-        [Min(0.1f)] public float OverworkSeconds = 10.0f;
+        [Tooltip("The text next to a bar once it's past 100%. {0} is the extra chance of success, like 2.5")]
+        public string BonusFormat = "+{0}%\n<size=70%>success</size>";
+        [Tooltip("The same, once overworking it is maxed out")]
+        public string BonusMaxedFormat = "<color=#FFC226>+{0}%\n<size=70%>MAXED</size></color>";
+        [Tooltip("Plays once when overworking is maxed out (and again on pressing it once it is). The hold loop stops then too")]
+        public SoundEvent OverworkMaxedSound = new SoundEvent();
 
-        [Header("Pay")]
-        [Tooltip("Dollars paid for a game. X is the game's overall score from 0 to 1")]
-        public AnimationCurve PayByScore = new AnimationCurve(new Keyframe(0.0f, 10.0f), new Keyframe(0.5f, 100.0f), new Keyframe(1.0f, 500.0f));
+        [Header("Used Idea Warning")]
+        [Tooltip("Pops up when Lock is pressed on an idea used before, showing how good it will be. Lock It In locks it anyway")]
+        public GameObject ReuseWarningPanel;
+        public TMP_Text ReuseWarningText;
+        public Button ReuseWarningConfirmButton;
+        [Tooltip("Closes the pop up without locking. Can also be a big see-through button behind it")]
+        public Button ReuseWarningCancelButton;
+        [Tooltip("{0} is the idea, {1} how many games used it, {2} its quality if reused")]
+        [TextArea(2, 5)] public string ReuseWarningFormat = "You've used <b>{0}</b> before ({1}x).\n\nIf reused it will be: <b>{2}</b>\n<size=75%>Each reuse makes an idea worse.</size>";
 
         [Header("Reviews")]
-        [Tooltip("Overall score at or above this gets a good review")]
-        [Range(0.0f, 1.0f)] public float GoodReviewScore = 0.6f;
-        [Tooltip("Overall score below this gets a bad review. In between is average")]
-        [Range(0.0f, 1.0f)] public float BadReviewScore = 0.35f;
         [Tooltip("All the review sentences and the random word banks they use. Open the asset to see the writing guide")]
         public ReviewDatabase Reviews;
 
         [Header("Game Dev EXP")]
-        [Tooltip("EXP for developing an idea to 100%. Overworking it pays the same rate, so 200% is twice this. Rounded up")]
-        [Min(0.0f)] public float ExpPerFullDevelop = 10.0f;
         [Tooltip("Shows the player's EXP on the home screen")]
         public TMP_Text ExpText;
         [Tooltip("{0} is the EXP")]
@@ -549,6 +600,8 @@ namespace StarterAssets
         public GameObject UpgradesPanel;
         [Tooltip("One button per upgrade on the page. Click one to buy it")]
         public Button[] UpgradeRows = new Button[0];
+        [Tooltip("Optional. Shown on the home screen while there's an upgrade the player has the EXP to buy")]
+        public GameObject UpgradeBadge;
         [Tooltip("Shows the EXP to spend at the top of the Upgrades screen. Uses EXP Format")]
         public TMP_Text UpgradesExpText;
         public TMP_Text UpgradesPageText;
@@ -556,18 +609,6 @@ namespace StarterAssets
         public Button UpgradesNextButton;
         [Tooltip("Plays when an upgrade is bought")]
         public SoundEvent UpgradeBoughtSound = new SoundEvent();
-        [Tooltip("Everything that can be bought, in the order they're listed")]
-        public List<GameDevUpgrade> Upgrades = new List<GameDevUpgrade>
-        {
-            new GameDevUpgrade("complexity2", "Unlock Complexity 2", "Make bigger games, with a location and a main character. Pays more.",
-                50, "", UpgradeEffect.UnlockComplexity, 2),
-            new GameDevUpgrade("complexity3", "Unlock Complexity 3", "Make the biggest games, with a style and a main goal. Pays the most.",
-                150, "complexity2", UpgradeEffect.UnlockComplexity, 3),
-            new GameDevUpgrade("devspeed1", "Faster Development", "Develop takes 3.5 seconds instead of 5.",
-                40, "", UpgradeEffect.DevelopSeconds, 3.5f),
-            new GameDevUpgrade("devspeed2", "Faster Development 2", "Develop takes 2 seconds.",
-                120, "devspeed1", UpgradeEffect.DevelopSeconds, 2.0f),
-        };
         [Tooltip("Ids of the upgrades bought. Loaded from the save file while playing")]
         public List<string> OwnedUpgrades = new List<string>();
 
@@ -627,11 +668,85 @@ namespace StarterAssets
         // the review on the Review screen, and whether it's an old one opened from the library
         private FinishedGame _shownGame;
         private bool _viewingOld;
-        private int _mechanicsPage;
+        private int _ideasPage;
         private int _libraryPage;
+
+        // -------------------------------------
+        // Screen text
+
+        // puts the Screen Text section onto the screens. Each screen's line is its child called Hint
+        private void ApplyScreenText()
+        {
+            SetHint(TitlePanel, TitleScreenHint);
+            SetHint(CoreMechanicPanel, MechanicScreenHint);
+            SetHint(CoreSubjectPanel, SubjectScreenHint);
+            SetHint(LocationScreen?.Panel, LocationScreenHint);
+            SetHint(CharacterScreen?.Panel, CharacterScreenHint);
+            SetHint(StyleScreen?.Panel, StyleScreenHint);
+            SetHint(GoalScreen?.Panel, GoalScreenHint);
+            SetHint(ShipItPanel, ShipItScreenHint);
+
+            SetBoxText(TitleField, TitleBoxText);
+            SetBoxText(VerbField, VerbBoxText);
+            SetBoxText(GerundField, GerundBoxText);
+            SetBoxText(NounField, NounBoxText);
+            SetBoxText(PluralNounField, PluralNounBoxText);
+            SetBoxText(LocationScreen?.Field, LocationBoxText);
+            SetBoxText(CharacterScreen?.Field, CharacterBoxText);
+            SetBoxText(CharacterScreen?.SecondField, PronounBoxText);
+            SetBoxText(StyleScreen?.Field, StyleBoxText);
+            SetBoxText(GoalScreen?.Field, GoalBoxText);
+        }
+
+        private static void SetHint(GameObject panel, string text)
+        {
+            if (panel == null) return;
+
+            Transform child = panel.transform.Find("Hint");
+            TMP_Text hint = child != null ? child.GetComponent<TMP_Text>() : null;
+            if (hint == null || hint.text == text) return;
+
+            hint.text = text;
+            MarkChanged(hint);
+        }
+
+        private static void SetBoxText(ComputerTextField field, string text)
+        {
+            if (field == null) return;
+
+            if (field.Placeholder != text)
+            {
+                field.Placeholder = text;
+                MarkChanged(field);
+            }
+
+            field.Value = field.Value;   // redraws the box
+        }
+
+        // so changes made while not playing are saved with the scene
+        private static void MarkChanged(UnityEngine.Object thing)
+        {
+#if UNITY_EDITOR
+            if (!Application.isPlaying) UnityEditor.EditorUtility.SetDirty(thing);
+#endif
+        }
+
+#if UNITY_EDITOR
+        // shows edits on the screens straight away. Delayed, because text can't be changed during OnValidate
+        private void OnValidate()
+        {
+            UnityEditor.EditorApplication.delayCall += () =>
+            {
+                if (this != null) ApplyScreenText();
+            };
+        }
+#endif
 
         private void Awake()
         {
+            ApplyScreenText();
+
+            if (Balance == null) Balance = GetComponent<GameDevBalance>();
             if (Terminal == null) Terminal = GetComponentInParent<ComputerTerminal>();
             if (Terminal != null) Terminal.OnExited += HandleExited;
 
@@ -644,17 +759,17 @@ namespace StarterAssets
             {
                 Panel = CoreMechanicPanel, Field = VerbField, SecondField = GerundField, RandomButton = MechanicRandomButton, PastIdeasButton = MechanicPastIdeasButton,
                 LockButton = MechanicLockButton, DevelopButton = MechanicDevelopButton, DevelopLabel = MechanicDevelopLabel,
-                BarBack = MechanicBarBack, BarFill = MechanicBarFill, NextButton = MechanicNextButton, PitchText = MechanicPitchText,
+                BarBack = MechanicBarBack, BarFill = MechanicBarFill, BonusText = MechanicBonusText, NextButton = MechanicNextButton, PitchText = MechanicPitchText,
             };
             _subjectScreen = new PartScreen
             {
                 Panel = CoreSubjectPanel, Field = NounField, SecondField = PluralNounField, RandomButton = SubjectRandomButton, PastIdeasButton = SubjectPastIdeasButton,
                 LockButton = SubjectLockButton, DevelopButton = SubjectDevelopButton, DevelopLabel = SubjectDevelopLabel,
-                BarBack = SubjectBarBack, BarFill = SubjectBarFill, NextButton = SubjectNextButton, PitchText = SubjectPitchText,
+                BarBack = SubjectBarBack, BarFill = SubjectBarFill, BonusText = SubjectBonusText, NextButton = SubjectNextButton, PitchText = SubjectPitchText,
             };
 
             Listen(MakeGameButton, OpenGameMaker);
-            Listen(GameMechanicsButton, OpenMechanics);
+            Listen(IdeasButton, OpenIdeas);
             Listen(ReviewsButton, OpenLibrary);
             Listen(UpgradesButton, OpenUpgrades);
             Listen(UpgradesPrevButton, () => { _upgradesPage--; RefreshUpgrades(); });
@@ -701,6 +816,9 @@ namespace StarterAssets
             Listen(IdeaPickerNextButton, () => { _pickerPage++; RefreshIdeaPicker(); });
             Listen(IdeaPickerCloseButton, CloseIdeaPicker);
             Listen(ScrapButton, PressScrap);
+            Listen(ReuseWarningConfirmButton, ConfirmReuse);
+            Listen(ReuseWarningCancelButton, CloseReuseWarning);
+            if (ReuseWarningPanel != null) ReuseWarningPanel.SetActive(false);
 
             for (int i = 0; i < IdeaPickerRows.Length; i++)
             {
@@ -709,8 +827,8 @@ namespace StarterAssets
             }
 
             if (IdeaPickerPanel != null) IdeaPickerPanel.SetActive(false);
-            Listen(MechanicsPrevButton, () => { _mechanicsPage--; RefreshMechanics(); });
-            Listen(MechanicsNextButton, () => { _mechanicsPage++; RefreshMechanics(); });
+            Listen(IdeasPrevButton, () => { _ideasPage--; RefreshIdeas(); });
+            Listen(IdeasNextButton, () => { _ideasPage++; RefreshIdeas(); });
             Listen(LibraryPrevButton, () => { _libraryPage--; RefreshLibrary(); });
             Listen(LibraryNextButton, () => { _libraryPage++; RefreshLibrary(); });
 
@@ -723,6 +841,7 @@ namespace StarterAssets
             if (TitleField != null) TitleField.OnSubmitted += _ => SubmitTitle();
 
             Load();
+            ApplyPlayerUpgrades();
 
             // a game shipped last time but its pay never accepted: show that review again so it can be
             if (_pendingPay > 0.0f && Games.Count > 0) ShowReview(Games[Games.Count - 1], false);
@@ -742,6 +861,7 @@ namespace StarterAssets
             if (_screen == Screen.Review && !_viewingOld && _pendingPay > 0.0f) return;
 
             if (IdeaPickerPanel != null) IdeaPickerPanel.SetActive(false);
+            CloseReuseWarning();
             GoHome();
         }
 
@@ -758,6 +878,8 @@ namespace StarterAssets
 
         private void Update()
         {
+            UpdateUpgradeBadge();
+
             PlayerStats stats = GetStats();
 
             foreach (WordKind kind in PartOrder)
@@ -767,7 +889,7 @@ namespace StarterAssets
                 ref float developTime = ref DevelopTime(kind);
 
                 // the Instant Game Development cheat: developed the moment it's locked in
-                if (GameMaster.CheatInstantGameDevelopment && picked.IsSet && developTime < DevelopSeconds) developTime = DevelopSeconds;
+                if (GameMaster.CheatInstantGameDevelopment && picked.IsSet && developTime < Balance.DevelopSeconds) developTime = Balance.DevelopSeconds;
                 GiveDevelopExp(kind, developTime);
 
                 // what can be pressed depends on what has been locked in
@@ -777,11 +899,12 @@ namespace StarterAssets
                 SetInteractable(screen.PastIdeasButton, !picked.IsSet && HasPastIdeas(kind));
                 SetInteractable(screen.LockButton, !picked.IsSet);
                 SetInteractable(screen.DevelopButton, picked.IsSet);
-                SetInteractable(screen.NextButton, picked.IsSet && developTime >= DevelopSeconds);
+                SetInteractable(screen.NextButton, picked.IsSet && developTime >= Balance.DevelopSeconds);
 
                 bool onScreen = _screen == Screen.Part && _part == kind;
-                if (onScreen) DoWork(stats, screen.DevelopButton, ref developTime, DevelopSeconds, DevelopDrain, DevelopSpeed);
-                ShowProgress(screen.DevelopLabel, "Develop", screen.BarBack, screen.BarFill, developTime / DevelopSeconds);
+                if (onScreen) DoWork(stats, screen.DevelopButton, ref developTime, Balance.DevelopSeconds, Balance.DevelopDrain, DevelopSpeed);
+                ShowProgress(screen.DevelopLabel, "Develop", screen.BarBack, screen.BarFill, developTime / Balance.DevelopSeconds);
+                ShowBonus(screen.BonusText, screen.DevelopButton, developTime, Balance.DevelopSeconds);
                 if (!picked.IsSet && screen.DevelopLabel != null) screen.DevelopLabel.text = LockToDevelopText;
 
                 // the pitch follows the boxes as they're typed in
@@ -791,10 +914,11 @@ namespace StarterAssets
             // the scrap button calms down if the second click doesn't come in time
             if (_scrapArmedUntil > 0.0f && Time.time > _scrapArmedUntil) DisarmScrap();
 
-            if (GameMaster.CheatInstantGameDevelopment && _screen == Screen.ShipIt && PolishTime < PolishSeconds) PolishTime = PolishSeconds;
-            SetInteractable(ShipButton, PolishTime >= PolishSeconds);
-            if (_screen == Screen.ShipIt) DoWork(stats, PolishButton, ref PolishTime, PolishSeconds, PolishDrain);
-            ShowProgress(PolishLabel, "Polish", PolishBarBack, PolishBarFill, PolishTime / PolishSeconds);
+            if (GameMaster.CheatInstantGameDevelopment && _screen == Screen.ShipIt && PolishTime < Balance.PolishSeconds) PolishTime = Balance.PolishSeconds;
+            SetInteractable(ShipButton, PolishTime >= Balance.PolishSeconds);
+            if (_screen == Screen.ShipIt) DoWork(stats, PolishButton, ref PolishTime, Balance.PolishSeconds, Balance.PolishDrain, DevelopSpeed);
+            ShowProgress(PolishLabel, "Polish", PolishBarBack, PolishBarFill, PolishTime / Balance.PolishSeconds);
+            ShowBonus(PolishBonusText, PolishButton, PolishTime, Balance.PolishSeconds);
         }
 
         // only rewritten when a word or the template changes, so random bank words don't flicker every frame
@@ -897,7 +1021,7 @@ namespace StarterAssets
             }
         }
 
-        // short name for the Game Mechanics list's Type column
+        // short name for the Ideas list's Type column
         private static string KindShortName(WordKind kind)
         {
             switch (kind)
@@ -1017,7 +1141,7 @@ namespace StarterAssets
 
             if (ShipItPanel != null) ShipItPanel.SetActive(screen == Screen.ShipIt);
             if (ReviewPanel != null) ReviewPanel.SetActive(screen == Screen.Review);
-            if (MechanicsPanel != null) MechanicsPanel.SetActive(screen == Screen.Mechanics);
+            if (IdeasPanel != null) IdeasPanel.SetActive(screen == Screen.Ideas);
             if (LibraryPanel != null) LibraryPanel.SetActive(screen == Screen.Library);
             if (UpgradesPanel != null) UpgradesPanel.SetActive(screen == Screen.Upgrades);
 
@@ -1032,7 +1156,7 @@ namespace StarterAssets
                 if (title != null) GameTitleLabel.text = Escape(title);
             }
 
-            if (screen == Screen.Mechanics) RefreshMechanics();
+            if (screen == Screen.Ideas) RefreshIdeas();
             if (screen == Screen.Library) RefreshLibrary();
             if (screen == Screen.Complexity) RefreshComplexity();
             if (screen == Screen.Upgrades) RefreshUpgrades();
@@ -1112,6 +1236,7 @@ namespace StarterAssets
 
         private void PickIdea(int row)
         {
+            PlaytestLog.Count("Picked a past idea");
             int index = _pickerPage * Mathf.Max(1, IdeaPickerRows.Length) + row;
             if (index < 0 || index >= _pickerWords.Count) return;
 
@@ -1127,6 +1252,34 @@ namespace StarterAssets
         private void CloseIdeaPicker()
         {
             if (IdeaPickerPanel != null) IdeaPickerPanel.SetActive(false);
+        }
+
+        // ---------- used idea warning ----------
+
+        private WordKind _reuseKind;
+
+        private void OpenReuseWarning(WordKind kind, CreatedWord word)
+        {
+            _reuseKind = kind;
+            ComputerTextField.Unfocus();
+            ReuseWarningPanel.SetActive(true);
+            ReuseWarningPanel.transform.SetAsLastSibling();   // drawn, and clicked, on top of everything
+            if (ReuseWarningText != null)
+            {
+                ReuseWarningText.text = string.Format(ReuseWarningFormat, Escape(BothForms(word.Word, word.AltForm)), word.TimesUsed, ReuseQualityText(word));
+            }
+            Message("");
+        }
+
+        private void ConfirmReuse()
+        {
+            CloseReuseWarning();
+            if (_screen == Screen.Part && _part == _reuseKind) LockPart(_reuseKind, true);
+        }
+
+        private void CloseReuseWarning()
+        {
+            if (ReuseWarningPanel != null) ReuseWarningPanel.SetActive(false);
         }
 
         // ---------- scrapping the game ----------
@@ -1156,6 +1309,8 @@ namespace StarterAssets
         /// for it stay in the past ideas.</summary>
         public void ScrapGame()
         {
+            string scrapped = CurrentTitle;
+            PlaytestLog.Snapshot unscrapped = PlaytestLog.Now();
             if (!string.IsNullOrEmpty(CurrentTitle)) UsedTitles.Remove(CurrentTitle);
 
             // the Motivation and Inspiration put into it come back
@@ -1173,6 +1328,7 @@ namespace StarterAssets
             ResetGame();
             Save();
             PlayAppSound(ScrapSound, "Scrap Sound");
+            PlaytestLog.Event("SCRAPPED \"" + scrapped + "\"", unscrapped);
             Show(Screen.Home);
             Message(stats != null && (motivation > 0.0f || inspiration > 0.0f)
                 ? "Game scrapped. Got back " + motivation.ToString("0") + " Motivation and " + inspiration.ToString("0") + " Inspiration."
@@ -1196,7 +1352,7 @@ namespace StarterAssets
             // back to the first part that isn't finished
             foreach (WordKind kind in PartsOf(Complexity))
             {
-                if (!Part(kind).IsSet || DevelopTime(kind) < DevelopSeconds)
+                if (!Part(kind).IsSet || DevelopTime(kind) < Balance.DevelopSeconds)
                 {
                     ShowPart(kind);
                     return;
@@ -1233,8 +1389,8 @@ namespace StarterAssets
         {
             get
             {
-                int level = StartingComplexity;
-                foreach (GameDevUpgrade upgrade in Upgrades)
+                int level = Balance.StartingComplexity;
+                foreach (GameDevUpgrade upgrade in Balance.Upgrades)
                 {
                     if (upgrade != null && upgrade.Effect == UpgradeEffect.UnlockComplexity && Owns(upgrade)) level = Mathf.Max(level, Mathf.RoundToInt(upgrade.Value));
                 }
@@ -1242,19 +1398,35 @@ namespace StarterAssets
             }
         }
 
-        // how much faster than normal Develop fills, from the best speed upgrade bought. 1 is normal. develop times are
+        // how much faster than normal Develop (and Polish) fills, from the best speed upgrade bought. 1 is normal. develop times are
         // kept in normal seconds, so percents, overwork, EXP and saves all work as before, it just gets there sooner
         private float DevelopSpeed
         {
             get
             {
-                float seconds = DevelopSeconds;
-                foreach (GameDevUpgrade upgrade in Upgrades)
+                float seconds = Balance.DevelopSeconds;
+                foreach (GameDevUpgrade upgrade in Balance.Upgrades)
                 {
                     if (upgrade != null && upgrade.Effect == UpgradeEffect.DevelopSeconds && upgrade.Value > 0.0f && Owns(upgrade)) seconds = Mathf.Min(seconds, upgrade.Value);
                 }
-                return DevelopSeconds / Mathf.Max(0.01f, seconds);
+                return Balance.DevelopSeconds / Mathf.Max(0.01f, seconds);
             }
+        }
+
+        /// <summary>What Inspiration costs are multiplied by, from the best Inspiration Cost upgrade bought. 1 is full cost.</summary>
+        public float InspirationCostScale => CostScale(UpgradeEffect.InspirationCost);
+
+        /// <summary>What Motivation costs are multiplied by, from the best Motivation Cost upgrade bought. 1 is full cost.</summary>
+        public float MotivationCostScale => CostScale(UpgradeEffect.MotivationCost);
+
+        private float CostScale(UpgradeEffect effect)
+        {
+            float scale = 1.0f;
+            foreach (GameDevUpgrade upgrade in Balance.Upgrades)
+            {
+                if (upgrade != null && upgrade.Effect == effect && Owns(upgrade)) scale = Mathf.Min(scale, Mathf.Max(0.0f, upgrade.Value));
+            }
+            return scale;
         }
 
         /// <summary>Complexity screen button. Sets how complex the new game is, then asks for its title.</summary>
@@ -1263,6 +1435,7 @@ namespace StarterAssets
             if (level > UnlockedComplexity)
             {
                 Message("Complexity " + level + " is locked.");
+                PlaytestLog.Blocked("Complexity " + level + " is locked");
                 return;
             }
 
@@ -1288,10 +1461,10 @@ namespace StarterAssets
         private void GiveDevelopExp(WordKind kind, float developTime)
         {
             int index = Array.IndexOf(PartOrder, kind);
-            if (index < 0 || DevelopSeconds <= 0.0f) return;
+            if (index < 0 || Balance.DevelopSeconds <= 0.0f) return;
 
             // the tiny allowance stops 100% coming out as 100.0001% and rounding up to an extra point
-            int earned = Mathf.Max(0, Mathf.CeilToInt(developTime / DevelopSeconds * ExpPerFullDevelop - 0.0001f));
+            int earned = Mathf.Max(0, Mathf.CeilToInt(developTime / Balance.DevelopSeconds * Balance.ExpPerFullDevelop - 0.0001f));
             int owed = earned - _developExpGiven[index];
             if (owed <= 0) return;
 
@@ -1311,6 +1484,27 @@ namespace StarterAssets
 
         private int _upgradesPage;
 
+        /// <summary>True while there's an upgrade not owned yet that can be bought now: enough EXP, and anything it needs owned.</summary>
+        public bool CanAffordUpgrade()
+        {
+            if (Balance == null) return false;
+
+            foreach (GameDevUpgrade upgrade in Balance.Upgrades)
+            {
+                if (upgrade != null && !Owns(upgrade) && GameDevExp >= upgrade.Cost && MissingRequirements(upgrade).Length == 0) return true;
+            }
+            return false;
+        }
+
+        // only checked while the home screen it's on is showing
+        private void UpdateUpgradeBadge()
+        {
+            if (UpgradeBadge == null || !UpgradeBadge.transform.parent.gameObject.activeInHierarchy) return;
+
+            bool show = CanAffordUpgrade();
+            if (UpgradeBadge.activeSelf != show) UpgradeBadge.SetActive(show);
+        }
+
         /// <summary>Home screen button. Lists the upgrades that can be bought with Game Dev EXP.</summary>
         public void OpenUpgrades()
         {
@@ -1319,43 +1513,83 @@ namespace StarterAssets
             Show(Screen.Upgrades);
         }
 
+        // the best multiplier owned of a kind that's better the bigger it is. 1 is normal
+        private float Boost(UpgradeEffect effect)
+        {
+            float boost = 1.0f;
+            foreach (GameDevUpgrade upgrade in Balance.Upgrades)
+            {
+                if (upgrade != null && upgrade.Effect == effect && Owns(upgrade)) boost = Mathf.Max(boost, upgrade.Value);
+            }
+            return boost;
+        }
+
+        // hands the player what the upgrades for their body are worth
+        private void ApplyPlayerUpgrades()
+        {
+            PlayerStats stats = GetStats();
+            if (stats == null || Balance == null) return;
+
+            stats.PeeCapacity = PlayerStats.MaxValue * Boost(UpgradeEffect.PeeCapacity);
+            stats.PoopCapacity = PlayerStats.MaxValue * Boost(UpgradeEffect.PoopCapacity);
+            stats.EatSpeed = Boost(UpgradeEffect.EatSpeed);
+            stats.DrinkSpeed = Boost(UpgradeEffect.DrinkSpeed);
+        }
+
         public bool Owns(GameDevUpgrade upgrade) => upgrade != null && OwnedUpgrades.Contains(upgrade.Id);
 
         public GameDevUpgrade FindUpgrade(string id)
         {
             if (string.IsNullOrEmpty(id)) return null;
-            foreach (GameDevUpgrade upgrade in Upgrades)
+            foreach (GameDevUpgrade upgrade in Balance.Upgrades)
             {
                 if (upgrade != null && upgrade.Id == id) return upgrade;
             }
             return null;
         }
 
-        // the upgrade that has to be bought before this one, if it hasn't been yet
-        private GameDevUpgrade MissingRequirement(GameDevUpgrade upgrade)
+        // the upgrades that have to be bought before this one and haven't been yet, as "A" or "A and B". empty when none
+        private string MissingRequirements(GameDevUpgrade upgrade)
         {
-            GameDevUpgrade needed = FindUpgrade(upgrade.Requires);
-            return needed != null && !Owns(needed) ? needed : null;
+            List<string> missing = new List<string>();
+            foreach (string id in new[] { upgrade.Requires, upgrade.AlsoRequires })
+            {
+                GameDevUpgrade needed = FindUpgrade(id);
+                if (needed != null && needed != upgrade && !Owns(needed) && !missing.Contains(needed.Name)) missing.Add(needed.Name);
+            }
+            return string.Join(" and ", missing);
         }
 
         /// <summary>Upgrades screen row. Buys the upgrade at this index in Upgrades, if the player can.</summary>
         public void BuyUpgrade(int index)
         {
-            if (index < 0 || index >= Upgrades.Count || Upgrades[index] == null) return;
+            if (index < 0 || index >= Balance.Upgrades.Count || Balance.Upgrades[index] == null) return;
 
-            GameDevUpgrade upgrade = Upgrades[index];
-            GameDevUpgrade needed = MissingRequirement(upgrade);
+            GameDevUpgrade upgrade = Balance.Upgrades[index];
+            string needed = MissingRequirements(upgrade);
 
             if (Owns(upgrade)) Message("You already have " + upgrade.Name + ".");
-            else if (needed != null) Message("Get " + needed.Name + " first.");
-            else if (GameDevExp < upgrade.Cost) Message("Not enough EXP. You need " + (upgrade.Cost - GameDevExp).ToString("N0") + " more. Develop games to earn it.");
+            else if (needed.Length > 0)
+            {
+                PlaytestLog.Blocked(upgrade.Name + " needs " + needed + " first");
+                Message("Get " + needed + " first.");
+            }
+            else if (GameDevExp < upgrade.Cost)
+            {
+                PlaytestLog.Blocked("Not enough EXP for " + upgrade.Name);
+                Message("Not enough EXP. You need " + (upgrade.Cost - GameDevExp).ToString("N0") + " more. Develop games to earn it.");
+            }
             else
             {
+                PlaytestLog.Snapshot unbought = PlaytestLog.Now();
                 GameDevExp -= upgrade.Cost;
                 OwnedUpgrades.Add(upgrade.Id);
+                ApplyPlayerUpgrades();
                 Save();
                 PlayAppSound(UpgradeBoughtSound, "Upgrade Bought Sound");
                 Message("Got " + upgrade.Name + "!");
+                PlaytestLog.Event("BOUGHT UPGRADE " + upgrade.Name, unbought);
+                PlaytestLog.First("upgrade");
             }
 
             RefreshUpgrades();
@@ -1366,7 +1600,7 @@ namespace StarterAssets
             RefreshExp();
 
             int perPage = Mathf.Max(1, UpgradeRows.Length);
-            int pages = Mathf.Max(1, Mathf.CeilToInt(Upgrades.Count / (float)perPage));
+            int pages = Mathf.Max(1, Mathf.CeilToInt(Balance.Upgrades.Count / (float)perPage));
             _upgradesPage = Mathf.Clamp(_upgradesPage, 0, pages - 1);
 
             for (int i = 0; i < UpgradeRows.Length; i++)
@@ -1374,21 +1608,21 @@ namespace StarterAssets
                 if (UpgradeRows[i] == null) continue;
 
                 int index = _upgradesPage * perPage + i;
-                GameDevUpgrade upgrade = index < Upgrades.Count ? Upgrades[index] : null;
+                GameDevUpgrade upgrade = index < Balance.Upgrades.Count ? Balance.Upgrades[index] : null;
                 UpgradeRows[i].gameObject.SetActive(upgrade != null);
                 if (upgrade == null) continue;
 
                 bool owned = Owns(upgrade);
-                GameDevUpgrade needed = MissingRequirement(upgrade);
+                string needed = MissingRequirements(upgrade);
                 SetInteractable(UpgradeRows[i], !owned);
 
                 // name and price on top, what it does underneath
                 string price;
                 if (owned) price = "<color=#5FD35F>Owned</color>";
-                else if (needed != null) price = "<color=#9AA0A6>Locked</color>";
+                else if (needed.Length > 0) price = "<color=#9AA0A6>Locked</color>";
                 else price = (GameDevExp >= upgrade.Cost ? "<color=#7FC8FF>" : "<color=#E05050>") + upgrade.Cost.ToString("N0") + " EXP</color>";
 
-                string about = Escape(upgrade.Description) + (needed != null && !owned ? " Needs " + Escape(needed.Name) + " first." : "");
+                string about = Escape(upgrade.Description) + (needed.Length > 0 && !owned ? " Needs " + Escape(needed) + " first." : "");
 
                 TMP_Text label = UpgradeRows[i].GetComponentInChildren<TMP_Text>(true);
                 if (label != null) label.text = "<b>" + Escape(upgrade.Name) + "</b><pos=76%>" + price + "\n<size=72%><color=#9AA0A6>" + about + "</color></size>";
@@ -1434,11 +1668,11 @@ namespace StarterAssets
         {
             string title = Clean(TitleField != null ? TitleField.Value : "");
 
-            if (title.Length == 0) { Message("Type a title first."); return; }
+            if (title.Length == 0) { Message(Fill(TitleEmptyHint)); return; }
 
             if (IsTitleUsed(title))
             {
-                Message("You've already made a game called '" + title + "'.");
+                Message(Fill(TitleUsedHint, title));
                 return;
             }
 
@@ -1447,6 +1681,7 @@ namespace StarterAssets
             if (Reviews != null) Reviews.KeepPlayerWord(PlayerWordSource.GameTitle, title);
             Save();
             Message("");
+            PlaytestLog.GameStarted(title, Complexity);
             ShowPart(PartOrder[0]);
         }
 
@@ -1457,7 +1692,10 @@ namespace StarterAssets
         public void SubmitSubject() => SubmitPart(WordKind.CoreSubject);
 
         /// <summary>Lock button. Checks what's typed, then locks the part in and rolls (or reuses) its quality.</summary>
-        public void LockPart(WordKind kind)
+        public void LockPart(WordKind kind) => LockPart(kind, false);
+
+        // reuseConfirmed: the used idea warning was already answered with Lock It In
+        private void LockPart(WordKind kind, bool reuseConfirmed)
         {
             if (Part(kind).IsSet) return;
 
@@ -1467,11 +1705,27 @@ namespace StarterAssets
 
             if (!CheckPart(kind, first, ref second)) return;
 
+            CreatedWord used = FindCreated(first, kind);
+            if (used != null && !reuseConfirmed && ReuseWarningPanel != null)
+            {
+                OpenReuseWarning(kind, used);
+                return;
+            }
+
+            PlaytestLog.Snapshot unlocked = PlaytestLog.Now();
             Part(kind) = PickWord(first, second, kind);
             SpendLockInInspiration(Part(kind));
+            PlaytestLog.Event("Locked in " + PartName(kind) + ": \"" + BothForms(Part(kind).Word, Part(kind).AltForm) + "\", quality " +
+                              GetTier(Part(kind)).Name + (Part(kind).Reused ? " (reused idea)" : ""), unlocked);
             if (screen.Field != null) screen.Field.Value = Part(kind).Word;
             if (screen.SecondField != null) screen.SecondField.Value = Part(kind).AltForm;
             Save();
+        }
+
+        // a message from the Error Messages section, with {0} and {1} filled in
+        private static string Fill(string hint, string first = "", string second = "")
+        {
+            return (hint ?? "").Replace("{0}", first).Replace("{1}", second);
         }
 
         // what has to be typed for each part. false (with a message) if it isn't right yet
@@ -1480,36 +1734,36 @@ namespace StarterAssets
             switch (kind)
             {
                 case WordKind.CoreMechanic:
-                    if (first.Length == 0) { Message("Type a verb first, like 'fight'."); return false; }
-                    if (second.Length == 0) { Message("Type the -ing form of '" + first + "' too."); return false; }
-                    if (GerundMustEndInIng && !second.EndsWith("ing", StringComparison.OrdinalIgnoreCase)) { Message("The gerund has to end in 'ing', like 'fighting'."); return false; }
-                    if (GerundMustMatchVerb && !IsGerundOf(first, second)) { Message("'" + second + "' isn't the -ing form of '" + first + "'."); return false; }
+                    if (first.Length == 0) { Message(Fill(VerbEmptyHint)); return false; }
+                    if (second.Length == 0) { Message(Fill(GerundEmptyHint, first)); return false; }
+                    if (Balance.GerundMustEndInIng && !second.EndsWith("ing", StringComparison.OrdinalIgnoreCase)) { Message(Fill(GerundNotIngHint, first, second)); return false; }
+                    if (Balance.GerundMustMatchVerb && !IsGerundOf(first, second)) { Message(Fill(GerundMismatchHint, first, second)); return false; }
                     return true;
 
                 case WordKind.CoreSubject:
-                    if (first.Length == 0) { Message("Type a noun first, like 'rat'."); return false; }
-                    if (second.Length == 0) { Message("Type the plural of '" + first + "' too."); return false; }
+                    if (first.Length == 0) { Message(Fill(NounEmptyHint)); return false; }
+                    if (second.Length == 0) { Message(Fill(PluralEmptyHint, first)); return false; }
                     return true;
 
                 case WordKind.Location:
-                    if (first.Length == 0) { Message("Type where it happens, like 'hell', 'a haunted mall' or 'Ohio'."); return false; }
+                    if (first.Length == 0) { Message(Fill(LocationEmptyHint)); return false; }
                     second = "";
                     return true;
 
                 case WordKind.MainCharacter:
-                    if (first.Length == 0) { Message("Type who you play as, like 'a store clerk' or 'John Something'."); return false; }
+                    if (first.Length == 0) { Message(Fill(CharacterEmptyHint)); return false; }
                     string pronoun = ParsePronoun(second);
-                    if (pronoun == null) { Message("Type he, she, they or it for " + first + "'s pronoun."); return false; }
+                    if (pronoun == null) { Message(Fill(PronounHint, first)); return false; }
                     second = pronoun;
                     return true;
 
                 case WordKind.CoreStyle:
-                    if (first.Length == 0) { Message("Type a style, like 'gorey' or 'cozy'."); return false; }
+                    if (first.Length == 0) { Message(Fill(StyleEmptyHint)); return false; }
                     second = "";
                     return true;
 
                 default:
-                    if (first.Length == 0) { Message("Type the goal, like 'kill god' or 'win the lottery'."); return false; }
+                    if (first.Length == 0) { Message(Fill(GoalEmptyHint)); return false; }
                     second = "";
                     return true;
             }
@@ -1519,7 +1773,7 @@ namespace StarterAssets
         public void SubmitPart(WordKind kind)
         {
             if (!Part(kind).IsSet) { Message("Lock in the " + PartName(kind).ToLowerInvariant() + " first."); return; }
-            if (DevelopTime(kind) < DevelopSeconds) { Message("Finish developing it first."); return; }
+            if (DevelopTime(kind) < Balance.DevelopSeconds) { Message("Finish developing it first."); return; }
 
             Message("");
             List<WordKind> parts = PartsOf(Complexity);
@@ -1567,7 +1821,7 @@ namespace StarterAssets
                 if (!Part(kind).IsSet) { Message("The game isn't finished yet."); return; }
             }
 
-            if (PolishTime < PolishSeconds) { Message("Finish polishing first."); return; }
+            if (PolishTime < Balance.PolishSeconds) { Message("Finish polishing first."); return; }
 
             float score = GetOverallScore();
             float pay = GetPay(score);
@@ -1595,12 +1849,13 @@ namespace StarterAssets
             if (Complexity >= 3) { game.Style = Style; game.Goal = Goal; }
             Games.Add(game);
 
-            // the review shows every part's quality, so the Game Mechanics list can too from now on
+            // the review shows every part's quality, so the Ideas list can too from now on
             foreach (WordKind kind in PartsOf(Complexity)) Reveal(Part(kind), kind);
 
             // the game is done. clear it now so it can't be shipped twice. it's paid for as the review opens, and the
             // review stays up until it's accepted
             PlayerStats stats = GetStats();
+            PlaytestLog.Snapshot unpaid = PlaytestLog.Now();
             if (stats != null) stats.AddMoney(pay);
             _pendingPay = pay;
             _pendingPayPaid = true;
@@ -1608,6 +1863,8 @@ namespace StarterAssets
             Save();
 
             Message("");
+            PlaytestLog.GameShipped(game.Title, "complexity " + game.Complexity + ", score " + (score * 100.0f).ToString("0") + "%, " +
+                                    game.Rating + " review, paid $" + pay.ToString("0"), unpaid);
             ShowReview(game, false, debug);
         }
 
@@ -1848,17 +2105,17 @@ namespace StarterAssets
             return UsedTitles.Exists(t => string.Equals(t, title, StringComparison.OrdinalIgnoreCase));
         }
 
-        private string RatingFor(float score) => score >= GoodReviewScore ? "Good" : score < BadReviewScore ? "Bad" : "Average";
+        private string RatingFor(float score) => score >= Balance.GoodReviewScore ? "Good" : score < Balance.BadReviewScore ? "Bad" : "Average";
 
         /// <summary>How much pay is multiplied by for a game of this complexity.</summary>
         public float PayMultiplier(int complexity)
         {
             int index = Mathf.Clamp(complexity, 1, MaxComplexity) - 1;
-            return PayMultipliers != null && index < PayMultipliers.Length ? Mathf.Max(0.0f, PayMultipliers[index]) : 1.0f;
+            return Balance.PayMultipliers != null && index < Balance.PayMultipliers.Length ? Mathf.Max(0.0f, Balance.PayMultipliers[index]) : 1.0f;
         }
 
         /// <summary>Dollars for the game being made at this score, after its complexity's multiplier.</summary>
-        public float GetPay(float score) => Mathf.Max(0.0f, Mathf.Round(PayByScore.Evaluate(score) * PayMultiplier(Complexity)));
+        public float GetPay(float score) => Mathf.Max(0.0f, Mathf.Round(Balance.PayByScore.Evaluate(score) * PayMultiplier(Complexity)));
 
         private static string RatingColored(string rating)
         {
@@ -1871,14 +2128,14 @@ namespace StarterAssets
         }
 
         // -------------------------------------
-        // Game Mechanics and Reviews screens
+        // Ideas and Reviews screens
 
         /// <summary>Home screen button. Lists every core mechanic and core subject made so far.</summary>
-        public void OpenMechanics()
+        public void OpenIdeas()
         {
             Message("");
-            _mechanicsPage = 0;
-            Show(Screen.Mechanics);
+            _ideasPage = 0;
+            Show(Screen.Ideas);
         }
 
         /// <summary>Home screen button. Lists every game shipped, oldest first.</summary>
@@ -1889,20 +2146,20 @@ namespace StarterAssets
             Show(Screen.Library);
         }
 
-        private void RefreshMechanics()
+        private void RefreshIdeas()
         {
-            int perPage = MechanicsPerPage > 0 ? MechanicsPerPage : FittingIdeasPerPage();
+            int perPage = IdeasPerPage > 0 ? IdeasPerPage : FittingIdeasPerPage();
             int pages = Mathf.Max(1, Mathf.CeilToInt(CreatedWords.Count / (float)perPage));
             List<int> entryStarts = new List<int>();
-            _mechanicsPage = Mathf.Clamp(_mechanicsPage, 0, pages - 1);
+            _ideasPage = Mathf.Clamp(_ideasPage, 0, pages - 1);
 
-            if (MechanicsListText != null)
+            if (IdeasListText != null)
             {
                 string text;
 
                 if (CreatedWords.Count == 0)
                 {
-                    text = "You haven't made any game mechanics yet. Lock one in while making a game.";
+                    text = "You haven't made any ideas yet. Lock one in while making a game.";
                 }
                 else
                 {
@@ -1910,7 +2167,7 @@ namespace StarterAssets
                     entryStarts.Clear();
 
                     // two lines each: the idea, then its type and its quality if reused, smaller underneath
-                    for (int i = _mechanicsPage * perPage; i < Mathf.Min(CreatedWords.Count, (_mechanicsPage + 1) * perPage); i++)
+                    for (int i = _ideasPage * perPage; i < Mathf.Min(CreatedWords.Count, (_ideasPage + 1) * perPage); i++)
                     {
                         CreatedWord word = CreatedWords[i];
                         entryStarts.Add(text.Length);
@@ -1919,19 +2176,19 @@ namespace StarterAssets
                     }
                 }
 
-                MechanicsListText.text = text;
-                StripeEntries(MechanicsListText, entryStarts, text.Length);
+                IdeasListText.text = text;
+                StripeEntries(IdeasListText, entryStarts, text.Length);
             }
 
-            if (MechanicsPageText != null) MechanicsPageText.text = "Page " + (_mechanicsPage + 1) + " / " + pages;
-            SetInteractable(MechanicsPrevButton, _mechanicsPage > 0);
-            SetInteractable(MechanicsNextButton, _mechanicsPage < pages - 1);
+            if (IdeasPageText != null) IdeasPageText.text = "Page " + (_ideasPage + 1) + " / " + pages;
+            SetInteractable(IdeasPrevButton, _ideasPage > 0);
+            SetInteractable(IdeasNextButton, _ideasPage < pages - 1);
         }
 
         // how many two line ideas fit down the list at its biggest font size
         private int FittingIdeasPerPage()
         {
-            TMP_Text list = MechanicsListText;
+            TMP_Text list = IdeasListText;
             if (list == null) return 8;
 
             Vector4 margin = list.margin;
@@ -1956,11 +2213,14 @@ namespace StarterAssets
         // what the word would be if used in the next game. hidden until a review has shown it
         private string QualityText(CreatedWord word)
         {
-            int next = Mathf.Min(QualityTiers.Length - 1, word.QualityIndex + ReuseQualityDrop * word.TimesUsed);
-            string used = " <size=75%><color=#9AA0A6>used " + word.TimesUsed + "x</color></size>";
+            return ReuseQualityText(word) + " <size=75%><color=#9AA0A6>used " + word.TimesUsed + "x</color></size>";
+        }
 
-            if (!word.Revealed) return "???" + (DebugMode ? " <size=75%>(" + TierColored(next) + ")</size>" : "") + used;
-            return TierColored(next) + used;
+        private string ReuseQualityText(CreatedWord word)
+        {
+            int next = Mathf.Min(Balance.QualityTiers.Length - 1, word.QualityIndex + Balance.ReuseQualityDrop * word.TimesUsed);
+            if (!word.Revealed) return "???" + (DebugMode ? " <size=75%>(" + TierColored(next) + ")</size>" : "");
+            return TierColored(next);
         }
 
         private void RefreshLibrary()
@@ -2008,6 +2268,7 @@ namespace StarterAssets
         /// <summary>Fills the title box with a random title from the Review Database that hasn't been used before.</summary>
         public void RandomizeTitle()
         {
+            PlaytestLog.Count("Used a Random button");
             if (Reviews == null || Reviews.GameTitles.Count == 0) { Message("There are no random titles in the Review Database."); return; }
 
             string current = TitleField != null ? Clean(TitleField.Value) : "";
@@ -2032,6 +2293,7 @@ namespace StarterAssets
         /// <summary>Random button. Fills the part's boxes with something from the Review Database the player hasn't made before.</summary>
         public void RandomizePart(WordKind kind)
         {
+            PlaytestLog.Count("Used a Random button");
             PartScreen screen = ScreenFor(kind);
             List<string[]> options = Reviews != null ? Reviews.RandomOptions(kind) : new List<string[]>();
             RandomizePair(options, kind, screen.Field, screen.SecondField, PartName(kind).ToLowerInvariant() + "s");
@@ -2136,7 +2398,7 @@ namespace StarterAssets
                 if (screen.SecondField != null) screen.SecondField.Value = Part(kind).AltForm;
             }
 
-            if (DebugMode) Debug.Log("[GameDevApp] Loaded " + Games.Count + " games and " + CreatedWords.Count + " mechanics from " + SaveGame.FilePath, this);
+            if (DebugMode) Debug.Log("[GameDevApp] Loaded " + Games.Count + " games and " + CreatedWords.Count + " ideas from " + SaveGame.FilePath, this);
         }
 
         // -------------------------------------
@@ -2151,7 +2413,7 @@ namespace StarterAssets
 
             if (existing != null)
             {
-                int index = Mathf.Min(QualityTiers.Length - 1, existing.QualityIndex + ReuseQualityDrop * existing.TimesUsed);
+                int index = Mathf.Min(Balance.QualityTiers.Length - 1, existing.QualityIndex + Balance.ReuseQualityDrop * existing.TimesUsed);
                 picked = new PickedWord
                 {
                     Word = existing.Word, AltForm = altForm, QualityIndex = index, Reused = true,
@@ -2219,16 +2481,16 @@ namespace StarterAssets
         }
 
         /// <summary>How far Inspiration moves the chances from the 'No Inspiration' column (0) to the 'Full' column (1).</summary>
-        public float GetBlend(float inspiration) => Mathf.Clamp01(InspirationCurve.Evaluate(Mathf.Clamp01(inspiration / PlayerStats.MaxValue)));
+        public float GetBlend(float inspiration) => Mathf.Clamp01(Balance.InspirationCurve.Evaluate(Mathf.Clamp01(inspiration / PlayerStats.MaxValue)));
 
         /// <summary>The % chance of each quality tier, best first, at the given Inspiration (0-100).</summary>
         public float[] GetChancePercents(float inspiration)
         {
             float blend = GetBlend(inspiration);
-            float[] percents = new float[QualityTiers.Length];
+            float[] percents = new float[Balance.QualityTiers.Length];
             float total = 0.0f;
-            for (int i = 0; i < QualityTiers.Length; i++) total += GetChance(i, blend);
-            for (int i = 0; i < QualityTiers.Length; i++) percents[i] = total > 0.0f ? GetChance(i, blend) / total * 100.0f : 0.0f;
+            for (int i = 0; i < Balance.QualityTiers.Length; i++) total += GetChance(i, blend);
+            for (int i = 0; i < Balance.QualityTiers.Length; i++) percents[i] = total > 0.0f ? GetChance(i, blend) / total * 100.0f : 0.0f;
             return percents;
         }
 
@@ -2240,28 +2502,28 @@ namespace StarterAssets
             float blend = GetBlend(inspirationAtRoll);
 
             float total = 0.0f;
-            for (int i = 0; i < QualityTiers.Length; i++) total += GetChance(i, blend);
+            for (int i = 0; i < Balance.QualityTiers.Length; i++) total += GetChance(i, blend);
 
-            if (total <= 0.0f) return QualityTiers.Length / 2;
+            if (total <= 0.0f) return Balance.QualityTiers.Length / 2;
 
             float roll = UnityEngine.Random.value * total;
 
-            for (int i = 0; i < QualityTiers.Length; i++)
+            for (int i = 0; i < Balance.QualityTiers.Length; i++)
             {
                 roll -= GetChance(i, blend);
                 if (roll < 0.0f) return i;
             }
 
-            return QualityTiers.Length - 1;
+            return Balance.QualityTiers.Length - 1;
         }
 
         private float GetChance(int index, float blend)
         {
-            QualityTier tier = QualityTiers[index];
+            QualityTier tier = Balance.QualityTiers[index];
             return Mathf.Max(0.0f, Mathf.Lerp(tier.ChanceAtNoInspiration, tier.ChanceAtFullInspiration, blend));
         }
 
-        private QualityTier GetTier(PickedWord word) => QualityTiers[Mathf.Clamp(word.QualityIndex, 0, QualityTiers.Length - 1)];
+        private QualityTier GetTier(PickedWord word) => Balance.QualityTiers[Mathf.Clamp(word.QualityIndex, 0, Balance.QualityTiers.Length - 1)];
 
         // the average quality score of every part the game has
         private float WordAverage()
@@ -2274,8 +2536,8 @@ namespace StarterAssets
 
         private float TotalOverworkBonus()
         {
-            float total = OverworkBonus(PolishTime - PolishSeconds);
-            foreach (WordKind kind in PartsOf(Complexity)) total += OverworkBonus(DevelopTime(kind) - DevelopSeconds);
+            float total = OverworkBonus(PolishTime - Balance.PolishSeconds);
+            foreach (WordKind kind in PartsOf(Complexity)) total += OverworkBonus(DevelopTime(kind) - Balance.DevelopSeconds);
             return total;
         }
 
@@ -2285,13 +2547,13 @@ namespace StarterAssets
         private float OverworkBonus(float extraSeconds)
         {
             if (extraSeconds <= 0.0f) return 0.0f;
-            return OverworkMaxBonus * Mathf.Clamp01(extraSeconds / OverworkSeconds);
+            return Balance.OverworkMaxBonus * Mathf.Clamp01(extraSeconds / Balance.OverworkSeconds);
         }
 
         // how much score one more second of overwork would add right now
         private float OverworkPerSecond(float extraSeconds)
         {
-            return extraSeconds < OverworkSeconds ? OverworkMaxBonus / OverworkSeconds : 0.0f;
+            return extraSeconds < Balance.OverworkSeconds ? Balance.OverworkMaxBonus / Balance.OverworkSeconds : 0.0f;
         }
 
         // -------------------------------------
@@ -2301,7 +2563,7 @@ namespace StarterAssets
 
         private string TierColored(int index)
         {
-            QualityTier tier = QualityTiers[Mathf.Clamp(index, 0, QualityTiers.Length - 1)];
+            QualityTier tier = Balance.QualityTiers[Mathf.Clamp(index, 0, Balance.QualityTiers.Length - 1)];
             return "<color=#" + ColorUtility.ToHtmlStringRGB(tier.Color) + ">" + tier.Name + "</color>";
         }
 
@@ -2309,7 +2571,7 @@ namespace StarterAssets
         {
             if (percents == null) return "?";
             List<string> parts = new List<string>();
-            for (int i = 0; i < QualityTiers.Length && i < percents.Length; i++) parts.Add(TierColored(i) + " " + percents[i].ToString("0.0") + "%");
+            for (int i = 0; i < Balance.QualityTiers.Length && i < percents.Length; i++) parts.Add(TierColored(i) + " " + percents[i].ToString("0.0") + "%");
             return string.Join(", ", parts);
         }
 
@@ -2324,7 +2586,7 @@ namespace StarterAssets
 
             if (word.Reused)
             {
-                text += ", used " + word.TimesUsedBefore + "x before -> drops " + ReuseQualityDrop + " x " + word.TimesUsedBefore +
+                text += ", used " + word.TimesUsedBefore + "x before -> drops " + Balance.ReuseQualityDrop + " x " + word.TimesUsedBefore +
                         " = " + (word.QualityIndex - word.BaseQualityIndex) + " tier(s) to " + TierColored(word.QualityIndex);
             }
 
@@ -2345,19 +2607,19 @@ namespace StarterAssets
             if (extra <= 0.0f)
                 return name + ": " + time.ToString("0.0") + " / " + required.ToString("0.0") + "s. Not overworking. A bonus starts after " + required.ToString("0.0") + "s";
 
-            if (extra >= OverworkSeconds)
+            if (extra >= Balance.OverworkSeconds)
                 return name + ": " + extra.ToString("0.0") + "s overworked -> +" + Pct(OverworkBonus(extra)) + " score. Maxed out, holding longer does nothing";
 
             return name + ": " + time.ToString("0.0") + "s, " + extra.ToString("0.0") + "s overworked -> +" + Pct(OverworkBonus(extra)) +
-                   " score (max +" + Pct(OverworkMaxBonus) + "). One more second adds +" + (OverworkPerSecond(extra) * 100.0f).ToString("0.000") + "%";
+                   " score (max +" + Pct(Balance.OverworkMaxBonus) + "). One more second adds +" + (OverworkPerSecond(extra) * 100.0f).ToString("0.000") + "%";
         }
 
         /// <summary>Every work step, one per line.</summary>
         public string OverworksDebug()
         {
             List<string> lines = new List<string>();
-            foreach (WordKind kind in PartsOf(Complexity)) lines.Add(OverworkDebug("Develop " + PartName(kind).ToLowerInvariant(), DevelopTime(kind), DevelopSeconds));
-            lines.Add(OverworkDebug("Polish", PolishTime, PolishSeconds));
+            foreach (WordKind kind in PartsOf(Complexity)) lines.Add(OverworkDebug("Develop " + PartName(kind).ToLowerInvariant(), DevelopTime(kind), Balance.DevelopSeconds));
+            lines.Add(OverworkDebug("Polish", PolishTime, Balance.PolishSeconds));
             return string.Join("\n", lines);
         }
 
@@ -2367,18 +2629,18 @@ namespace StarterAssets
             List<WordKind> parts = PartsOf(Complexity);
             List<string> scores = new List<string>();
             List<string> bonuses = new List<string>();
-            float bonusTotal = OverworkBonus(PolishTime - PolishSeconds);
+            float bonusTotal = OverworkBonus(PolishTime - Balance.PolishSeconds);
 
             foreach (WordKind kind in parts)
             {
                 string name = PartName(kind).ToLowerInvariant();
-                float bonus = OverworkBonus(DevelopTime(kind) - DevelopSeconds);
+                float bonus = OverworkBonus(DevelopTime(kind) - Balance.DevelopSeconds);
                 bonusTotal += bonus;
                 scores.Add(name + " " + GetTier(Part(kind)).Score.ToString("0.00"));
                 bonuses.Add(name + " " + Pct(bonus));
             }
 
-            bonuses.Add("polish " + Pct(OverworkBonus(PolishTime - PolishSeconds)));
+            bonuses.Add("polish " + Pct(OverworkBonus(PolishTime - Balance.PolishSeconds)));
 
             float average = WordAverage();
             float raw = average + bonusTotal;
@@ -2388,8 +2650,8 @@ namespace StarterAssets
             return "Complexity " + Complexity + ". Word average = (" + string.Join(" + ", scores) + ") / " + parts.Count + " = " + Pct(average) + "\n" +
                    "+ overwork: " + string.Join(", ", bonuses) + "\n" +
                    "= " + Pct(raw) + (raw > 1.0f ? " (capped at 100%)" : "") + " -> overall " + Pct(score) + "\n" +
-                   review + " review (good at " + Pct(GoodReviewScore) + "+, bad under " + Pct(BadReviewScore) + "), pay curve $" +
-                   Mathf.Round(PayByScore.Evaluate(score)).ToString("N0") + " x " + PayMultiplier(Complexity).ToString("0.##") + " = $" + GetPay(score).ToString("N0");
+                   review + " review (good at " + Pct(Balance.GoodReviewScore) + "+, bad under " + Pct(Balance.BadReviewScore) + "), pay curve $" +
+                   Mathf.Round(Balance.PayByScore.Evaluate(score)).ToString("N0") + " x " + PayMultiplier(Complexity).ToString("0.##") + " = $" + GetPay(score).ToString("N0");
         }
 
         public static string StripTags(string text) => Regex.Replace(text, "<.*?>", "");
@@ -2412,7 +2674,7 @@ namespace StarterAssets
                 "Chances if a new word is locked now: " + ChanceTable(GetChancePercents(inspiration)) + "\n\n" +
                 "<b>Title</b>: " + (IsGameInProgress() ? Escape(CurrentTitle) : "(none)") + "   <b>Complexity</b> " + Complexity + " (unlocked up to " + UnlockedComplexity + ")\n" +
                 WordsDebug() + "\n\n" +
-                "<b>Overwork</b> (bonus = max x extra / " + OverworkSeconds.ToString("0.0") + "s, maxed out after that)\n" +
+                "<b>Overwork</b> (bonus = max x extra / " + Balance.OverworkSeconds.ToString("0.0") + "s, maxed out after that)\n" +
                 OverworksDebug() + "\n\n" +
                 "<b>Score if shipped now</b>\n" + ScoreDebug();
 
@@ -2651,10 +2913,10 @@ namespace StarterAssets
             if (word == null || word.Reused) return;
 
             PlayerStats stats = GetStats();
-            if (stats == null || LockInInspirationCost <= 0.0f) return;
+            if (stats == null || Balance.LockInInspirationCost <= 0.0f) return;
 
             float before = stats.Inspiration;
-            stats.AddInspiration(-LockInInspirationCost);
+            stats.AddInspiration(-Balance.LockInInspirationCost * InspirationCostScale);
             SpentInspiration += Mathf.Max(0.0f, before - stats.Inspiration);
             StatChangePopup.ShowSince(stats, StatType.Inspiration, before);
         }
@@ -2664,39 +2926,79 @@ namespace StarterAssets
         {
             speed = Mathf.Max(0.01f, speed);
 
+            if (button != null && !button.IsHeld && _maxedSoundButton == button) _maxedSoundButton = null;
             if (button == null || !button.IsHeld || stats == null) return;
 
-            if (WorkNeedsMotivation && stats.Motivation <= 0.0f)
+            if (Unmotivated(stats))
             {
                 Message("You're too unmotivated to work. Go do something else.");
+                PlaytestLog.Blocked("Too unmotivated to work");
                 return;
             }
 
             // overwork that's maxed out does nothing more, so it stops costing anything too
-            float maxed = required + OverworkSeconds;
+            float maxed = required + Balance.OverworkSeconds;
             if (time >= maxed)
             {
                 Message("Maxed out! Overworking it any more won't help.");
+                PlayMaxedSound(button);
                 return;
             }
 
             // stops exactly at 100% on the frame it gets there, so the percent (and the EXP rounded up from it) doesn't overshoot
             float stopAt = time < required ? required : maxed;
             float step = Mathf.Min(Time.deltaTime * speed, stopAt - time);
+            PlaytestLog.Snapshot unworked = PlaytestLog.Now();
+            float workedFrom = time / required * 100.0f;
             time += step;
 
             // what's actually taken (stats stop at 0) is remembered, so scrapping the game can give it back
             float motivation = stats.Motivation, inspiration = stats.Inspiration;
-            drain.Apply(stats, step / speed);
+            drain.Apply(stats, step / speed, MotivationCostScale, InspirationCostScale);
             SpentMotivation += Mathf.Max(0.0f, motivation - stats.Motivation);
             SpentInspiration += Mathf.Max(0.0f, inspiration - stats.Inspiration);
+            PlaytestLog.Work(button == PolishButton ? "Polished \"" + CurrentTitle + "\"" : "Developed " + PartName(_part),
+                             workedFrom, time / required * 100.0f, unworked);
 
             if (time >= required)
             {
-                string overwork = DebugMode ? "Overworking: +" + Pct(OverworkBonus(time - required)) + " score of max +" + Pct(OverworkMaxBonus) : "Overworking...";
-                if (time >= maxed) Message("Maxed out! +" + Pct(OverworkMaxBonus) + " score.");
-                else Message(time - step < required ? "Done! Keep holding to overwork it, up to +" + Pct(OverworkMaxBonus) + " score." : overwork);
+                string overwork = DebugMode ? "Overworking: +" + Pct(OverworkBonus(time - required)) + " score of max +" + Pct(Balance.OverworkMaxBonus) : "Overworking...";
+                if (time >= maxed)
+                {
+                    Message("Maxed out! +" + Pct(Balance.OverworkMaxBonus) + " score.");
+                    PlayMaxedSound(button);
+                }
+                else Message(time - step < required ? "Done! Keep holding to overwork it, up to +" + Pct(Balance.OverworkMaxBonus) + " score." : overwork);
             }
+        }
+
+        private bool Unmotivated(PlayerStats stats) => Balance.WorkNeedsMotivation && stats != null && stats.Motivation <= 0.0f;
+
+        // once per press, so holding a maxed out button doesn't repeat it
+        private ComputerHoldButton _maxedSoundButton;
+
+        private void PlayMaxedSound(ComputerHoldButton button)
+        {
+            if (_maxedSoundButton == button) return;
+            _maxedSoundButton = button;
+            PlayAppSound(OverworkMaxedSound, "Overwork Maxed Sound");
+        }
+
+        // the extra chance of success from overworking, next to the bar. hidden until it's past 100%. a button that's maxed
+        // out, or that you're too unmotivated to use, also stops its hold loop, since holding it does nothing
+        private void ShowBonus(TMP_Text label, ComputerHoldButton button, float time, float required)
+        {
+            bool maxed = time >= required + Balance.OverworkSeconds;
+            if (button != null) button.Silenced = maxed || Unmotivated(GetStats());
+            if (label == null) return;
+
+            bool show = time >= required;
+            if (label.gameObject.activeSelf != show) label.gameObject.SetActive(show);
+            if (!show) return;
+
+            string percent = (OverworkBonus(time - required) * 100.0f).ToString("0.0");
+            string text = string.Format(maxed ? BonusMaxedFormat : BonusFormat, percent);
+            if (label.text != text) label.text = text;
         }
 
         private static void ShowProgress(TMP_Text label, string name, RectTransform back, RectTransform fill, float progress)

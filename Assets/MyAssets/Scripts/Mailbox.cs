@@ -59,6 +59,8 @@ namespace StarterAssets
         public void Mail(InspirationLetter letter, PlayerStats stats)
         {
             if (letter == null || !letter.IsFilled) return;
+            PlaytestLog.Count("Mailed an inspiration letter");
+            PlaytestLog.First("letter mailed");
 
             // a word the database already has isn't kept again
             if (letter.Reviews != null) letter.Reviews.KeepWord(letter.Bank, letter.Answer);

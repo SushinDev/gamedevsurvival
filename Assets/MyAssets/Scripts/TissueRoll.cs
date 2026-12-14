@@ -18,7 +18,7 @@ namespace StarterAssets
         [Tooltip("Decals within this distance of where the player is looking are cleaned")]
         public float CleanRadius = 0.4f;
         [Tooltip("Motivation the player gets each time they actually clean something. Nothing for missing")]
-        public float MotivationPerClean = 10.0f;
+        public float MotivationPerClean = 3.0f;
 
         [Header("Uses")]
         [Tooltip("Cleanings before the reward spawns. The count then resets to this")]
@@ -33,6 +33,10 @@ namespace StarterAssets
 
         /// <summary>Whether the last use cleaned anything.</summary>
         public bool LastUseWorked { get; private set; }
+
+        /// <summary>Where the last clean was, and which way that surface faces. For the wipe in the player's hand.</summary>
+        public Vector3 LastCleanPoint { get; private set; }
+        public Vector3 LastCleanNormal { get; private set; }
 
         private void Awake()
         {
@@ -68,6 +72,10 @@ namespace StarterAssets
             if (DecalAnchor.CleanNear(hit.point, hit.normal, CleanRadius) == 0) return;
 
             LastUseWorked = true;
+            Item tool = GetComponent<Item>();
+            PlaytestLog.Count("Cleaned stains with " + (tool != null ? tool.ItemName : name));
+            LastCleanPoint = hit.point;
+            LastCleanNormal = hit.normal;
             if (user != null && MotivationPerClean != 0.0f) user.AddMotivation(MotivationPerClean);
 
             UsesLeft--;

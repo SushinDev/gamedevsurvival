@@ -4,7 +4,7 @@ using UnityEngine;
 namespace StarterAssets
 {
     /// <summary>
-    /// Holds all of the player's stats. Every stat is clamped between 0 and 100.
+    /// Holds all of the player's stats. Every stat is clamped between 0 and 100 (pee and poop need up to their capacity).
     /// Other scripts (UI, actions, etc.) can read the values or subscribe to the events.
     /// </summary>
     public class PlayerStats : MonoBehaviour
@@ -26,6 +26,8 @@ namespace StarterAssets
         // Inspiration and Motivation: 100 is good, 0 is bad
         [SerializeField, Range(MinValue, MaxValue)] private float _inspiration = 100f;
         [SerializeField, Range(MinValue, MaxValue)] private float _motivation = 100f;
+        // Drunkenness: hidden, with no bar. 0 is sober, above 0 slightly drunk, Fully Drunk At and up fully drunk
+        [SerializeField, Range(MinValue, MaxValue)] private float _drunkenness = 0f;
         // Money: not a 0-100 stat. It can go as high as it likes, and below 0 into debt (only rent does that, if the Day Cycle's Allow Debt is on: buying
         // something needs the money up front)
         [SerializeField] private float _money = 0f;
@@ -81,6 +83,15 @@ namespace StarterAssets
         public float InspirationEnvironmentThreshold = 50.0f;
         [Tooltip("Inspiration gained per second when Environment is 0. It scales down to nothing as Environment rises to the threshold. 0 turns it off")]
         public float InspirationPerSecondAtZeroEnvironment = 1.67f;
+        [Tooltip("A dirty environment also drains Motivation, at this fraction of the rate it gives Inspiration. 0.5 is half, 0 turns it off")]
+        [Range(0.0f, 1.0f)] public float SqualorMotivationDrain = 0.5f;
+
+        [Header("Drunkenness")]
+        [Tooltip("Drunkenness lost per second as the player sobers up. 100 / 360 takes a full 100 down to sober in 6 minutes, " +
+                 "the first 3 of them fully drunk")]
+        public float DrunkennessLossPerSecond = 100.0f / 360.0f;
+        [Tooltip("Drunkenness from this up counts as fully drunk. Anything above 0 and below it is slightly drunk")]
+        [Range(MinValue, MaxValue)] public float FullyDrunkAt = 50.0f;
 
         [Header("Computer")]
         [Tooltip("Motivation and Inspiration don't drop over time while the player is at the computer. " +
@@ -95,6 +106,30 @@ namespace StarterAssets
         [Range(MinValue, MaxValue)] public float LowStatThreshold = 15.0f;
         [Tooltip("How fast Rest and Health drain while low, compared to normal. 0.5 is half speed")]
         [Range(0.0f, 1.0f)] public float LowStatDecayMultiplier = 0.5f;
+
+        // how much pee and poop can be held, and how fast food and drink go down. upgrades bought on the computer change
+        // these, and the computer sets them again from what's owned every time the game starts
+        private float _peeCapacity = MaxValue;
+        private float _poopCapacity = MaxValue;
+
+        /// <summary>The most Pee Need can reach, where it starts coming out on its own. 100 unless an upgrade raises it.</summary>
+        public float PeeCapacity
+        {
+            get => _peeCapacity;
+            set { _peeCapacity = Mathf.Max(1.0f, value); _peeNeed = Mathf.Min(_peeNeed, _peeCapacity); OnPeeNeedChanged?.Invoke(_peeNeed); }
+        }
+
+        /// <summary>The most Poop Need can reach. 100 unless an upgrade raises it.</summary>
+        public float PoopCapacity
+        {
+            get => _poopCapacity;
+            set { _poopCapacity = Mathf.Max(1.0f, value); _poopNeed = Mathf.Min(_poopNeed, _poopCapacity); OnPoopNeedChanged?.Invoke(_poopNeed); }
+        }
+
+        /// <summary>How many times faster than normal food is eaten.</summary>
+        public float EatSpeed { get; set; } = 1.0f;
+        /// <summary>How many times faster than normal drinks, and water from the sink, are drunk.</summary>
+        public float DrinkSpeed { get; set; } = 1.0f;
 
         private float _tickTimer;
         private PlayerInteraction _interaction;
@@ -122,6 +157,7 @@ namespace StarterAssets
         public event Action<float> OnInspirationChanged;
         public event Action<float> OnMotivationChanged;
         public event Action<float> OnMoneyChanged;
+        public event Action<float> OnDrunkennessChanged;
 
         public float Health
         {
@@ -137,13 +173,13 @@ namespace StarterAssets
         public float PeeNeed
         {
             get => _peeNeed;
-            set => SetStat(ref _peeNeed, value, OnPeeNeedChanged);
+            set => SetStat(ref _peeNeed, value, OnPeeNeedChanged, _peeCapacity);
         }
 
         public float PoopNeed
         {
             get => _poopNeed;
-            set => SetStat(ref _poopNeed, value, OnPoopNeedChanged);
+            set => SetStat(ref _poopNeed, value, OnPoopNeedChanged, _poopCapacity);
         }
 
         public float Rest
@@ -188,6 +224,19 @@ namespace StarterAssets
             set => SetStat(ref _motivation, value, OnMotivationChanged);
         }
 
+        /// <summary>How drunk the player is, 0 to 100. Hidden: it has no bar and no popups.</summary>
+        public float Drunkenness
+        {
+            get => _drunkenness;
+            set => SetStat(ref _drunkenness, value, OnDrunkennessChanged);
+        }
+
+        /// <summary>Above 0 but below Fully Drunk At.</summary>
+        public bool IsSlightlyDrunk => _drunkenness > MinValue && _drunkenness < FullyDrunkAt;
+
+        /// <summary>At or above Fully Drunk At.</summary>
+        public bool IsFullyDrunk => _drunkenness > MinValue && _drunkenness >= FullyDrunkAt;
+
         /// <summary>Dollars the player has. Not clamped like the other stats: below 0 is debt.</summary>
         public float Money
         {
@@ -205,6 +254,13 @@ namespace StarterAssets
         public static string Dollars(float amount, string format = "${0:#,0.00}")
         {
             return (amount < 0.0f ? "-" : "") + string.Format(System.Globalization.CultureInfo.InvariantCulture, format, Mathf.Abs(amount));
+        }
+
+        /// <summary>Like Dollars, but in whole dollars, rounded up. What the HUD and the phone show.</summary>
+        public static string WholeDollars(float amount, string format = "${0:#,0}")
+        {
+            // to the cent first, so float error can't push a whole amount up a dollar
+            return Dollars(Mathf.Ceil(Mathf.Round(amount * 100.0f) / 100.0f), format);
         }
 
         // Use a negative amount to reduce a stat, e.g. AddPeeNeed(-10f)
@@ -285,6 +341,7 @@ namespace StarterAssets
 
         public void AddInspiration(float amount) => Inspiration += amount;
         public void AddMotivation(float amount) => Motivation += amount;
+        public void AddDrunkenness(float amount) => Drunkenness += amount;
         public void AddMoney(float amount) => Money += amount;
 
         // -------------------------------------
@@ -299,6 +356,8 @@ namespace StarterAssets
             // false in saves from before the stats were kept, which only had the money
             public bool HasStats;
             public float Health, PeeNeed, PoopNeed, Rest, Hunger, Thirst, Environment, Sickness, Inspiration, Motivation;
+            // 0 in saves from before it was kept, which is sober
+            public float Drunkenness;
         }
 
         private void Awake() => LoadPlayer();
@@ -313,6 +372,7 @@ namespace StarterAssets
             HasStats = true,
             Health = _health, PeeNeed = _peeNeed, PoopNeed = _poopNeed, Rest = _rest, Hunger = _hunger, Thirst = _thirst,
             Environment = _environment, Sickness = _sickness, Inspiration = _inspiration, Motivation = _motivation,
+            Drunkenness = _drunkenness,
         };
 
         private void LoadPlayer()
@@ -327,8 +387,8 @@ namespace StarterAssets
 
             // straight into the fields: Start sends them all out to the HUD
             _health = Mathf.Clamp(data.Health, MinValue, MaxValue);
-            _peeNeed = Mathf.Clamp(data.PeeNeed, MinValue, MaxValue);
-            _poopNeed = Mathf.Clamp(data.PoopNeed, MinValue, MaxValue);
+            _peeNeed = Mathf.Max(data.PeeNeed, MinValue);
+            _poopNeed = Mathf.Max(data.PoopNeed, MinValue);
             _rest = Mathf.Clamp(data.Rest, MinValue, MaxValue);
             _hunger = Mathf.Clamp(data.Hunger, MinValue, MaxValue);
             _thirst = Mathf.Clamp(data.Thirst, MinValue, MaxValue);
@@ -336,6 +396,7 @@ namespace StarterAssets
             _sickness = Mathf.Clamp(data.Sickness, MinValue, MaxValue);
             _inspiration = Mathf.Clamp(data.Inspiration, MinValue, MaxValue);
             _motivation = Mathf.Clamp(data.Motivation, MinValue, MaxValue);
+            _drunkenness = Mathf.Clamp(data.Drunkenness, MinValue, MaxValue);
         }
 
         // Dragging a slider in the Inspector changes the fields directly, which skips the properties and their events.
@@ -381,6 +442,9 @@ namespace StarterAssets
                 Inspiration -= InspirationLossPerSecond * decay;
             }
 
+            // sobering up goes at the same speed anywhere, at the computer or not
+            if (_drunkenness > MinValue) Drunkenness -= DrunkennessLossPerSecond * seconds;
+
             // a dirty environment slowly makes the player sick, a clean one slowly makes them better.
             // the further from the threshold, the faster
             if (SicknessEnvironmentThreshold > 0.0f && _environment < SicknessEnvironmentThreshold)
@@ -406,6 +470,7 @@ namespace StarterAssets
             {
                 float squalor = 1.0f - Mathf.Max(0.0f, _environment) / InspirationEnvironmentThreshold;
                 Inspiration += InspirationPerSecondAtZeroEnvironment * squalor * seconds;
+                Motivation -= InspirationPerSecondAtZeroEnvironment * SqualorMotivationDrain * squalor * seconds;
             }
 
             // health drops while hunger and/or thirst are empty. if both are empty the losses add together
@@ -433,16 +498,17 @@ namespace StarterAssets
             OnInspirationChanged?.Invoke(_inspiration);
             OnMotivationChanged?.Invoke(_motivation);
             OnMoneyChanged?.Invoke(_money);
+            OnDrunkennessChanged?.Invoke(_drunkenness);
         }
 
-        private static void SetStat(ref float stat, float value, Action<float> changedEvent)
+        private static void SetStat(ref float stat, float value, Action<float> changedEvent, float max = MaxValue)
         {
-            float clamped = Mathf.Clamp(value, MinValue, MaxValue);
+            float clamped = Mathf.Clamp(value, MinValue, max);
 
             // a hair from either end counts as being there. float rounding can leave a stat at 99.99996, which looks full
             // but never reaches the "at 100" checks (the sickness event, the automatic pee and poop)
             const float snap = 0.001f;
-            if (clamped > MaxValue - snap) clamped = MaxValue;
+            if (clamped > max - snap) clamped = max;
             else if (clamped < MinValue + snap) clamped = MinValue;
 
             // only a real change counts. this used to ignore "approximately equal" changes, which near 100 meant any step

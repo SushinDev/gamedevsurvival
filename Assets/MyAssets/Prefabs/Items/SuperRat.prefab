@@ -1,0 +1,214 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &6486457277759806846
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 337157924700789333, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 337157924700789333, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 737102690813513314, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: ItemName
+      value: Super Rat
+      objectReference: {fileID: 0}
+    - target: {fileID: 737102690813513314, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: BittenPrefab
+      value: 
+      objectReference: {fileID: 388038205176301048, guid: 8859daafc8e3a924bbbe68f7d31b32c1, type: 3}
+    - target: {fileID: 1715476921866685079, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: IdleSound.MaxPitch
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 1715476921866685079, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: IdleSound.MinPitch
+      value: 0.65
+      objectReference: {fileID: 0}
+    - target: {fileID: 1715476921866685079, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: SpawnSound.MaxPitch
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 1715476921866685079, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: SpawnSound.MinPitch
+      value: 0.65
+      objectReference: {fileID: 0}
+    - target: {fileID: 1812761014660938858, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1812761014660938858, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1897865799657320939, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 365854af8aa4dc14d9ee3ab237f29d58, type: 2}
+    - target: {fileID: 3242121003431454355, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: m_Name
+      value: SuperRat
+      objectReference: {fileID: 0}
+    - target: {fileID: 3305111454413034183, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: DeadPrefab
+      value: 
+      objectReference: {fileID: 388038205176301048, guid: 8859daafc8e3a924bbbe68f7d31b32c1, type: 3}
+    - target: {fileID: 3305111454413034183, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: PoopPrefab
+      value: 
+      objectReference: {fileID: 3080308939614019264, guid: ab8e2214e225a35418bc5673ce7774f2, type: 3}
+    - target: {fileID: 3305111454413034183, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: DiesInOneHit
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3305111454413034183, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: EatsDeadCritters
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3437044592810307070, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: PrefabId
+      value: e28c75177822d4944b61fdce39cb1f29
+      objectReference: {fileID: 0}
+    - target: {fileID: 3998442508349064132, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: m_Mass
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4798785166556878872, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 4798785166556878872, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 5816936573236354192, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 5816936573236354192, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 8301722752554008013, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8301722752554008013, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8301722752554008013, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8301722752554008013, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8301722752554008013, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8301722752554008013, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8301722752554008013, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8301722752554008013, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8301722752554008013, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8301722752554008013, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8301722752554008013, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8301722752554008013, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8301722752554008013, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3242121003431454355, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 365436953718460079}
+  m_SourcePrefab: {fileID: 100100000, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+--- !u!1 &8573399479208885229 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3242121003431454355, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+  m_PrefabInstance: {fileID: 6486457277759806846}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &365436953718460079
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8573399479208885229}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: acda579e52d72c446850fbb11220139e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StarterAssets.SuperRat
+  PounceInterval: {x: 25, y: 35}
+  PounceRange: {x: 0.8, y: 3.5}
+  PounceMaxHeight: 1.5
+  PounceSpeed: 5
+  AimHeight: 0.9
+  PounceDamage: 10
+  PounceSound:
+    Clips:
+    - {fileID: 8300000, guid: 9addc7d30cd470d4ea65f39e68fef1f7, type: 3}
+    - {fileID: 8300000, guid: f31b4c8a0edec5f449c9c2d1315483e5, type: 3}
+    - {fileID: 8300000, guid: 448fe2e4e9d38704c9d695945f5ccf3e, type: 3}
+    - {fileID: 8300000, guid: 57c65504ae596d04ea86361a29dceba1, type: 3}
+    - {fileID: 8300000, guid: dfda89e9e9f6f284489089c4a826c6a8, type: 3}
+    Volume: 1
+    MinPitch: 0.55
+    MaxPitch: 0.65
+  HitSound:
+    Clips:
+    - {fileID: 8300000, guid: 9bb43c7823e15dd4dbbfd8959b1dd416, type: 3}
+    - {fileID: 8300000, guid: 4aafee84d83db1f4e9b3e4947c78f503, type: 3}
+    - {fileID: 8300000, guid: ba4f0f9dbe5dcd94da1e2ce08c3bb623, type: 3}
+    - {fileID: 8300000, guid: 5facfd93a9c137740a6b61389f35ce9a, type: 3}
+    - {fileID: 8300000, guid: 8920c39f35ea98a459ef735e591460a6, type: 3}
+    Volume: 1
+    MinPitch: 0.9
+    MaxPitch: 1.05
+  BreakFreeTime: 1
+  BreakFreeSpeed: 3
+  Wriggle: 12
+  BreakFreeSound:
+    Clips:
+    - {fileID: 8300000, guid: f6bb37931312d624c8cd55e5512b884b, type: 3}
+    - {fileID: 8300000, guid: 05decfbb2a3538f45b7073ebdce5aac2, type: 3}
+    - {fileID: 8300000, guid: 2194452b82875df49aa809d6fb71b464, type: 3}
+    - {fileID: 8300000, guid: 336ca61c56e33654b8a1a8a9d7cdb79f, type: 3}
+    Volume: 1
+    MinPitch: 0.7
+    MaxPitch: 0.8
+  BreakFreeEffect: {fileID: 2386561652991028155, guid: 30e56f6c54640a241a39028cc0f8c7e9, type: 3}

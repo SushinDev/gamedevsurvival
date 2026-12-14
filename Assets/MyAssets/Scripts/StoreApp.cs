@@ -85,6 +85,7 @@ namespace StarterAssets
         public Button ScrollDownButton;
 
         [NonSerialized] public float Scroll;
+        [NonSerialized] public readonly List<float> Stops = new List<float>(); // where each row or heading starts
         [NonSerialized] public int Count;
         [NonSerialized] public int Column;   // entries in the row being filled
         [NonSerialized] public float Top;    // how far down the row being filled starts
@@ -111,10 +112,13 @@ namespace StarterAssets
         public Button ImprovementButton;
         [Tooltip("Optional. Shows how much money the player has, on every screen")]
         public TMP_Text MoneyText;
-        public string MoneyFormat = "${0:0.00}";
+        public string MoneyFormat = "${0:0}";
         [Tooltip("Shown in place of a picture when an entry has none")]
         public Sprite PlaceholderPicture;
-        public string PriceFormat = "${0:0.00}";
+        public string PriceFormat = "${0:0}";
+
+        [Tooltip("Optional. Shown on the home screen while there's a home improvement the player has the money to buy")]
+        public GameObject ImprovementBadge;
 
         [Header("Shop Screen")]
         public GameObject ShopPanel;
@@ -147,7 +151,7 @@ namespace StarterAssets
         [Tooltip("Where bought items appear")]
         public Transform DeliveryPoint;
         [Tooltip("Seconds between the last order and the delivery turning up. Every order restarts the countdown, and everything ordered arrives together")]
-        [Min(0.0f)] public float DeliveryDelay = 10.0f;
+        [Min(0.0f)] public float DeliveryDelay = 5.0f;
         [Tooltip("Things in one delivery are stacked this far apart upwards, so they don't appear inside each other. Crates go at the bottom")]
         [Min(0.0f)] public float StackHeight = 0.7f;
         [Tooltip("How far each delivered thing can be nudged sideways at random, in metres, so they don't land perfectly on top of each other")]
@@ -162,6 +166,10 @@ namespace StarterAssets
         public string OwnedText = "Owned";
         [Tooltip("Names of the improvements bought so far. Kept in the save file")]
         public List<string> OwnedImprovements = new List<string>();
+
+        [Header("Messages")]
+        [Tooltip("Seconds a message like 'Bought Apple' stays up before it goes away")]
+        [Min(0.5f)] public float MessageTime = 2.5f;
 
         [Header("Sounds")]
         [Tooltip("Played on the phone when something is bought")]
@@ -188,6 +196,7 @@ namespace StarterAssets
         private StoreListScreen _shop;
         private readonly List<StoreItem> _batch = new List<StoreItem>(); // ordered, arriving together when the timer runs out
         private float _deliveryTimer;
+        private float _messageTimer;
 
         private void Awake()
         {
@@ -274,11 +283,19 @@ namespace StarterAssets
                 if (_deliveryTimer <= 0.0f) DeliverBatch();
             }
 
+            if (_messageTimer > 0.0f)
+            {
+                _messageTimer -= Time.deltaTime;
+                if (_messageTimer <= 0.0f) Message("");
+            }
+
             if (MoneyText != null)
             {
                 PlayerStats stats = GetStats();
-                MoneyText.text = stats != null ? PlayerStats.Dollars(stats.Money, MoneyFormat) : "";
+                MoneyText.text = stats != null ? PlayerStats.WholeDollars(stats.Money, MoneyFormat) : "";
             }
+
+            UpdateImprovementBadge();
 
             // the wheel scrolls the open list a row at a time, while the player is using the phone
             if (Terminal == null || Terminal.User == null || Mouse.current == null || PauseMenu.IsPaused) return;
@@ -290,6 +307,27 @@ namespace StarterAssets
             {
                 if (screen.Panel != null && screen.Panel.activeInHierarchy) ScrollBy(screen, wheel > 0.0f ? -1 : 1);
             }
+        }
+
+        private void UpdateImprovementBadge()
+        {
+            if (ImprovementBadge == null) return;
+
+            bool show = CanAffordImprovement();
+            if (ImprovementBadge.activeSelf != show) ImprovementBadge.SetActive(show);
+        }
+
+        /// <summary>True while there's a home improvement not owned yet that the player has the money for.</summary>
+        public bool CanAffordImprovement()
+        {
+            PlayerStats stats = GetStats();
+            if (stats == null) return false;
+
+            foreach (HomeImprovement improvement in Improvements)
+            {
+                if (improvement != null && !IsOwned(improvement) && stats.Money >= improvement.Price) return true;
+            }
+            return false;
         }
 
         // -------------------------------------
@@ -333,6 +371,7 @@ namespace StarterAssets
             }
 
             NewLine(screen);
+            screen.Stops.Add(screen.Top);
 
             RectTransform header = Instantiate(HeaderTemplate, screen.Content);
             header.name = "Header " + title;
@@ -376,6 +415,7 @@ namespace StarterAssets
                 if (row != null) Destroy(row.gameObject);
             }
             screen.Built.Clear();
+            screen.Stops.Clear();
             screen.Count = 0;
             screen.Column = 0;
             screen.Top = 0.0f;
@@ -398,8 +438,12 @@ namespace StarterAssets
             float x = template.anchoredPosition.x + (screen.Column - (columns - 1) * 0.5f) * screen.ColumnSpacing;
             row.anchoredPosition = new Vector2(x, template.anchoredPosition.y - screen.Top);
 
+            // the first row under a heading scrolls with it, so it doesn't get a stop of its own
+            bool underHeader = screen.Stops.Count > 0 && Mathf.Approximately(screen.Top - screen.Stops[screen.Stops.Count - 1], HeaderSpacing);
+            if (screen.Column == 0 && !underHeader) screen.Stops.Add(screen.Top);
+
             SetText(row, "Name", name);
-            SetText(row, "Price", string.Format(PriceFormat, price));
+            SetText(row, "Price", PlayerStats.WholeDollars(price, PriceFormat));
             SetText(row, "Blurb", blurb);
 
             Transform pictureObject = row.Find("Picture");
@@ -446,9 +490,16 @@ namespace StarterAssets
             return Mathf.Max(0.0f, screen.Height - screen.Viewport.rect.height);
         }
 
-        private static void ScrollBy(StoreListScreen screen, int rows)
+        // moves to the next row or heading, so the list always comes to rest with one at the top
+        private static void ScrollBy(StoreListScreen screen, int direction)
         {
-            screen.Scroll = Mathf.Clamp(screen.Scroll + rows * screen.RowSpacing, 0.0f, MaxScroll(screen));
+            float target = direction > 0 ? MaxScroll(screen) : 0.0f;
+            foreach (float stop in screen.Stops)
+            {
+                if (direction > 0 && stop > screen.Scroll + 0.5f) { target = stop; break; }
+                if (direction < 0 && stop < screen.Scroll - 0.5f) target = stop;
+            }
+            screen.Scroll = Mathf.Clamp(target, 0.0f, MaxScroll(screen));
             ApplyScroll(screen);
         }
 
@@ -484,12 +535,16 @@ namespace StarterAssets
             // the money has to be there up front: buying never puts the player in debt
             if (stats.Money < price)
             {
+                PlaytestLog.Blocked("Couldn't afford " + name);
                 Message("You can't afford " + name + ".");
                 PlaySound(CantAffordSound, "Cant Afford Sound");
                 return false;
             }
 
+            PlaytestLog.Snapshot unpaid = PlaytestLog.Now();
             stats.AddMoney(-price);
+            PlaytestLog.Event("BOUGHT " + name + " for $" + price.ToString("0"), unpaid);
+            PlaytestLog.First("purchase");
             PlaySound(sound, sound == ImprovementSound ? "Improvement Sound" : "Buy Sound");
             return true;
         }
@@ -680,6 +735,7 @@ namespace StarterAssets
         private void Message(string message)
         {
             if (Terminal != null) Terminal.ShowMessage(message);
+            _messageTimer = string.IsNullOrEmpty(message) ? 0.0f : MessageTime;
         }
 
         private void PlaySound(SoundEvent sound, string label)

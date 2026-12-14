@@ -77,7 +77,7 @@ namespace StarterAssets
         [Header("Bill")]
         [Tooltip("The bill item put in the player's hand on waking. It needs an Item and a TextMeshPro text somewhere on it")]
         public GameObject BillPrefab;
-        [Tooltip("Percent of the player's money the bill takes. Rounded to the cent")]
+        [Tooltip("Percent of the player's money the bill takes. Rounded to the dollar")]
         [Range(0.0f, 100.0f)] public float BillPercent = 50.0f;
         [Tooltip("The bill's itemized charges. The total is split between them by their shares")]
         public List<BillLine> BillLines = new List<BillLine>
@@ -107,7 +107,7 @@ namespace StarterAssets
         [Tooltip("The label of the bill line that takes the whole total off, on the free first bill")]
         public string FreeLineLabel = "On the house";
         [Tooltip("The free first bill's text. The same tags as Bill Text: {lines} still lists what it would have cost, with the " +
-                 "Free Line taking it all off, {total} is what it would have been, and {zero} is $0.00")]
+                 "Free Line taking it all off, {total} is what it would have been, and {zero} is $0")]
         [TextArea(6, 20)] public string FirstBillText =
             "<size=150%><b>INVOICE</b></size>\n" +
             "<size=90%>Emergency Cleaning & Resuscitation Services</size>\n\n" +
@@ -135,6 +135,8 @@ namespace StarterAssets
         [Header("Sleeping")]
         [Tooltip("The bed only lets the player sleep while Rest is at or below this. 100 means any time")]
         [Range(PlayerStats.MinValue, PlayerStats.MaxValue)] public float MaxRestToSleep = 100.0f;
+        [Tooltip("With Health below this the bed lets the player sleep however rested they are. 0 turns it off")]
+        [Range(PlayerStats.MinValue, PlayerStats.MaxValue)] public float SleepBelowHealth = 20.0f;
         [Tooltip("Rest after a night's sleep")]
         [Range(PlayerStats.MinValue, PlayerStats.MaxValue)] public float SleepRest = 100.0f;
         [Tooltip("Added to each stat by a night's sleep (negative takes away). A night is long, so they wake up hungry and thirsty, " +
@@ -181,7 +183,7 @@ namespace StarterAssets
         }
 
         /// <summary>Whether the bed will let the player sleep now.</summary>
-        public bool CanSleep => !IsOut && _stats != null && _stats.Rest <= MaxRestToSleep;
+        public bool CanSleep => !IsOut && _stats != null && (_stats.Rest <= MaxRestToSleep || _stats.Health < SleepBelowHealth);
 
         public event Action OnPassedOut;
         public event Action OnWokeUp;
@@ -449,13 +451,15 @@ namespace StarterAssets
 
         // ---------- the steps ----------
 
-        // everything that makes the place dirty: poop, rats alive and dead, stains, tissues, old bills
+        // everything that makes the place dirty: poop, rats alive and dead, stains, tissues, old bills.
+        // a trash bag that isn't full yet stays, so the player can keep filling it
         private static void CleanDirt()
         {
             Dirt[] dirt = FindObjectsByType<Dirt>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
             for (int i = 0; i < dirt.Length; i++)
             {
-                if (dirt[i] != null) Destroy(dirt[i].gameObject);
+                if (dirt[i] == null || dirt[i].GetComponent<TrashBag>() != null) continue;
+                Destroy(dirt[i].gameObject);
             }
 
             if (GameMaster.Debugging) Debug.Log("[PassOut] Cleaned up " + dirt.Length + " dirty things.");
@@ -526,9 +530,9 @@ namespace StarterAssets
         private void ChargeBill(bool free, out float before, out float total, out float left)
         {
             before = _stats.Money;
-            total = Mathf.Round(before * BillPercent) / 100.0f;   // percent of it, to the cent
+            total = Mathf.Round(before * BillPercent / 100.0f);   // percent of it, in whole dollars
             // a share of nothing is nothing: a player already in debt isn't charged (or paid) by the bill
-            total = Mathf.Clamp(total, 0.0f, Mathf.Max(0.0f, before));
+            total = Mathf.Clamp(total, 0.0f, Mathf.Floor(Mathf.Max(0.0f, before)));
             if (!free) _stats.Money = before - total;
             left = _stats.Money;
         }
@@ -553,23 +557,23 @@ namespace StarterAssets
             string column = AmountColumn.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
             string lines = "";
 
-            // split the total by share, in cents, with the last line taking whatever rounding left over
+            // split the total by share, in whole dollars, with the last line taking whatever rounding left over
             float shares = 0.0f;
             foreach (BillLine line in BillLines) shares += Mathf.Max(0.0f, line.Share);
 
-            long cents = (long)Mathf.Round(total * 100.0f);
+            long dollars = (long)Mathf.Round(total);
             long given = 0;
 
             for (int i = 0; i < BillLines.Count; i++)
             {
                 BillLine line = BillLines[i];
                 long part = i == BillLines.Count - 1
-                    ? cents - given
-                    : shares > 0.0f ? (long)Mathf.Round(cents * Mathf.Max(0.0f, line.Share) / shares) : 0;
-                part = Math.Max(0, Math.Min(part, cents - given));
+                    ? dollars - given
+                    : shares > 0.0f ? (long)Mathf.Round(dollars * Mathf.Max(0.0f, line.Share) / shares) : 0;
+                part = Math.Max(0, Math.Min(part, dollars - given));
                 given += part;
 
-                lines += (i > 0 ? "\n" : "") + line.Label + "<pos=" + column + "%>" + Dollars(part / 100.0f);
+                lines += (i > 0 ? "\n" : "") + line.Label + "<pos=" + column + "%>" + Dollars(part);
             }
 
             if (free) lines += (lines.Length > 0 ? "\n" : "") + FreeLineLabel + "<pos=" + column + "%>-" + Dollars(total);
@@ -586,7 +590,7 @@ namespace StarterAssets
 
         private static string Dollars(float amount)
         {
-            return PlayerStats.Dollars(amount);
+            return PlayerStats.WholeDollars(amount);
         }
 
         // ---------- the fade ----------

@@ -251,6 +251,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StarterAssets.Item
   ItemName: Rat (Dead)
   IsFood: 1
+  IsDeadCritter: 1
   Flushable: 0
   CanBeBagged: 1
   PickupPrompt: Pick up
@@ -263,7 +264,8 @@ MonoBehaviour:
   ReplacementPrefab: {fileID: 550200562182349433, guid: b10111cd221200641992ff9f7ebfed00, type: 3}
   BittenPrefab: {fileID: 0}
   MouthRotation: {x: 0, y: 0, z: 0}
-  HoldPosition: {x: 0, y: 0, z: 0}
+  MouthPosition: {x: 0, y: 0, z: 0}
+  HoldPosition: {x: 0, y: -0.25, z: 0}
   HoldRotation: {x: -12.5, y: 208.13, z: 0}
   PlaceRotation: {x: 0, y: 0, z: 0}
   ThrowSpeed: 12
@@ -278,7 +280,7 @@ MonoBehaviour:
   ThirstChange: 0
   SicknessChange: 30
   InspirationChange: 20
-  MotivationChange: 0
+  MotivationChange: -10
   SicknessWhileHeld: 2.5
   ConsumeOnUse: 1
   OnUsed:

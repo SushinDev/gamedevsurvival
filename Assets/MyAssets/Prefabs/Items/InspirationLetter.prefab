@@ -11,7 +11,7 @@ PrefabInstance:
     - target: {fileID: 464925291592564288, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 1e61ef7d893e7a1478b938ea2b5a7b8f, type: 2}
+      objectReference: {fileID: 2100000, guid: 614f59ac39ca26141ac17d46454e9b0d, type: 2}
     - target: {fileID: 498687802341617158, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
       propertyPath: ItemName
       value: Inspiration Letter
@@ -20,6 +20,14 @@ PrefabInstance:
       propertyPath: UsePrompt
       value: Write
       objectReference: {fileID: 0}
+    - target: {fileID: 498687802341617158, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
+      propertyPath: CanBeBagged
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4944452507221476247, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 1e61ef7d893e7a1478b938ea2b5a7b8f, type: 2}
     - target: {fileID: 5631039596277013798, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
       propertyPath: PrefabId
       value: 325cfcade23c6114084200561b629e7b
@@ -35,6 +43,10 @@ PrefabInstance:
 
         I''ve been trying hard to think
         of something you can _______ in my game. Can anyone help?'
+      objectReference: {fileID: 0}
+    - target: {fileID: 7403218608469683084, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
+      propertyPath: m_fontSize
+      value: 2.35
       objectReference: {fileID: 0}
     - target: {fileID: 8122309324143555355, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
       propertyPath: m_LocalPosition.x

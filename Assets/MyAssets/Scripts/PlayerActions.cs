@@ -52,6 +52,10 @@ namespace StarterAssets
         [Min(0.01f)] public float PeeHeadRadius = 0.3f;
         [Tooltip("Sickness gained per second while pee is landing on the player's head (or going straight up over it, to rain back down)")]
         [Min(0.0f)] public float PeeOnSelfSicknessPerSecond = 25.0f;
+        [Tooltip("Motivation gained for every point of Sickness from peeing on yourself. 0.1 is a third of what eating poop gives in Inspiration (30 for 100)")]
+        [Min(0.0f)] public float PeeOnSelfMotivationPerSickness = 0.1f;
+        [Tooltip("Thirst restored by peeing a whole full bar onto yourself. Less for less pee. 0 turns it off")]
+        [Min(0.0f)] public float PeeOnSelfThirstPerFullBar = 10.0f;
         [Tooltip("Seconds it still counts after the last drop hits the head, so a patchy stream doesn't flicker on and off")]
         [Min(0.0f)] public float PeeOnSelfLinger = 0.25f;
 
@@ -71,9 +75,13 @@ namespace StarterAssets
         [Tooltip("Most Hunger (for a sick poop) or Thirst (for vomit) one sickness event takes. Less if there's less than this left")]
         [Min(0.0f)] public float SicknessEventFuelLoss = 50.0f;
         [Tooltip("Inspiration gained from a sickness event (a sick poop or vomit), with a popup")]
-        public float SicknessEventInspiration = 50.0f;
+        public float SicknessEventInspiration = 25.0f;
         [Tooltip("Inspiration gained from vomiting blood, with a popup. Given instead of Sickness Event Inspiration")]
         public float BloodVomitInspiration = 100.0f;
+        [Tooltip("Motivation lost from a sickness event (a sick poop or vomit), with a popup")]
+        public float SicknessEventMotivationLoss = 10.0f;
+        [Tooltip("Motivation lost from vomiting blood, with a popup. Taken instead of Sickness Event Motivation Loss")]
+        public float BloodVomitMotivationLoss = 25.0f;
         [Tooltip("Sickness removed instantly when a sickness event starts, blood vomit included. 50 takes a full 100 down to 50")]
         [FormerlySerializedAs("VomitSicknessReduction")]
         public float SicknessEventSicknessReduction = 50.0f;
@@ -155,7 +163,7 @@ namespace StarterAssets
         public SoundEvent BloodVomit = new SoundEvent();
 
         /// <summary>Seconds left before a forced poop while PoopNeed is full, or -1 when there is no countdown running.</summary>
-        public float PoopForcedCountdown => _poopFullTimer > 0.0f || _stats.PoopNeed >= PlayerStats.MaxValue
+        public float PoopForcedCountdown => _poopFullTimer > 0.0f || _stats.PoopNeed >= _stats.PoopCapacity
             ? Mathf.Max(0.0f, PoopForcedDelay - _poopFullTimer)
             : -1.0f;
 
@@ -292,9 +300,11 @@ namespace StarterAssets
         private void StartSicknessEvent()
         {
             // only one comes out: hunger as poop or thirst as vomit, whichever there's more of, if there's enough of it
+            PlaytestLog.Snapshot beforeSick = PlaytestLog.Now();
             bool poop = _stats.Hunger > _stats.Thirst;
             float fuel = poop ? _stats.Hunger : _stats.Thirst;
             bool enough = fuel >= SicknessEventMinFuel && fuel > 0.0f;
+            PlaytestLog.SicknessEvent(!enough ? "threw up blood (nothing to bring up)" : poop ? "sick poop" : "vomit", beforeSick);
 
             SoundManager.Play(BodyAudio, SicknessEventStart, this, "Sickness Event Start");
 
@@ -305,7 +315,7 @@ namespace StarterAssets
             }
 
             _stats.AddSickness(-SicknessEventSicknessReduction);
-            GiveInspiration(SicknessEventInspiration);
+            ChangeInspirationAndMotivation(SicknessEventInspiration, -SicknessEventMotivationLoss);
 
             if (poop)
             {
@@ -319,14 +329,19 @@ namespace StarterAssets
             SoundManager.StartLoop(VomitAudio, VomitLoop, this, "Vomit Loop");
         }
 
-        // getting sick is inspiring
-        private void GiveInspiration(float amount)
+        // getting sick is inspiring, but demotivating. both changes pop up, but only the bigger one plays its sound,
+        // so the two don't play over each other
+        private void ChangeInspirationAndMotivation(float inspiration, float motivation)
         {
-            if (amount == 0.0f) return;
+            float inspirationBefore = _stats.Inspiration, motivationBefore = _stats.Motivation;
+            _stats.AddInspiration(inspiration);
+            _stats.AddMotivation(motivation);
 
-            float before = _stats.Inspiration;
-            _stats.AddInspiration(amount);
-            StatChangePopup.ShowSince(_stats, StatType.Inspiration, before, true);
+            float inspirationChange = _stats.Inspiration - inspirationBefore;
+            float motivationChange = _stats.Motivation - motivationBefore;
+            bool inspirationLouder = Mathf.Abs(inspirationChange) >= Mathf.Abs(motivationChange);
+            StatChangePopup.Show(StatType.Inspiration, inspirationChange, true, !inspirationLouder);
+            StatChangePopup.Show(StatType.Motivation, motivationChange, true, inspirationLouder);
         }
 
         private void UpdateVomit()
@@ -358,7 +373,7 @@ namespace StarterAssets
             // it hurts, but it does clear the sickness just like a normal sickness event.
             // the health goes last: if it knocks the player out, passing out stops everything started above
             _stats.AddSickness(-SicknessEventSicknessReduction);
-            GiveInspiration(BloodVomitInspiration);
+            ChangeInspirationAndMotivation(BloodVomitInspiration, -BloodVomitMotivationLoss);
             _stats.AddHealth(-BloodVomitHealthLoss);
         }
 
@@ -401,7 +416,7 @@ namespace StarterAssets
             float need = _stats.PeeNeed;
 
             // after the player cancels an automatic pee at 100, don't restart it until PeeNeed has dropped below 100 and filled up again
-            if (need < PlayerStats.MaxValue) _autoPeeSuppressed = false;
+            if (need < _stats.PeeCapacity) _autoPeeSuppressed = false;
 
             if (_isPeeing)
             {
@@ -410,7 +425,7 @@ namespace StarterAssets
                     // an automatic pee only stops when the button is pressed again
                     if (pressedThisFrame)
                     {
-                        _autoPeeSuppressed = need >= PlayerStats.MaxValue;
+                        _autoPeeSuppressed = need >= _stats.PeeCapacity;
                         SetPeeing(false);
                     }
                 }
@@ -424,7 +439,7 @@ namespace StarterAssets
             {
                 SetPeeing(true);
             }
-            else if (need >= PlayerStats.MaxValue && !_autoPeeSuppressed)
+            else if (need >= _stats.PeeCapacity && !_autoPeeSuppressed)
             {
                 SetPeeing(true, true);
             }
@@ -455,7 +470,13 @@ namespace StarterAssets
             if (PeeHead != null && PeeLandsOnHead(PeeHead.position)) _peeOnHeadTimer = Mathf.Max(PeeOnSelfLinger, 0.0001f);
             else _peeOnHeadTimer -= Time.deltaTime;
 
-            if (IsPeeingOnSelf) _stats.AddSickness(PeeOnSelfSicknessPerSecond * Time.deltaTime);
+            if (!IsPeeingOnSelf) return;
+
+            float sickness = PeeOnSelfSicknessPerSecond * Time.deltaTime;
+            _stats.AddSickness(sickness);
+            _stats.AddMotivation(sickness * PeeOnSelfMotivationPerSickness);
+            // by the time spent under it, at the rate the stream empties the bar
+            _stats.AddThirst(PeeDrainPerSecond * Time.deltaTime * PeeOnSelfThirstPerFullBar / PlayerStats.MaxValue);
         }
 
         // the pee passes straight through the player (it doesn't collide with them), so any drop at or above the head and
@@ -614,6 +635,7 @@ namespace StarterAssets
             // only start or stop the particles when the state changes
             if (peeing == _isPeeing) return;
             _isPeeing = peeing;
+            if (peeing) PlaytestLog.Count(automatic ? "Accident: wet themselves" : "Peed");
 
             if (peeing) SoundManager.StartLoop(PeeAudio, PeeLoop, this, "Pee Loop");
             else SoundManager.StopLoop(PeeAudio);
@@ -650,7 +672,7 @@ namespace StarterAssets
             _input.poop = false;
 
             // count down while PoopNeed is full. dropping below full lets the player off the hook
-            if (_stats.PoopNeed >= PlayerStats.MaxValue)
+            if (_stats.PoopNeed >= _stats.PoopCapacity)
             {
                 _poopFullTimer += Time.deltaTime;
             }
@@ -663,10 +685,13 @@ namespace StarterAssets
 
             bool manual = pressedThisFrame && (_stats.PoopNeed >= PoopManualThreshold || GameMaster.CheatInfinitePoop);
             // only while full, so a delay of 0 (poop the moment it fills) doesn't fire when it isn't
-            bool automatic = _stats.PoopNeed >= PlayerStats.MaxValue && _poopFullTimer >= PoopForcedDelay;
+            bool automatic = _stats.PoopNeed >= _stats.PoopCapacity && _poopFullTimer >= PoopForcedDelay;
 
             if (manual || automatic)
             {
+                bool atToilet = Toilet.Near(transform.position) != null;
+                PlaytestLog.Count(!manual ? "Accident: couldn't hold their poop" : atToilet ? "Pooped in the toilet" : "Pooped outside the toilet");
+                if (manual && atToilet) PlaytestLog.First("toilet use");
                 StartCoroutine(PoopRoutine());
             }
         }

@@ -17,6 +17,8 @@ namespace StarterAssets
 
         // all copied from the pistol at launch, so the bullet carries on even if the pistol is thrown or destroyed
         private float _speed, _range, _ricochetChance, _scatter, _hitForce, _playerDamage, _killInspiration, _knockoutInspiration, _hitRadius;
+        private float _cleanRadius, _motivationPerClean, _gravity;
+        private bool _harmless;
         private int _ricochetsLeft;
         private bool _canHitPlayerYet;
         private GameObject _impactEffect;
@@ -32,7 +34,13 @@ namespace StarterAssets
         private static readonly RaycastHit[] _hits = new RaycastHit[16];
 
         /// <summary>Sends the bullet off from where it is, heading in direction. Called by the Pistol.</summary>
-        public void Launch(Pistol pistol, Vector3 direction, PlayerStats shooter)
+        public void Launch(Pistol pistol, Vector3 direction, PlayerStats shooter) => Launch(pistol, direction, shooter, pistol.transform);
+
+        /// <summary>
+        /// Same, for something firing with a pistol's settings without being that pistol, like the roomba's sprayer using the
+        /// Cleaning Spray's. firedFrom is what the bullet can't hit on the way out.
+        /// </summary>
+        public void Launch(Pistol pistol, Vector3 direction, PlayerStats shooter, Transform firedFrom)
         {
             _speed = Mathf.Max(0.1f, pistol.BulletSpeed);
             _range = pistol.Range;
@@ -48,7 +56,11 @@ namespace StarterAssets
             _impactEffect = pistol.ImpactEffect;
             _ricochetSound = pistol.RicochetSound;
             _hitSound = pistol.HitSound;
-            _pistol = pistol.transform;
+            _cleanRadius = pistol.CleanRadius;
+            _motivationPerClean = pistol.MotivationPerClean;
+            _harmless = pistol.Harmless;
+            _gravity = pistol.BulletGravity;
+            _pistol = firedFrom;
             _context = pistol;
 
             _shooter = shooter;
@@ -61,6 +73,15 @@ namespace StarterAssets
         private void Update()
         {
             if (_done) return;
+
+            // gravity bends the path down a little each frame, so it arcs
+            if (_gravity > 0.0f)
+            {
+                Vector3 velocity = _direction * _speed + Physics.gravity * (_gravity * Time.deltaTime);
+                _speed = Mathf.Max(0.1f, velocity.magnitude);
+                _direction = velocity.normalized;
+                transform.rotation = Quaternion.LookRotation(_direction);
+            }
 
             float step = _speed * Time.deltaTime;
 
@@ -82,6 +103,15 @@ namespace StarterAssets
 
         private void Hit(RaycastHit hit)
         {
+            if (_cleanRadius > 0.0f) Clean(hit);
+
+            // a cleaning spray: it just stops where it lands
+            if (_harmless)
+            {
+                Finish();
+                return;
+            }
+
             // the player: a ricochet coming back
             PlayerStats hitPlayer = hit.collider.GetComponentInParent<PlayerStats>();
             if (hitPlayer != null)
@@ -161,6 +191,14 @@ namespace StarterAssets
             _direction = reflected.normalized;
             transform.position = hit.point + hit.normal * 0.01f;
             transform.rotation = Quaternion.LookRotation(_direction);
+        }
+
+        // wipes the stains around where it landed, on surfaces facing the same way, like a paper towel would
+        private void Clean(RaycastHit hit)
+        {
+            if (DecalAnchor.CleanNear(hit.point, hit.normal, _cleanRadius) == 0) return;
+            PlaytestLog.Count("Cleaned stains by shooting them");
+            if (_shooter != null && _motivationPerClean != 0.0f) _shooter.AddMotivation(_motivationPerClean);
         }
 
         // the nearest solid thing in the way, skipping the pistol, held items, and the player until the first bounce

@@ -28,6 +28,8 @@ namespace StarterAssets
         private bool _interpolationOff;
         [Tooltip("How quickly it gets up to speed and stops")]
         public float Acceleration = 12.0f;
+        [Tooltip("Off for something on wheels, like a roomba: it never takes the NavMesh Links (the Jump area) up onto or down off things")]
+        public bool CanJump = true;
 
         [Header("Jumping")]
         [Tooltip("Meters per second across the ground while jumping a NavMesh Link")]
@@ -52,6 +54,8 @@ namespace StarterAssets
         public float StrandedTime = 1.5f;
         [Tooltip("Falling below this height strands it straight away")]
         public float KillHeight = -20.0f;
+        [Tooltip("Never stranded: set down on any NavMesh, even one cut off from where it started, it carries on from there. For things the player moves around on purpose, like a roomba")]
+        public bool NeverStranded = false;
 
         private enum Mode { Physics, Walking, Jumping }
         private Mode _mode = Mode.Physics;
@@ -109,7 +113,11 @@ namespace StarterAssets
             _agent.acceleration = Acceleration;
             _agent.enabled = false;
 
-            _filter = new NavMeshQueryFilter { agentTypeID = _agent.agentTypeID, areaMask = NavMesh.AllAreas };
+            int areas = NavMesh.AllAreas;
+            int jump = NavMesh.GetAreaFromName("Jump");
+            if (!CanJump && jump >= 0) areas &= ~(1 << jump);
+            _agent.areaMask = areas;
+            _filter = new NavMeshQueryFilter { agentTypeID = _agent.agentTypeID, areaMask = areas };
 
             // stay upright. it can still turn around its Y axis
             _body.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
@@ -152,7 +160,7 @@ namespace StarterAssets
             _mode = Mode.Walking;
             _landTime = Time.time;
 
-            if (!_hasHome)
+            if (!_hasHome || NeverStranded)
             {
                 _home = pointOnMesh;
                 _hasHome = true;
@@ -327,11 +335,12 @@ namespace StarterAssets
 
             _settledTime += dt;
 
-            // landed on NavMesh it can walk home from: back to normal. little islands like the top of a wall or the
-            // ceiling have NavMesh too, but no way down, so they don't count
+            // landed on NavMesh joined up with home: back to normal. little islands like the top of a wall or the
+            // ceiling have NavMesh too, but no way there or back, so they don't count. either way round is enough: a rat
+            // that started up on a counter can drop to the floor but never climb back, and the floor is still fine
             bool onMesh = TryFindNavMesh(out Vector3 point);
 
-            if (onMesh && (!_hasHome || PathExists(point, _home)))
+            if (onMesh && (NeverStranded || !_hasHome || PathExists(point, _home) || PathExists(_home, point)))
             {
                 Attach(point);
                 return;
@@ -369,6 +378,16 @@ namespace StarterAssets
         private bool NavMeshExists() => NavMesh.SamplePosition(transform.position, out _, 100.0f, _filter);
 
         // ---------- orders ----------
+
+        public override bool Launch(Vector3 velocity)
+        {
+            if (!CanAct || _item.IsHeld) return false;
+
+            Detach();
+            _body.isKinematic = false;
+            _body.linearVelocity = velocity;
+            return true;
+        }
 
         public override void MoveTo(Vector3 point, float speed)
         {

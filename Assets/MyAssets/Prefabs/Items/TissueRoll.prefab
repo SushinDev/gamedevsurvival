@@ -81,6 +81,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StarterAssets.Item
   ItemName: Paper Towel
   IsFood: 0
+  IsDeadCritter: 0
+  Flushable: 0
+  CanBeBagged: 0
   PickupPrompt: Pick up
   UsePrompt: Clean
   ThrowPrompt: Throw
@@ -91,8 +94,10 @@ MonoBehaviour:
   ReplacementPrefab: {fileID: 0}
   BittenPrefab: {fileID: 0}
   MouthRotation: {x: 0, y: 0, z: 0}
-  HoldPosition: {x: 0, y: 0, z: 0}
-  HoldRotation: {x: 322.81998, y: 0, z: 23.489992}
+  MouthPosition: {x: 0, y: 0, z: 0}
+  HoldPosition: {x: 0, y: -0.15, z: 0}
+  HoldRotation: {x: 322.82, y: 0, z: -21.51}
+  PlaceRotation: {x: 0, y: 0, z: 0}
   ThrowSpeed: 12
   IgnorePlayerTime: 0.3
   ThrowSpinMin: 0.1
@@ -113,6 +118,7 @@ MonoBehaviour:
       m_Calls: []
   IsPoisonFood: 0
   DirtyPrefab: {fileID: 0}
+  CleanPrefab: {fileID: 0}
   BreaksWhenShot: 0
   Sounds: {fileID: 11400000, guid: fccdbb572f853d84c9416d7e6efd8786, type: 2}
   ImpactAudio: {fileID: 2548476358672687566}
@@ -130,7 +136,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StarterAssets.TissueRoll
   CleanDistance: 3
   CleanRadius: 0.4
-  MotivationPerClean: 10
+  MotivationPerClean: 3
   UsesBeforeReward: 5
   RewardPrefab: {fileID: 936403806282584450, guid: 0b507e30a0f24324f8935b6966febc4f, type: 3}
   SpawnPoint: {fileID: 2628214513523134354}

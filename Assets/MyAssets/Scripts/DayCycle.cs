@@ -155,6 +155,9 @@ namespace StarterAssets
             Save();
             OnDayChanged?.Invoke(DaysPassed);
 
+            // before the trash is collected, so an empty crate is never paid for
+            Crate.RemoveEmpty();
+
             if (chargeRent)
             {
                 float rent = DaysPassed % Mathf.Max(1, RentEveryDays) == 0 ? CurrentRent : 0.0f;
@@ -208,8 +211,10 @@ namespace StarterAssets
             if (!AllowDebt) bill = Mathf.Min(bill, Mathf.Max(0.0f, before));
             if (bill <= 0.0f) return;
 
+            PlaytestLog.Snapshot unpaid = PlaytestLog.Now();
             stats.AddMoney(-bill);
             float paid = before - stats.Money;
+            PlaytestLog.Event("Morning bills: rent $" + rent.ToString("0") + ", trash $" + trash.ToString("0") + ", paid $" + paid.ToString("0"), unpaid);
 
             // one note for both, as a second note would replace the first
             string reason = rent > 0.0f && trash > 0.0f ? RentAndTrashReason : rent > 0.0f ? RentReason : TrashReason;

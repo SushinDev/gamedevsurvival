@@ -319,8 +319,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StarterAssets.Item
   ItemName: Rat
   IsFood: 0
+  IsDeadCritter: 0
   Flushable: 0
-  CanBeBagged: 1
+  CanBeBagged: 0
   PickupPrompt: Pick up
   UsePrompt: Eat
   ThrowPrompt: Throw
@@ -331,7 +332,8 @@ MonoBehaviour:
   ReplacementPrefab: {fileID: 0}
   BittenPrefab: {fileID: 3242121003431454355, guid: 4b7837bb904c25849a9f1d9aab32ce78, type: 3}
   MouthRotation: {x: 0, y: 0, z: 0}
-  HoldPosition: {x: 0, y: 0, z: 0}
+  MouthPosition: {x: 0, y: 0, z: 0}
+  HoldPosition: {x: 0, y: -0.25, z: 0}
   HoldRotation: {x: -12.5, y: 208.13, z: 0}
   PlaceRotation: {x: 0, y: 0, z: 0}
   ThrowSpeed: 12
@@ -372,6 +374,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StarterAssets.RatBrain
   MaxHealth: 10
   DiesWhenThrown: 1
+  DiesInOneHit: 1
   DeadPrefab: {fileID: 3242121003431454355, guid: 4b7837bb904c25849a9f1d9aab32ce78, type: 3}
   MotivationForKill: 20
   ThrownHitKillSpeed: 2
@@ -404,6 +407,7 @@ MonoBehaviour:
   ScentPull: 0.6
   ScentWobble: 1
   EatParticles: {fileID: 2386037211764788762}
+  EatsDeadCritters: 0
   PoopPoint: {fileID: 8718902418949397048}
   PoopPrefab: {fileID: 3080308939614019264, guid: 2bb7b881b83035b40aba0e26dffa503c, type: 3}
   DecalPrefab: {fileID: 1609422557560095170, guid: f1e908024a129214e889b3347313f194, type: 3}
@@ -485,6 +489,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StarterAssets.NavMeshCritterMover
   TurnSpeed: 0
   Acceleration: 12
+  CanJump: 1
   JumpSpeed: 3
   JumpArc: 0.25
   CrouchTime: 0.15
@@ -495,6 +500,7 @@ MonoBehaviour:
   SnapDistance: 0.4
   StrandedTime: 1.5
   KillHeight: -20
+  NeverStranded: 0
 --- !u!82 &5342325989277014416
 AudioSource:
   m_ObjectHideFlags: 0
@@ -761,6 +767,9 @@ MonoBehaviour:
     Clips:
     - {fileID: 8300000, guid: 61aa4d2251b038f4da59f900f7daf6f4, type: 3}
     - {fileID: 8300000, guid: 2ecdc821f5ea2ae4ca9d2fc27605f8c7, type: 3}
+    - {fileID: 8300000, guid: 3ac33af7424e8284684e0b25b74b48ad, type: 3}
+    - {fileID: 8300000, guid: 0b0d6501d33bb544ab5d104d2d624b09, type: 3}
+    - {fileID: 8300000, guid: 134e22d344b289740967efff3e504b53, type: 3}
     Volume: 1
     MinPitch: 0.95
     MaxPitch: 1.05

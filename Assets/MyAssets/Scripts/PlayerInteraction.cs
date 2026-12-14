@@ -58,6 +58,19 @@ namespace StarterAssets
 		[Tooltip("How far the item rocks side to side, in degrees")]
 		public float ChewTilt = 8.0f;
 
+		[Header("Wiping")]
+		[Tooltip("How long a wipe takes, in seconds: out to the surface, a few circles, and back to the hand. Just for show. " +
+				 "The held item can't be dropped, thrown or used again until it's back")]
+		[Min(0.05f)] public float WipeDuration = 0.5f;
+		[Tooltip("Share of the wipe spent reaching out to the surface, and the same again coming back")]
+		[Range(0.05f, 0.45f)] public float WipeReachShare = 0.3f;
+		[Tooltip("Size of the circles rubbed on the surface, in meters")]
+		[Min(0.0f)] public float WipeCircleRadius = 0.06f;
+		[Tooltip("How many circles it rubs in one wipe")]
+		[Min(0.0f)] public float WipeCircles = 2.0f;
+		[Tooltip("How far off the surface the middle of the item sits while wiping, in meters")]
+		[Min(0.0f)] public float WipeSurfaceGap = 0.03f;
+
 		[Header("Sounds")]
 		[Tooltip("Plays the held item's pick up, drop, throw and use sounds. Put it on the Hold Point")]
 		public AudioSource HandAudio;
@@ -66,6 +79,14 @@ namespace StarterAssets
 
 		/// <summary>True while the player is holding the use button to eat or drink the held item.</summary>
 		public bool IsConsuming { get; private set; }
+
+		/// <summary>True while the held paper towel or cloth is out wiping a surface. It can't be dropped or thrown until it's back.</summary>
+		public bool IsWiping => _wipeTime < WipeDuration;
+
+		// the wipe: how far through it is, and the spot on the surface it rubs
+		private float _wipeTime = float.PositiveInfinity;
+		private Vector3 _wipePoint;
+		private Vector3 _wipeNormal;
 
 		// where the held item is before the chewing wiggle is added on top
 		private Vector3 _heldPosition;
@@ -227,6 +248,15 @@ namespace StarterAssets
 
 			UpdateLookedAtItem();
 			UpdatePlacement();
+			UpdateWaterDrinking(usePressed);
+
+			// the paper towel is out on the surface: it comes back before it can be let go of or used again
+			if (IsWiping && HeldItem != null)
+			{
+				pickupPressed = false;
+				throwPressed = false;
+				usePressed = false;
+			}
 
 			if (DebugLogging)
 			{
@@ -256,6 +286,10 @@ namespace StarterAssets
 				else if (pickupPressed && LookedAtInteractable != null)
 				{
 					if (DebugLogging) Debug.Log("PlayerInteraction: using '" + LookedAtInteractable.InteractName + "'.", this);
+					if (LookedAtInteractable is IInteractableNow now && !now.CanInteractNow)
+					{
+						PlaytestLog.Blocked(LookedAtInteractable.InteractName + ": " + LookedAtInteractable.InteractPrompt);
+					}
 					LookedAtInteractable.Interact(this);
 				}
 
@@ -277,23 +311,28 @@ namespace StarterAssets
 				// aiming at a crate with room, pickup puts the held item in instead of dropping it. use still uses it
 				PutHeldItemInCrate(LookedAtCrate);
 			}
-			else if (usePressed)
+			else if (usePressed || (!HeldItem.HoldToConsume && HeldItem.TryGetComponent(out IUseWhileHeld automatic) && automatic.UseWhileHeld && IsUseHeld()))
 			{
 				// food and drink are eaten over time while the button stays down. everything else is used straight away.
-				// a fresh press is needed to start, so holding the button doesn't carry on into the next item
-				if (HeldItem.HoldToConsume)
+				// a fresh press is needed to start, so holding the button doesn't carry on into the next item.
+				// fully drunk, a fresh press sometimes fumbles it and throws it instead (an automatic gun's held fire doesn't roll)
+				if (usePressed && CanReleaseHeldItem && DrunkEffects.RollThrowInsteadOfUse())
+				{
+					if (DebugLogging) Debug.Log("PlayerInteraction: too drunk, threw '" + HeldItem.name + "' instead of using it.", HeldItem);
+					ThrowHeldItem();
+				}
+				else if (HeldItem.HoldToConsume)
 				{
 					if (HeldItem.BittenPrefab != null) SwapForBitten();
 					IsConsuming = true;
 				}
 				else UseHeldItem();
 			}
-			else if (pickupPressed && PlaceInsteadOfDrop)
+			else if (pickupPressed && PlaceInsteadOfDrop && CanPlaceHeldItem)
 			{
 				// set it down where the ghost shows. this works even while it's pushed back against a wall, as the spot is
-				// worked out to be clear of everything. with nowhere to put it (no ghost), nothing happens
-				if (CanPlaceHeldItem) PlaceHeldItem();
-				else if (DebugLogging) Debug.Log("PlayerInteraction: nowhere to place '" + HeldItem.name + "' here.", this);
+				// worked out to be clear of everything. with nowhere to put it (no ghost), it's dropped from the hand below
+				PlaceHeldItem();
 			}
 			else if ((throwPressed || pickupPressed) && !CanReleaseHeldItem)
 			{
@@ -360,7 +399,8 @@ namespace StarterAssets
 			}
 
 			// nothing is eaten until the item has got to the mouth
-			if (_atMouth && HeldItem.ConsumeTick(_stats, Time.deltaTime))
+			// upgrades make it go down faster, for the same amount of good
+			if (_atMouth && HeldItem.ConsumeTick(_stats, Time.deltaTime * (HeldItem.IsDrink ? _stats.DrinkSpeed : HeldItem.IsEaten ? _stats.EatSpeed : 1.0f)))
 			{
 				FinishConsuming();
 			}
@@ -423,7 +463,7 @@ namespace StarterAssets
 
 			if (IsConsuming && _camera != null)
 			{
-				targetPosition = HoldPoint.InverseTransformPoint(_camera.TransformPoint(MouthOffset));
+				targetPosition = HoldPoint.InverseTransformPoint(_camera.TransformPoint(MouthOffset + HeldItem.MouthPosition));
 				targetRotation = Quaternion.Euler(HeldItem.MouthRotation) * targetRotation;
 			}
 
@@ -441,6 +481,7 @@ namespace StarterAssets
 
 			Vector3 position = KeepOutOfWalls(_heldPosition, _heldRotation, blend);
 			Quaternion rotation = _heldRotation;
+			position = ApplyWipe(position, rotation);
 
 			_atMouth = IsConsuming && (_heldPosition - targetPosition).sqrMagnitude < 0.05f * 0.05f;
 
@@ -456,6 +497,43 @@ namespace StarterAssets
 
 			held.localPosition = position;
 			held.localRotation = rotation;
+		}
+
+		private void StartWipe(Vector3 point, Vector3 normal)
+		{
+			_wipeTime = 0.0f;
+			_wipePoint = point;
+			_wipeNormal = normal.sqrMagnitude > 0.0001f ? normal.normalized : Vector3.up;
+		}
+
+		// moves the held item out to the wiped spot, rubs a few circles on it and brings it back, all on top of where it's
+		// held. only for show: held items have their colliders off, so it passes through anything on the way. takes and
+		// returns a position local to the Hold Point
+		private Vector3 ApplyWipe(Vector3 localPosition, Quaternion localRotation)
+		{
+			if (!IsWiping) return localPosition;
+			if (HeldItem == null) { _wipeTime = float.PositiveInfinity; return localPosition; }
+
+			_wipeTime += Time.deltaTime;
+			float t = Mathf.Clamp01(_wipeTime / WipeDuration);
+
+			// out, rub, back: 0 at the hand, 1 on the surface, eased at both ends
+			float reach = Mathf.Clamp(WipeReachShare, 0.05f, 0.45f);
+			float amount = t < reach ? t / reach : t > 1.0f - reach ? (1.0f - t) / reach : 1.0f;
+			amount = Mathf.SmoothStep(0.0f, 1.0f, amount);
+
+			// circles flat on the surface, around the wiped spot
+			Vector3 side = Vector3.Cross(_wipeNormal, Mathf.Abs(_wipeNormal.y) > 0.9f ? Vector3.forward : Vector3.up).normalized;
+			Vector3 across = Vector3.Cross(_wipeNormal, side);
+			float angle = t * WipeCircles * Mathf.PI * 2.0f;
+			Vector3 circle = (side * Mathf.Cos(angle) + across * Mathf.Sin(angle)) * WipeCircleRadius;
+
+			// the item's pivot isn't always its middle, so aim its middle at the spot
+			Vector3 middleOffset = HoldPoint.rotation * (localRotation * _heldBounds.center);
+			Vector3 onSurface = _wipePoint + _wipeNormal * WipeSurfaceGap + circle - middleOffset;
+
+			Vector3 inHand = HoldPoint.TransformPoint(localPosition);
+			return HoldPoint.InverseTransformPoint(Vector3.Lerp(inHand, onSurface, amount));
 		}
 
 		// slides the held item back along the line from where it wants to be to a point under the camera, stopping at the
@@ -564,6 +642,7 @@ namespace StarterAssets
 		// hides the pickup prompt and item name
 		private void ClearLookedAtItem()
 		{
+			ClearWater();
 			ClearPlacement();
 			SetLookedAtInteractable(null);
 			SetLookedAtCrate(null);
@@ -719,7 +798,11 @@ namespace StarterAssets
 		// the eating or drinking loop plays while the item is at the mouth
 		private void UpdateMouthSound()
 		{
-			if (IsConsuming && _atMouth && HeldItem != null)
+			if (IsDrinkingWater)
+			{
+				PlayWaterSound();
+			}
+			else if (IsConsuming && _atMouth && HeldItem != null)
 			{
 				SoundEvent loop = HeldItem.FindOrReport(ItemSound.Consuming);
 				if (loop != null) SoundManager.StartLoop(MouthAudio, loop, HeldItem, "Item Sounds > Consuming");
@@ -754,7 +837,11 @@ namespace StarterAssets
 			bool consumed = item.Use(_stats);
 
 			// only sounds like it worked if it did. paper towels with nothing to clean stay quiet
-			if (item.LastUseWorked) item.PlaySound(ItemSound.Use, HandAudio);
+			if (item.LastUseWorked && !(item.TryGetComponent(out IPlaysOwnUseSound own) && own.PlaysOwnUseSound)) item.PlaySound(ItemSound.Use, HandAudio);
+
+			// a paper towel or cloth that cleaned something reaches out and rubs the spot
+			TissueRoll wiper = item.GetComponent<TissueRoll>();
+			if (!consumed && wiper != null && wiper.LastUseWorked) StartWipe(wiper.LastCleanPoint, wiper.LastCleanNormal);
 
 			if (DebugLogging) Debug.Log("PlayerInteraction: used '" + item.name + "'" + (consumed ? " (consumed)." : "."), item);
 
@@ -768,6 +855,14 @@ namespace StarterAssets
 
 		private void ThrowHeldItem()
 		{
+			// a bill gets balled up on the way out, so it's the ball that's thrown
+			if (HeldItem.TryGetComponent(out Crumple crumple) && crumple.CrumpledPrefab != null)
+			{
+				HeldItem.PlaySound(ItemSound.Use, HandAudio);
+				crumple.OnUse(_stats);
+				if (HeldItem == null) return;
+			}
+
 			// the throw adds the player's own movement, so throws feel right while running
 			Vector3 velocity = _camera.forward * HeldItem.ThrowSpeed + _controller.velocity;
 

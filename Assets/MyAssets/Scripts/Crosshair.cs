@@ -45,7 +45,7 @@ namespace StarterAssets
             _image.enabled = !hidden;
             if (hidden) return;
 
-            bool hovering = Player.LookedAtItem != null || Player.LookedAtInteractable != null;
+            bool hovering = Player.LookedAtItem != null || Player.LookedAtInteractable != null || Player.LookedAtWater != null;
 
             Sprite sprite = hovering && HoverSprite != null ? HoverSprite : NormalSprite;
             if (_image.sprite != sprite) _image.sprite = sprite;

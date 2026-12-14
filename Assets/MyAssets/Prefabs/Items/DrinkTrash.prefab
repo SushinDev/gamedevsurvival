@@ -14985,6 +14985,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2936515142620808186, guid: 4358f137f21841148bf127125eda9937, type: 3}
+      propertyPath: CanBeBagged
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2936515142620808186, guid: 4358f137f21841148bf127125eda9937, type: 3}
       propertyPath: DirtyPrefab
       value: 
       objectReference: {fileID: 0}

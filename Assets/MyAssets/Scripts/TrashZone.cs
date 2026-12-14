@@ -106,8 +106,10 @@ namespace StarterAssets
             int count = 0;
             for (int i = 0; i < _found.Count; i++)
             {
-                count++;
-                if (_found[i].AsCrate != null) count += _found[i].AsCrate.Count;
+                // an empty crate goes for free: it's cleared away overnight anyway
+                Crate crate = _found[i].AsCrate;
+                if (crate == null) count++;
+                else if (crate.Count > 0) count += 1 + crate.Count;
             }
 
             SetCost(count, count > 0 ? BaseFee + CostPerItem * count : 0.0f);
@@ -118,6 +120,7 @@ namespace StarterAssets
         {
             Refresh();
             float cost = CurrentCost;
+            if (_found.Count > 0) PlaytestLog.Event("Trash collected overnight: " + _found.Count + " items");
 
             foreach (Item item in _found)
             {

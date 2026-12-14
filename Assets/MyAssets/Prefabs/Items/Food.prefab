@@ -78,6 +78,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StarterAssets.Item
   ItemName: Apple
   IsFood: 1
+  IsDeadCritter: 0
+  Flushable: 0
+  CanBeBagged: 0
   PickupPrompt: Pick up
   UsePrompt: Eat
   ThrowPrompt: Throw
@@ -88,8 +91,10 @@ MonoBehaviour:
   ReplacementPrefab: {fileID: 936403806282584450, guid: 0fdc3f0ba736d2b4f951fd9e55de3016, type: 3}
   BittenPrefab: {fileID: 0}
   MouthRotation: {x: 0, y: 0, z: 0}
-  HoldPosition: {x: 0, y: 0, z: 0}
-  HoldRotation: {x: 0, y: 0, z: 0}
+  MouthPosition: {x: 0, y: -0.15, z: 0}
+  HoldPosition: {x: 0, y: -0.25, z: 0}
+  HoldRotation: {x: -15, y: 0, z: 0}
+  PlaceRotation: {x: 0, y: 0, z: 0}
   ThrowSpeed: 12
   IgnorePlayerTime: 0.3
   ThrowSpinMin: 0.1
@@ -110,6 +115,7 @@ MonoBehaviour:
       m_Calls: []
   IsPoisonFood: 0
   DirtyPrefab: {fileID: 95782083411786377, guid: d12962950b7e78740a9bb07c0d5826d6, type: 3}
+  CleanPrefab: {fileID: 0}
   BreaksWhenShot: 1
   Sounds: {fileID: 11400000, guid: fccdbb572f853d84c9416d7e6efd8786, type: 2}
   ImpactAudio: {fileID: 3164241303270864109}

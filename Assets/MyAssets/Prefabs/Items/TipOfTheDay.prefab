@@ -16,6 +16,10 @@ PrefabInstance:
       propertyPath: ItemName
       value: Tip of the Day
       objectReference: {fileID: 0}
+    - target: {fileID: 498687802341617158, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
+      propertyPath: CanBeBagged
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5631039596277013798, guid: 7e035b8b6f430914ab05f5717e6b11ec, type: 3}
       propertyPath: PrefabId
       value: 3dc5ba84853a41d429af12fff0050c43

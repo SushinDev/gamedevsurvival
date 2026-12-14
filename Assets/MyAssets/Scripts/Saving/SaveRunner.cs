@@ -243,6 +243,8 @@ namespace StarterAssets
 
                 if (record.IsDecal)
                 {
+                    // put back, not freshly splashed: no new drips (its old ones come back with its saved state)
+                    foreach (DecalDrips drips in thing.GetComponents<DecalDrips>()) drips.MarkRestored();
                     if (materials == null) materials = DecalMaterials(registry);
                     if (!PutDecalBack(thing, record, materials))
                     {

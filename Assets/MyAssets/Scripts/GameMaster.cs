@@ -26,6 +26,8 @@ namespace StarterAssets
         [Tooltip("Saves the game by itself every this many minutes of play (as well as at the start of each day and when the game " +
                  "closes). 0 turns the timed saves off")]
         [Min(0.0f)] public float AutosaveMinutes = 2.0f;
+        [Tooltip("Writes a readable record of the game as it's played to playtest_log.txt in the save folder. Erasing the save keeps it")]
+        public bool WritePlaytestLog = true;
 
         [Header("Debug")]
         [Tooltip("Turns on the debug info around the game: the Game Dev App's live panel, extra review lines and Console logs")]
@@ -61,6 +63,8 @@ namespace StarterAssets
         [Header("Effects")]
         [Tooltip("Played where a stain is cleaned away (paper towel, cleaning cloth, toilet) and where a dirty item is washed clean. Leave empty for none")]
         public GameObject CleanEffect;
+        [Tooltip("Most drip trails (liquid running down walls from stains) at once. Past this, the oldest fade away. 0 for no limit")]
+        [Min(0)] public int MaxDripTrails = 30;
 
         private float _appliedSpeed = -1.0f;
         private PlayerStats _stats;
@@ -116,9 +120,15 @@ namespace StarterAssets
             }
             else if (Directory.Exists(folder))
             {
-                Directory.Delete(folder, true);
+                // playtest logs are a record, not progress, so they stay
+                foreach (string file in Directory.GetFiles(folder))
+                {
+                    if (!Path.GetFileName(file).StartsWith(PlaytestLog.FilePrefix)) File.Delete(file);
+                }
+                foreach (string inner in Directory.GetDirectories(folder)) Directory.Delete(inner, true);
             }
 
+            PlaytestLog.Event("Save data erased");
             SaveGame.Forget();
             Debug.Log("[GameMaster] Erased save data in " + folder);
         }
@@ -142,6 +152,7 @@ namespace StarterAssets
 
             // writes the save file and puts the room back on load
             if (GetComponent<SaveRunner>() == null) gameObject.AddComponent<SaveRunner>();
+            if (WritePlaytestLog && GetComponent<PlaytestLog>() == null) gameObject.AddComponent<PlaytestLog>();
         }
 
         private void OnDestroy()

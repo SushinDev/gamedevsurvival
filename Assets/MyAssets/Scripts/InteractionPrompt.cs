@@ -22,6 +22,12 @@ namespace StarterAssets
         [Tooltip("Optional. Shows the name of the held item, or of the item being looked at if the hands are empty. Blank otherwise")]
         public TMP_Text NameText;
 
+        [Header("Computer and phone")]
+        [Tooltip("Shows how to get up while at the computer or phone, off to the side of their screens. " +
+                 "The other prompts are hidden meanwhile")]
+        public TMP_Text ExitText;
+        public string ExitPrompt = "Exit";
+
         [Header("Unavailable")]
         [Tooltip("Colour of an action that can't be done right now, like Use on paper towels not aimed at any mess")]
         public Color UnavailableColor = new Color(0.55f, 0.55f, 0.55f, 0.8f);
@@ -41,6 +47,7 @@ namespace StarterAssets
         private string _heldUsePrompt;
         private string _thingPrompt;
         private float _checkTimer;
+        private bool _atScreen;   // sitting at the computer or the phone
 
         private void OnEnable()
         {
@@ -62,6 +69,7 @@ namespace StarterAssets
             Interaction.OnLookedAtReceiverChanged += HandleReceiverChanged;
             Interaction.OnCanReleaseChanged += HandleCanReleaseChanged;
             Interaction.OnCanPlaceChanged += HandleCanReleaseChanged;
+            Interaction.OnLookedAtWaterChanged += HandleWaterChanged;
             Crate.ContentsChanged += HandleCrateContentsChanged;
             Refresh();
         }
@@ -77,10 +85,16 @@ namespace StarterAssets
             Interaction.OnLookedAtReceiverChanged -= HandleReceiverChanged;
             Interaction.OnCanReleaseChanged -= HandleCanReleaseChanged;
             Interaction.OnCanPlaceChanged -= HandleCanReleaseChanged;
+            Interaction.OnLookedAtWaterChanged -= HandleWaterChanged;
             Crate.ContentsChanged -= HandleCrateContentsChanged;
         }
 
         private void HandleCanReleaseChanged(bool canRelease)
+        {
+            Refresh();
+        }
+
+        private void HandleWaterChanged(DrinkableWater water)
         {
             Refresh();
         }
@@ -117,6 +131,10 @@ namespace StarterAssets
         {
             if (Interaction == null || Text == null) return;
 
+            // nothing announces sitting down or getting up, so it's looked for every frame
+            if (_atScreen != (Interaction.UsingComputer != null)) Refresh();
+            if (_atScreen) return;
+
             _checkTimer -= Time.unscaledDeltaTime;
             if (_checkTimer > 0.0f) return;
             _checkTimer = AvailabilityCheckInterval;
@@ -142,12 +160,25 @@ namespace StarterAssets
         private void Refresh()
         {
             _builder.Clear();
+
+            _atScreen = Interaction.UsingComputer != null;
+            // the key that gets up is the throw key (see ComputerTerminal)
+            if (_atScreen) AppendLine(ThrowKey, "Throw", ExitPrompt);
+            if (ExitText != null) ExitText.text = _builder.ToString();
+            if (_atScreen)
+            {
+                Text.text = "";
+                if (NameText != null) NameText.text = "";
+                return;
+            }
+
             _thingPrompt = ThingPrompt();
 
             Item held = Interaction.HeldItem;
             Item looked = Interaction.LookedAtItem;
             IInteractable thing = Interaction.LookedAtInteractable;
             Crate crate = Interaction.LookedAtCrate;
+            DrinkableWater water = Interaction.LookedAtWater;
 
             if (held != null)
             {
@@ -168,8 +199,8 @@ namespace StarterAssets
                 // greyed out while there's no room to let go of it, e.g. a crate jammed up against a wall
                 bool cantRelease = !Interaction.CanReleaseHeldItem;
                 AppendLine(ThrowKey, "Throw", held.ThrowPrompt, cantRelease);
-                // placing: greyed out while there's nowhere to put it (no ghost showing)
-                bool cantDrop = Interaction.PlaceInsteadOfDrop ? !Interaction.CanPlaceHeldItem : cantRelease;
+                // with a ghost showing it can always be set down there. with none it's just dropped, if there's room to let go
+                bool cantDrop = cantRelease && !(Interaction.PlaceInsteadOfDrop && Interaction.CanPlaceHeldItem);
                 if (!intoCrate && receiver == null) AppendLine(PickupKey, "Pickup", held.DropPrompt, cantDrop);
             }
             else if (looked != null)
@@ -198,6 +229,10 @@ namespace StarterAssets
                 bool unavailable = thing is IInteractableNow now && !now.CanInteractNow;
                 AppendLine(PickupKey, "Pickup", thing.InteractPrompt, unavailable);
             }
+            else if (water != null)
+            {
+                AppendLine(UseKey, "Use", water.Prompt);
+            }
 
             Text.text = _builder.ToString();
 
@@ -206,7 +241,7 @@ namespace StarterAssets
                 // the held item wins, then whatever is being looked at. looked at is only ever set while the hands are empty
                 Item shown = held != null ? held : looked;
                 string fixedName = held == null && crate != null && crate.IsFixed ? crate.DisplayName : null;
-                NameText.text = shown != null ? shown.ItemName : !string.IsNullOrEmpty(fixedName) ? fixedName : thing != null ? thing.InteractName : "";
+                NameText.text = shown != null ? shown.ItemName : !string.IsNullOrEmpty(fixedName) ? fixedName : thing != null ? thing.InteractName : water != null ? water.DisplayName : "";
             }
         }
 

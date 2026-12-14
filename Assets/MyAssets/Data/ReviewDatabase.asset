@@ -483,8 +483,6 @@ MonoBehaviour:
 
     anime
 
-    survival
-
     violent
 
     comedic
@@ -492,7 +490,11 @@ MonoBehaviour:
     fast
     paced
 
-    turn based'
+    turn based
+
+    unfinished
+
+    early access'
   RandomGoals: 'win
 
     escape the island
@@ -586,16 +588,13 @@ MonoBehaviour:
       robots'
     Includes: foods
   - Name: Food
-    Words: 'meatloaf
-
-      pickle
+    Words: 'pickle
 
       tuna salad
 
       casserole
 
-      hot
-      dog
+      hot dog
 
       sandwich'
     Includes: 
@@ -604,12 +603,7 @@ MonoBehaviour:
 
       pickles
 
-      tuna salads
-
-      casseroles
-
-      hot
-      dogs
+      hot dogs
 
       sandwiches
 
@@ -1415,4 +1409,40 @@ MonoBehaviour:
   InspirationLetters:
   - "What do you spend the most time thinking about? *?Plural Noun* \nMine is *Plural
     Noun*! Wait, no...it's *Food*."
-  - "What is your life goal? *?goal* \nMine is *goal*"
+  - "What is your life goal? *?goal* \nMine is to *goal*."
+  - "What would you save from a fire? *?a Noun* \nI'd save *a Thing*."
+  - "What can't you live without? *?a Thing* \nI can't live without *a Thing*."
+  - "What could this *negative adjective* world use more of? *?Things* \nI want more
+    *Things*."
+  - 'You''re invited to the BBQ. What food do you bring? *?Foods* (plural)
+
+    I''m
+    bringing *Foods*.'
+  - "The one food you'd eat for the rest of your life? *?Foods* \nI'd pick *Foods*."
+  - "What's your favorite animal? *?a Animal* \nI want *a Animal*!"
+  - "What are your least favorite animals? *?Animals* \nI *negative verb* *Animals*
+    every chance I get."
+  - "Where do you go to hide? *?Place* \nI typically hide in *Place*."
+  - "What nice thing would you do to a friend? *?Positive Verb*  \nI'd *Positive
+    Verb* them."
+  - "What mean thing would you do to an enemy? *?Positive Verb*  \nI'd *Negative
+    Verb* them."
+  - "A quality you look for in a friend? *?Positive Adjective* \nI like a *Positive
+    Adjective* friend."
+  - "What's a quality that makes you look at someone with disgust? *?Negative Adjective*
+    \nI can't stand *Negative Adjective* people."
+  - "You just had a *positive expletive* baby! What do you name it?! *?Name* \n I
+    named mine *Name*!"
+  - "What's the most notorious game, movie or book out there? *?Media* \nI can't
+    stand *Media*! *expletive*."
+  - "What usually comes out of your mouth when you stub your toe? *?Expletive* \nI
+    yell *Expletive*!"
+  - "What would you yell to your opponent after a victory? *?Positive Expletive*
+    \nI always yell *Positive Expletive*!"
+  - "I have to leave a bad review on someone's game. What's the meanest thing I can
+    call it? *?Insult* \nI usually call it *Insult*."
+  - "What would be the worst thing to break in a fall? *?Body Part* \nI once fell
+    and broke my *Body Part*."
+  - "Last thing you'd want to step in while wearing socks? *?Fluid* \nFor me it's
+    *Fluid* and unfortunately it happens to me a lot."
+  - "Ideal activity on a day off? *?Activity* \nYou can always find me *Activity*"
