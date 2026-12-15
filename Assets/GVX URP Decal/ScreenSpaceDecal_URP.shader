@@ -9,6 +9,8 @@
 	//
 	// Limitations:
 	// - needs the URP Depth Texture turned on (the decal reads scene depth to find the surface behind it)
+	// - "Use Surface Normals" needs URP's camera normals texture. SSAO with Source = Depth Normals creates it (PC renderer).
+	//   Without it the decal is lit flat, using its Y axis
 	// - the decal's local Y axis is used as the surface normal, so Y must point away from the surface
 	// - if the camera is inside the decal box it won't render
 	// - baked lightmaps are not sampled (ambient comes from the ambient / light probe SH, like the particle shaders)
@@ -24,6 +26,8 @@
 		_Metallic("Metallic (PBR only)", Range(0,1)) = 0
 		_BumpScale("Scale", Float) = 1.0
 		_NormalMap("Normal Map", 2D) = "bump" {}
+		[Toggle] _UseSurfaceNormals("Use Surface Normals (the surface's bumps show on the decal)", Float) = 1
+		_SurfaceRelief("Surface Relief Strength (shades the bumps even where the light is flat, like baked rooms)", Range(0,3)) = 1
 		_ProgressNoise("Progress Noise", 2D) = "white" {}
 		_Progress("Simulation Factor", Range(0,1)) = 1
 	}
@@ -64,6 +68,7 @@
 			#pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
 			#pragma multi_compile_fragment _ _LIGHT_COOKIES
 			#pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+			#pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
 			#include_with_pragmas "Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl"
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
 
@@ -85,9 +90,14 @@
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 			#include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareNormalsTexture.hlsl"
 
 			TEXTURE2D(_ProgressNoise);
 			SAMPLER(sampler_ProgressNoise);
+
+			// set per material, outside URP's per-material buffer that LitInput.hlsl declares
+			half _UseSurfaceNormals;
+			half _SurfaceRelief;
 
 			UNITY_INSTANCING_BUFFER_START(Props)
 				UNITY_DEFINE_INSTANCED_PROP(half, _Progress)
@@ -183,6 +193,27 @@
 #else
 				half3 normalWS = input.normalWS;
 #endif
+
+				// Swap the flat decal axis for the normal of the surface behind, which includes that surface's normal map.
+				// The decal's own normal map is kept as an offset on top. A zero length sample means there is no normals texture
+				half relief = 1.0;
+				if (_UseSurfaceNormals > 0.5)
+				{
+					float3 surfaceNormalWS = SampleSceneNormals(screenUV);
+					if (dot(surfaceNormalWS, surfaceNormalWS) > 0.25)
+					{
+						surfaceNormalWS = normalize(surfaceNormalWS);
+						normalWS = surfaceNormalWS + (normalWS - input.normalWS);
+
+						// Lightmaps aren't sampled, so baked rooms only give flat ambient light that barely shows bumps.
+						// Shade them from a made up light above and to one side, and darken steep parts like tile seams.
+						// Both are zero where the surface is flat
+						float3 bump = surfaceNormalWS - normalize(input.normalWS);
+						float side = dot(bump, normalize(float3(0.4, 0.8, 0.45)));
+						float steepness = 1.0 - saturate(dot(surfaceNormalWS, normalize(input.normalWS)));
+						relief = max(0.0, 1.0 + _SurfaceRelief * (side * 0.6 - steepness * 0.5));
+					}
+				}
 				normalWS = normalize(normalWS);
 
 				// -------------------------------------
@@ -217,6 +248,7 @@
 				half4 color = UniversalFragmentBlinnPhong(inputData, surfaceData);
 #endif
 
+				color.rgb *= relief;
 				color.rgb = MixFog(color.rgb, inputData.fogCoord);
 				color.a = surfaceData.alpha;
 				return color;

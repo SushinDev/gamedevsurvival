@@ -194,6 +194,9 @@ namespace StarterAssets
         private readonly List<string> _pending = new List<string>();
 
         private StoreListScreen _shop;
+
+        // every row's buy button, so each can be disabled while it can't be bought. Improvement is null for shop items
+        private readonly List<(Button Button, float Price, HomeImprovement Improvement)> _buyButtons = new List<(Button, float, HomeImprovement)>();
         private readonly List<StoreItem> _batch = new List<StoreItem>(); // ordered, arriving together when the timer runs out
         private float _deliveryTimer;
         private float _messageTimer;
@@ -296,6 +299,7 @@ namespace StarterAssets
             }
 
             UpdateImprovementBadge();
+            UpdateBuyButtons();
 
             // the wheel scrolls the open list a row at a time, while the player is using the phone
             if (Terminal == null || Terminal.User == null || Mouse.current == null || PauseMenu.IsPaused) return;
@@ -306,6 +310,18 @@ namespace StarterAssets
             foreach (StoreListScreen screen in Screens())
             {
                 if (screen.Panel != null && screen.Panel.activeInHierarchy) ScrollBy(screen, wheel > 0.0f ? -1 : 1);
+            }
+        }
+
+        // a buy button can only be pressed with the money for it, and never again once an improvement is owned
+        private void UpdateBuyButtons()
+        {
+            PlayerStats stats = GetStats();
+            if (stats == null) return;
+
+            foreach ((Button button, float price, HomeImprovement improvement) in _buyButtons)
+            {
+                if (button != null) button.interactable = stats.Money >= price && !IsOwned(improvement);
             }
         }
 
@@ -351,7 +367,9 @@ namespace StarterAssets
                     unused.Remove(header);
                 }
 
-                AddRow(_shop, item.Name, item.Price, item.Blurb, item.Picture, () => Buy(index));
+                RectTransform row = AddRow(_shop, item.Name, item.Price, item.Blurb, item.Picture, () => Buy(index));
+                Button button = row != null ? BuyButton(row) : null;
+                if (button != null) _buyButtons.Add((button, item.Price, null));
             }
 
             foreach (StoreHeader header in unused)
@@ -403,7 +421,11 @@ namespace StarterAssets
                 HomeImprovement improvement = Improvements[i];
                 int index = i;
                 RectTransform row = AddRow(ImprovementScreen, improvement.Name, improvement.Price, improvement.Blurb, improvement.Picture, () => BuyImprovement(index));
-                if (row != null) ShowOwned(row, IsOwned(improvement));
+                if (row == null) continue;
+
+                ShowOwned(row, IsOwned(improvement));
+                Button button = BuyButton(row);
+                if (button != null) _buyButtons.Add((button, improvement.Price, improvement));
             }
             FinishRows(ImprovementScreen);
         }

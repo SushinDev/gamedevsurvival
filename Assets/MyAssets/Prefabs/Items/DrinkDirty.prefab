@@ -20,6 +20,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: DrinkDirty
       objectReference: {fileID: 0}
+    - target: {fileID: 2360668588516063621, guid: 4358f137f21841148bf127125eda9937, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2592932655091119629, guid: 4358f137f21841148bf127125eda9937, type: 3}
       propertyPath: PrefabId
       value: 0312205179b102e48a56cad6896286bb
@@ -98,6 +102,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6247430831022741467, guid: 4358f137f21841148bf127125eda9937, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7908380428672927621, guid: 4358f137f21841148bf127125eda9937, type: 3}
+      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []

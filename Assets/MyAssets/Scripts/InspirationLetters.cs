@@ -5,7 +5,7 @@ namespace StarterAssets
 {
     /// <summary>
     /// Once a day, a while after the player first sits at a computer, an inspiration letter turns up by the door, as long as
-    /// the player's Inspiration is below Only Below Inspiration (otherwise it waits until it is).
+    /// the player's Inspiration is at or below Only Below Inspiration (otherwise it waits until it is).
     /// The sentence is a random one from the Review Database's Inspiration Letters. Letters not mailed are gone once the
     /// player passes out or goes to sleep. Put it on the Master, next to the DayCycle.
     /// </summary>
@@ -21,9 +21,9 @@ namespace StarterAssets
         [Header("Timing")]
         [Tooltip("Seconds after the player first sits at a computer each day before the letter arrives")]
         [Min(0.0f)] public float DelayAfterComputer = 30.0f;
-        [Tooltip("The letter only comes while the player's Inspiration is below this. If it's higher when the delay is up, " +
-                 "the letter waits and arrives the moment Inspiration drops below it (the same day). 100 = always comes")]
-        [Range(PlayerStats.MinValue, PlayerStats.MaxValue)] public float OnlyBelowInspiration = 70.0f;
+        [Tooltip("The letter only comes while the player's Inspiration is at or below this. If it's higher when the delay is up, " +
+                 "the letter waits and arrives the moment Inspiration drops to it (the same day). 100 = always comes")]
+        [Range(PlayerStats.MinValue, PlayerStats.MaxValue)] public float OnlyBelowInspiration = 50.0f;
 
         [Header("Sounds")]
         [Tooltip("Played where the letter appears")]
@@ -98,7 +98,7 @@ namespace StarterAssets
             if (_timer > 0.0f) return;
 
             // the delay is up. an inspired player gets nothing yet: it waits for Inspiration to drop
-            if (_stats != null && _stats.Inspiration >= OnlyBelowInspiration) return;
+            if (_stats != null && _stats.Inspiration > OnlyBelowInspiration) return;
 
             SendLetter();
         }

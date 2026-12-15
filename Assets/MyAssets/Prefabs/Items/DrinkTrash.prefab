@@ -14976,6 +14976,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: DrinkTrash
       objectReference: {fileID: 0}
+    - target: {fileID: 2360668588516063621, guid: 4358f137f21841148bf127125eda9937, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2592932655091119629, guid: 4358f137f21841148bf127125eda9937, type: 3}
       propertyPath: PrefabId
       value: cc0964e9efd6a074c8cb7a7439adf45f
@@ -15067,6 +15071,10 @@ PrefabInstance:
     - target: {fileID: 7500279536538243116, guid: 4358f137f21841148bf127125eda9937, type: 3}
       propertyPath: m_VersionIndex
       value: 6717
+      objectReference: {fileID: 0}
+    - target: {fileID: 7908380428672927621, guid: 4358f137f21841148bf127125eda9937, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 5924739043081511178, guid: 4358f137f21841148bf127125eda9937, type: 3}
