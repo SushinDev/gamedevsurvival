@@ -256,6 +256,7 @@ namespace StarterAssets
             {
                 GameObject dead = Instantiate(DeadPrefab, transform.position, Quaternion.Euler(0.0f, transform.eulerAngles.y, 0.0f));
                 Rigidbody deadBody = dead.GetComponent<Rigidbody>();
+                FireSystem.Carry(_item, dead.GetComponent<Item>());
 
                 // a thrown rat's body carries on the throw, so it can take out another rat
                 if (_item != null && _item.WasThrownWithin(0.1f))
@@ -296,6 +297,12 @@ namespace StarterAssets
             if (_mover.IsBusy) return;
 
             float dt = Time.fixedDeltaTime;
+
+            if (TryGetComponent(out Burning _))
+            {
+                Panic(dt);
+                return;
+            }
             UpdateDecal(dt);
 
             // run from the player, but a critter that is eating finishes its meal first
@@ -316,6 +323,21 @@ namespace StarterAssets
             }
 
             SetEatEffect(_state == State.Eat);
+        }
+
+        // on fire: dashes from one spot to the next without stopping, spreading it about
+        private void Panic(float dt)
+        {
+            SetEatEffect(false);
+            _state = State.Wander;
+            _target = null;
+            _hasWanderPoint = false;
+
+            _repathTimer -= dt;
+            if (_repathTimer > 0.0f && !_mover.HasArrived) return;
+            _repathTimer = Random.Range(0.3f, 0.9f);
+
+            if (_mover.TryGetWanderPoint(WanderRadius, false, 0.0f, out Vector3 point)) _mover.MoveTo(point, SprintSpeed);
         }
 
         private void ResetToWander()

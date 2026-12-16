@@ -30,6 +30,9 @@ namespace StarterAssets
         [Tooltip("Non-pee decals within this distance of a new pee decal are removed")]
         public float WashRadius = 0.4f;
 
+        [Tooltip("Fires within this distance of where pee lands go out")]
+        public float DouseRadius = 0.2f;
+
         [Header("Limits")]
         [Tooltip("Existing decals within this distance of a hit count as overlapping it")]
         public float OverlapRadius = 0.4f;
@@ -61,6 +64,9 @@ namespace StarterAssets
                 Vector3 point = _collisionEvents[i].intersection;
                 Vector3 normal = _collisionEvents[i].normal;
                 Collider surface = _collisionEvents[i].colliderComponent as Collider;
+
+                // pee puts out whatever is burning where it lands
+                if (IsPee) FireSystem.Douse(point, DouseRadius);
 
                 // only fixed surfaces get decals, not things that can move
                 if (!DecalAnchor.IsStaticSurface(surface)) continue;

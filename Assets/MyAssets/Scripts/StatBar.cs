@@ -80,6 +80,11 @@ namespace StarterAssets
         [Tooltip("How much the vignette swells on each pulse, as a fraction of its size. Bigger pushes the edges further off screen")]
         [Range(0.0f, 0.5f)] public float VignettePulseSwell = 0.05f;
 
+        [Tooltip("On the Health bar, how many times a second the vignette flashes while the player is burning")]
+        [Min(0.0f)] public float BurnFlashesPerSecond = 3.0f;
+        [Tooltip("How see-through it gets between flashes. 0 doesn't flash, 1 disappears completely")]
+        [Range(0.0f, 1.0f)] public float BurnFlashDim = 0.75f;
+
         [Tooltip("Make the vignette drift and sway around the screen, for a woozy, queasy feel. It is scaled up a little to hide its edges while it moves")]
         public bool VignetteScroll = false;
         [Tooltip("How fast it drifts around. Low is a slow, seasick wander")]
@@ -174,7 +179,10 @@ namespace StarterAssets
         {
             if (UrgentVignette == null) return;
 
-            float time = urgent ? VignetteFadeInTime : VignetteFadeOutTime;
+            // fire shows it too, whatever the health, and comes up almost at once
+            bool burning = Stat == StatType.Health && FireSystem.PlayerBurning;
+            float time = burning ? 0.1f : urgent ? VignetteFadeInTime : VignetteFadeOutTime;
+            urgent |= burning;
             float step = time > 0.0f ? Time.unscaledDeltaTime / time : 1.0f;
             _vignetteFade = Mathf.MoveTowards(_vignetteFade, urgent ? 1.0f : 0.0f, step);
             if (_vignetteFade <= 0.0f)
@@ -195,6 +203,13 @@ namespace StarterAssets
                 float pulse = 0.5f - 0.5f * Mathf.Cos(now * VignettePulseSpeed * Mathf.PI * 2.0f);
                 alphaScale = 1.0f - VignettePulseDim * (1.0f - pulse);
                 scale += VignettePulseSwell * pulse;
+            }
+
+            if (burning && BurnFlashDim > 0.0f)
+            {
+                // in place of the slow throb's dimming, so the flash is clear
+                float flash = 0.5f + 0.5f * Mathf.Cos(now * BurnFlashesPerSecond * Mathf.PI * 2.0f);
+                alphaScale = 1.0f - BurnFlashDim * (1.0f - flash);
             }
 
             if (VignetteScroll && _vignetteRect != null)

@@ -247,6 +247,9 @@ namespace StarterAssets
             body.AddTorque(axis * radiansPerSecond, ForceMode.VelocityChange);
         }
 
+        /// <summary>The day (days passed) it last burnt and survived. It can't catch fire again until the next one.</summary>
+        [System.NonSerialized] public int BurnedOnDay = -1;
+
         private bool _madeDirty;
 
         /// <summary>When peeing on this item can give Inspiration again (Time.time). Set by Pee Inspiration, and kept when the item
@@ -302,6 +305,8 @@ namespace StarterAssets
 
             // the new one is the same thing, so it can't be peed on for Inspiration any sooner
             swapped.PeeInspirationReadyAt = PeeInspirationReadyAt;
+            // and one that's on fire stays on fire
+            FireSystem.Carry(this, swapped);
 
             PlayerInteraction holder = IsHeld ? FindHolder() : null;
             if (holder != null)
@@ -407,12 +412,16 @@ namespace StarterAssets
         // how much is left, for food that's been partly eaten. empty when it's whole
         string ISaveState.SaveState()
         {
-            return HP < MaxHP ? HP.ToString("R", System.Globalization.CultureInfo.InvariantCulture) : "";
+            string hp = HP < MaxHP ? HP.ToString("R", System.Globalization.CultureInfo.InvariantCulture) : "";
+            // only worth keeping while it still stops it burning
+            return BurnedOnDay >= 0 && BurnedOnDay == FireSystem.Today ? hp + "|" + BurnedOnDay : hp;
         }
 
         void ISaveState.LoadState(string state)
         {
-            if (float.TryParse(state, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float hp))
+            string[] parts = state.Split('|');
+            if (parts.Length > 1 && int.TryParse(parts[1], out int day)) BurnedOnDay = day;
+            if (float.TryParse(parts[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float hp))
                 HP = Mathf.Clamp(hp, 0.0f, MaxHP);
         }
 

@@ -359,6 +359,8 @@ namespace StarterAssets
             foreach (PoopDecalSpawner spawner in FindObjectsByType<PoopDecalSpawner>(FindObjectsInactive.Include, FindObjectsSortMode.None)) Add(spawner.RandomMaterials);
             foreach (CritterBrain critter in FindObjectsByType<CritterBrain>(FindObjectsInactive.Include, FindObjectsSortMode.None)) Add(critter.RandomDecalMaterials);
 
+            Add(FireSystem.Settings.BurnMarkMaterials);
+
             return found;
         }
 

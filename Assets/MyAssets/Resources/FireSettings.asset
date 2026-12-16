@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3728c6f7da4b1d438b35ecebcaf39db, type: 3}
+  m_Name: FireSettings
+  m_EditorClassIdentifier: Assembly-CSharp::StarterAssets.FireSettings
+  ItemBurnTime: 15
+  MaxBurningItems: 12
+  TouchDistance: 0.05
+  JumpDistance: 0.75
+  JumpChancePerSecond: 0.2
+  FuelBurnTime: 15
+  MaxFuelDecals: 60
+  FuelFlameHeight: 0.3
+  FuelSpacing: 0.65
+  BurnMarkSpacing: 0.7
+  PlayerDamagePerSecond: 5
+  FlamesScale: 0.5
+  FlamesPrefab: {fileID: 632349554616800309, guid: d37b1dc3cb87d334eb832add020e637b, type: 3}
+  BurnMarkPrefab: {fileID: 4496985309633446570, guid: 4c18a474c7ef129449ea0f77603164c6, type: 3}
+  BurnMarkMaterials:
+  - {fileID: 2100000, guid: 5adcebce47a2af34281a1244fab0c418, type: 2}
+  - {fileID: 2100000, guid: ceafeca6b389a9747b0227ae8af57c25, type: 2}
+  - {fileID: 2100000, guid: 587eb8ff2f660114490c6b7d95c77319, type: 2}
+  - {fileID: 2100000, guid: ed7f0bbecddf40e43a16b22a507e70f0, type: 2}
+  - {fileID: 2100000, guid: 9525a91bb8d4f7c42830d4c58158bb55, type: 2}
+  - {fileID: 2100000, guid: d7d947fa1ce1a524383e8b74617194bc, type: 2}
+  MaxBurnMarks: 150
+  BurningLoop:
+    Clips:
+    - {fileID: 8300000, guid: 447e97f44e7d0fd4eb6ddec82c319992, type: 3}
+    Volume: 0.7
+    MinPitch: 0.95
+    MaxPitch: 1.05
+  IgniteSound:
+    Clips:
+    - {fileID: 8300000, guid: 5edcd007dbfb7c249b7d1691892bfcc6, type: 3}
+    Volume: 0.7
+    MinPitch: 0.5
+    MaxPitch: 0.6

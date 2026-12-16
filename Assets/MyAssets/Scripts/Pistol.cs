@@ -46,6 +46,12 @@ namespace StarterAssets
         [Tooltip("Most shots it goes off with when it lands")]
         [Min(1)] public int DischargeBurstMax = 1;
 
+        [Header("Cooking Off")]
+        [Tooltip("Shortest and longest wait between shots going off by themselves while the gun is on fire, in seconds. " +
+                 "An automatic lets off a burst each time, sized like its thrown burst; others a single shot")]
+        [Min(0.1f)] public float CookOffMinWait = 2.0f;
+        [Min(0.1f)] public float CookOffMaxWait = 3.0f;
+
         [Header("Bullet")]
         [Tooltip("The bullet that's fired. Needs a PistolBullet. Its look (a mesh, particle trails) is up to you")]
         public PistolBullet BulletPrefab;
@@ -158,7 +164,8 @@ namespace StarterAssets
         private float _recoilStart = -100.0f;
         private float _swapAt = -1.0f; // when it turns into the empty pistol, or -1 for not yet
         private bool _armed;           // thrown, and hasn't hit anything yet
-        private Coroutine _burst;      // going off on its own after landing
+        private Coroutine _burst;      // going off on its own after landing, or cooking off
+        private float _cookAt = -1.0f; // when it next cooks off, or -1 while it isn't on fire
         private int _useFrame = -1;    // the last frame OnUse was called, so the loop stops the frame Use is let go
         private bool _looping;
         private float _builtShake = float.NaN;
@@ -212,12 +219,30 @@ namespace StarterAssets
 
         private void Update()
         {
+            CookOff();
+
             // out of shots: becomes the empty pistol (not while stored in a crate, which would drop it out)
             if (_swapAt < 0.0f || Ammo > 0 || InfiniteAmmo || Time.time < _swapAt) return;
             if (_item.ReplacementPrefab == null || _item.InContainer) return;
 
             _swapAt = -1.0f;
             _item.SwapFor(_item.ReplacementPrefab);
+        }
+
+        // on fire with rounds left, it goes off by itself now and then, in the hand or not. not the cleaning spray
+        private void CookOff()
+        {
+            if (Harmless || _item.InContainer || !TryGetComponent(out Burning fire) || !fire.enabled)
+            {
+                _cookAt = -1.0f;
+                return;
+            }
+
+            if (_cookAt < 0.0f) _cookAt = Time.time + Random.Range(CookOffMinWait, Mathf.Max(CookOffMinWait, CookOffMaxWait));
+            if (Time.time < _cookAt || _burst != null || (Ammo <= 0 && !InfiniteAmmo)) return;
+
+            _cookAt = Time.time + Random.Range(CookOffMinWait, Mathf.Max(CookOffMinWait, CookOffMaxWait));
+            _burst = StartCoroutine(Discharge(Automatic ? BurstSize() : 1, true));
         }
 
         public void OnUse(PlayerStats user)
@@ -356,19 +381,23 @@ namespace StarterAssets
             _armed = false;
             if (Ammo <= 0 && !InfiniteAmmo) return;
 
-            int min = Mathf.Max(1, DischargeBurstMin);
-            int shots = Random.Range(min, Mathf.Max(min, DischargeBurstMax) + 1);
             if (_burst != null) StopCoroutine(_burst);
-            _burst = StartCoroutine(Discharge(shots));
+            _burst = StartCoroutine(Discharge(BurstSize(), false));
         }
 
-        // the shots after landing, Fire Cooldown apart. stops early if it runs dry or is picked up
-        private IEnumerator Discharge(int shots)
+        private int BurstSize()
+        {
+            int min = Mathf.Max(1, DischargeBurstMin);
+            return Random.Range(min, Mathf.Max(min, DischargeBurstMax) + 1);
+        }
+
+        // shots on its own, Fire Cooldown apart. stops early if it runs dry, or (after a throw) is picked up
+        private IEnumerator Discharge(int shots, bool evenIfHeld)
         {
             for (int i = 0; i < shots; i++)
             {
                 if (i > 0) yield return new WaitForSeconds(Mathf.Max(0.02f, FireCooldown));
-                if (_item.IsHeld || (Ammo <= 0 && !InfiniteAmmo)) break;
+                if ((_item.IsHeld && !evenIfHeld) || (Ammo <= 0 && !InfiniteAmmo)) break;
                 DischargeOnce();
             }
             _burst = null;
@@ -393,6 +422,13 @@ namespace StarterAssets
             else _item.PlaySoundHere(ItemSound.Use);
             if (!InfiniteAmmo) Ammo--;
             if (Ammo <= 0 && !InfiniteAmmo) _swapAt = Time.time + EmptySwapDelay;
+
+            // kicks in the hand like any shot
+            if (_item.IsHeld)
+            {
+                _recoilStart = Time.time;
+                Kick();
+            }
 
             Rigidbody body = GetComponent<Rigidbody>();
             if (body != null && !body.isKinematic && DischargeKick != 0.0f)

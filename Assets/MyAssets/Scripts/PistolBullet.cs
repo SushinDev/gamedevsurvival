@@ -196,6 +196,7 @@ namespace StarterAssets
         // wipes the stains around where it landed, on surfaces facing the same way, like a paper towel would
         private void Clean(RaycastHit hit)
         {
+            FireSystem.Douse(hit.point, _cleanRadius);
             if (DecalAnchor.CleanNear(hit.point, hit.normal, _cleanRadius) == 0) return;
             PlaytestLog.Count("Cleaned stains by shooting them");
             if (_shooter != null && _motivationPerClean != 0.0f) _shooter.AddMotivation(_motivationPerClean);
