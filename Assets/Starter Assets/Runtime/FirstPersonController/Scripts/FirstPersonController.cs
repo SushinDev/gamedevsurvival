@@ -16,6 +16,8 @@ namespace StarterAssets
 		public float MoveSpeed = 4.0f;
 		[Tooltip("Sprint speed of the character in m/s")]
 		public float SprintSpeed = 6.0f;
+		/// <summary>Scales walking speed, for things that slow the player down. No sprinting while it's below 1</summary>
+		[System.NonSerialized] public float SpeedMultiplier = 1.0f;
 		[Tooltip("Rotation speed of the character")]
 		public float RotationSpeed = 1.0f;
 		[Tooltip("Acceleration and deceleration")]
@@ -71,6 +73,9 @@ namespace StarterAssets
 		private GameObject _mainCamera;
 
 		private const float _threshold = 0.01f;
+
+		/// <summary>Turning speed multiplier for a controller's stick. Set by the game's settings.</summary>
+		[System.NonSerialized] public float StickRotationSpeed = 0.6f;
 
 		private bool IsCurrentDeviceMouse
 		{
@@ -146,9 +151,19 @@ namespace StarterAssets
 			{
 				//Don't multiply mouse input by Time.deltaTime
 				float deltaTimeMultiplier = _input.lookFromTouch ? Time.deltaTime : 1.0f;
+				float speed = RotationSpeed;
 
-                _cinemachineTargetPitch += _input.look.y * RotationSpeed * deltaTimeMultiplier;
-				_rotationVelocity = _input.look.x * RotationSpeed * deltaTimeMultiplier;
+				// a stick says how fast to turn, where the mouse says how far it moved, so only the stick goes by time
+#if ENABLE_INPUT_SYSTEM
+				if (_playerInput.currentControlScheme == "Gamepad")
+				{
+					deltaTimeMultiplier = Time.deltaTime;
+					speed = StickRotationSpeed;
+				}
+#endif
+
+                _cinemachineTargetPitch += _input.look.y * speed * deltaTimeMultiplier;
+				_rotationVelocity = _input.look.x * speed * deltaTimeMultiplier;
 
 				// clamp our pitch rotation
 				_cinemachineTargetPitch = ClampAngle(_cinemachineTargetPitch, BottomClamp, TopClamp);
@@ -164,7 +179,7 @@ namespace StarterAssets
 		private void Move()
 		{
 			// set target speed based on move speed, sprint speed and if sprint is pressed
-			float targetSpeed = _input.sprint ? SprintSpeed : MoveSpeed;
+			float targetSpeed = _input.sprint && SpeedMultiplier >= 1.0f ? SprintSpeed : MoveSpeed * SpeedMultiplier;
 
 			// a simplistic acceleration and deceleration designed to be easy to remove, replace, or iterate upon
 

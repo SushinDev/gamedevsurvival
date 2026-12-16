@@ -99,7 +99,7 @@ namespace StarterAssets
     /// Buying an item takes the money straight away and it turns up at the Delivery Point after Delivery Delay seconds.
     /// Buying an improvement takes the money and applies it straight away. Lists scroll with the mouse wheel or Up and Down.
     /// </summary>
-    public class StoreApp : MonoBehaviour
+    public class StoreApp : MonoBehaviour, IControllerScreen
     {
         [Tooltip("The phone's terminal. Found on this object if left empty")]
         public ComputerTerminal Terminal;
@@ -301,10 +301,11 @@ namespace StarterAssets
             UpdateImprovementBadge();
             UpdateBuyButtons();
 
-            // the wheel scrolls the open list a row at a time, while the player is using the phone
-            if (Terminal == null || Terminal.User == null || Mouse.current == null || PauseMenu.IsPaused) return;
+            // the wheel or right stick scrolls the open list a row at a time, while the player is using the phone
+            if (Terminal == null || Terminal.User == null || PauseMenu.IsPaused) return;
 
-            float wheel = Mouse.current.scroll.ReadValue().y;
+            float wheel = Mouse.current != null ? Mouse.current.scroll.ReadValue().y : 0.0f;
+            if (Mathf.Abs(wheel) < 0.01f) wheel = StickScroll();
             if (Mathf.Abs(wheel) < 0.01f) return;
 
             foreach (StoreListScreen screen in Screens())
@@ -322,6 +323,71 @@ namespace StarterAssets
             foreach ((Button button, float price, HomeImprovement improvement) in _buyButtons)
             {
                 if (button != null) button.interactable = stats.Money >= price && !IsOwned(improvement);
+            }
+        }
+
+        private float _nextStickScroll;
+
+        // one step as the right stick is pushed up or down, repeating while it's held
+        private float StickScroll()
+        {
+            float push = Gamepad.current != null ? Gamepad.current.rightStick.ReadValue().y : 0.0f;
+            if (Mathf.Abs(push) < 0.5f)
+            {
+                _nextStickScroll = 0.0f;
+                return 0.0f;
+            }
+
+            if (Time.unscaledTime < _nextStickScroll) return 0.0f;
+            _nextStickScroll = Time.unscaledTime + 0.18f;
+            return Mathf.Sign(push);
+        }
+
+        public bool GoBack()
+        {
+            foreach (StoreListScreen screen in Screens())
+            {
+                if (screen.Panel == null || !screen.Panel.activeSelf) continue;
+                OpenHome();
+                return true;
+            }
+            return false;
+        }
+
+        // the lists scroll to follow the controller, so it has no use for the arrows
+        public bool Skips(Selectable item)
+        {
+            foreach (StoreListScreen screen in Screens())
+            {
+                if (item == screen.ScrollUpButton || item == screen.ScrollDownButton) return true;
+            }
+            return false;
+        }
+
+        // with nothing left to pick that way, like a list of things too dear to buy, still move down it for a look
+        public void Nudge(int direction)
+        {
+            foreach (StoreListScreen screen in Screens())
+            {
+                if (screen.Panel != null && screen.Panel.activeInHierarchy) ScrollBy(screen, direction);
+            }
+        }
+
+        // the controller moved to a row that's scrolled out of sight: bring it into view
+        public void ScrollTo(RectTransform item)
+        {
+            foreach (StoreListScreen screen in Screens())
+            {
+                if (screen.Content == null || screen.Viewport == null || !item.IsChildOf(screen.Content)) continue;
+
+                Bounds seen = RectTransformUtility.CalculateRelativeRectTransformBounds(screen.Viewport, item);
+                Rect view = screen.Viewport.rect;
+                if (seen.max.y > view.yMax) screen.Scroll -= seen.max.y - view.yMax;
+                else if (seen.min.y < view.yMin) screen.Scroll += view.yMin - seen.min.y;
+                else return;
+
+                screen.Scroll = Mathf.Clamp(screen.Scroll, 0.0f, MaxScroll(screen));
+                ApplyScroll(screen);
             }
         }
 

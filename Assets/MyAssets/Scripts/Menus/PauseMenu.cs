@@ -132,25 +132,31 @@ namespace StarterAssets
                 return;
             }
 
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard == null) return;
-            if (Time.unscaledTime < _ignoreKeysUntil) return;
+            if (IsPaused) UpdateControllerMenu();
+            if (Time.unscaledTime < _ignoreKeysUntil || OnScreenKeyboard.InputBlocked) return;
 
-            bool escape = keyboard.escapeKey.wasPressedThisFrame;
-            bool p = keyboard.pKey.wasPressedThisFrame;
-            if (!escape && !p) return;
+            Keyboard keyboard = Keyboard.current;
+            Gamepad pad = Gamepad.current;
+            bool escape = keyboard != null && keyboard.escapeKey.wasPressedThisFrame;
+            bool p = keyboard != null && keyboard.pKey.wasPressedThisFrame;
+#if UNITY_EDITOR
+            p = false;   // in the editor P is the vomit cheat (see PlayerActions). Esc still pauses
+#endif
+            bool start = pad != null && pad.startButton.wasPressedThisFrame;
+            bool back = IsPaused && pad != null && pad.buttonEast.wasPressedThisFrame;
+            if (!escape && !p && !start && !back) return;
 
             if (!IsPaused)
             {
                 // a letter being written uses Esc to cancel, and P is a letter like any other while typing
                 if (LetterWriter.IsOpen) return;
-                if (p && !escape && ComputerTextField.KeyboardCaptured) return;
+                if (p && !escape && !start && ComputerTextField.KeyboardCaptured) return;
                 Pause();
                 return;
             }
 
-            // Esc goes back a screen, then closes. P always closes
-            if (escape && (SettingsScreen != null && SettingsScreen.activeSelf || CreditsScreen != null && CreditsScreen.activeSelf))
+            // Esc or B goes back a screen, then closes. P and Start always close
+            if ((escape || back) && (SettingsScreen != null && SettingsScreen.activeSelf || CreditsScreen != null && CreditsScreen.activeSelf))
             {
                 if (SettingsScreen != null && SettingsScreen.activeSelf && Settings != null) Settings.Close();
                 Show(MainScreen);
@@ -158,6 +164,40 @@ namespace StarterAssets
             }
 
             Resume();
+        }
+
+        private MenuNavigator _navigator;
+
+        // the controller moves round whichever screen is up: the menu system's own navigation would wander off onto the
+        // computer's buttons out in the world
+        private void UpdateControllerMenu()
+        {
+            EventSystem events = EventSystem.current;
+            bool controller = InputMode.IsController;
+            if (events != null) events.sendNavigationEvents = !controller;
+            Cursor.visible = !controller;
+
+            GameObject screen = SettingsScreen != null && SettingsScreen.activeSelf ? SettingsScreen
+                              : CreditsScreen != null && CreditsScreen.activeSelf ? CreditsScreen : MainScreen;
+
+            if (!controller || screen == null)
+            {
+                _navigator?.Hide();
+                return;
+            }
+
+            if (events != null && events.currentSelectedGameObject != null) events.SetSelectedGameObject(null);
+            if (_navigator == null) _navigator = new MenuNavigator(Root.transform);
+
+            // LB and RB flip through the settings tabs
+            Gamepad pad = Gamepad.current;
+            if (pad != null && screen == SettingsScreen && Settings != null)
+            {
+                if (pad.leftShoulder.wasPressedThisFrame) _navigator.Pick(Settings.StepTab(-1));
+                if (pad.rightShoulder.wasPressedThisFrame) _navigator.Pick(Settings.StepTab(1));
+            }
+
+            _navigator.Update(screen.transform);
         }
 
         /// <summary>Stops the game and opens the menu.</summary>
@@ -201,6 +241,8 @@ namespace StarterAssets
 
             if (Settings != null && SettingsScreen != null && SettingsScreen.activeSelf) Settings.Close();
             if (Root != null) Root.SetActive(false);
+            _navigator?.Hide();
+            if (EventSystem.current != null) EventSystem.current.sendNavigationEvents = true;
 
             // the Master's game speed, if there is one, in case it was changed while paused
             Time.timeScale = GameMaster.Instance != null ? GameMaster.Instance.GameSpeed : _timeScale;

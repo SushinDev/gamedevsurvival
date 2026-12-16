@@ -11,7 +11,8 @@ namespace StarterAssets
     /// on the HUD. The number of days is kept in the save file. Continuing a saved game starts the next day too
     /// (Continue Starts New Day), so the morning's tip and letter come as if the player had slept (rent only if Continue
     /// Charges Rent is on). Waking in bed also takes out the trash: items in any TrashZone are destroyed and their fee is
-    /// charged with the rent. Put it on the Master.
+    /// charged with the rent. Rent the player can't pay is added to the price of the apartment (see PiggyBank), and once
+    /// they've bought it there's no more rent. Put it on the Master.
     /// </summary>
     public class DayCycle : MonoBehaviour
     {
@@ -60,6 +61,13 @@ namespace StarterAssets
         public event Action<int> OnDayChanged;
         /// <summary>Fires only when a new morning actually starts (not at the start of the game), with the days passed.</summary>
         public event Action<int> OnNewDay;
+        /// <summary>Fires when rent is missed, or the apartment is bought.</summary>
+        public event Action OnApartmentChanged;
+
+        /// <summary>All the rent the player couldn't pay, which the apartment now costs on top of its price.</summary>
+        public float MissedRent => _missedRent;
+        /// <summary>True once the player has bought the apartment. No rent is due after that.</summary>
+        public bool OwnsApartment => _ownsApartment;
 
         [Serializable]
         private class DaySaveData
@@ -68,7 +76,12 @@ namespace StarterAssets
             // how much rent has gone up so far. passing out takes some off, so it can't be worked out from the days
             public float RentIncrease;
             public bool HasRentIncrease;
+            public float MissedRent;
+            public bool OwnsApartment;
         }
+
+        private float _missedRent;
+        private bool _ownsApartment;
 
         // how much rent has gone up above Rent Amount so far. see RentIncreaseSoFar
         private float _rentIncrease;
@@ -172,7 +185,16 @@ namespace StarterAssets
         /// Today's rent: the starting rent plus how much it's gone up so far (Rent Increase Per Day for every day since the
         /// first, less any taken off for passing out), never above Max Rent.
         /// </summary>
-        public float CurrentRent => RentAmount + _rentIncrease;
+        public float CurrentRent => _ownsApartment ? 0.0f : RentAmount + _rentIncrease;
+
+        /// <summary>The apartment is the player's: no more rent. The money is taken by whoever sells it (the PiggyBank).</summary>
+        public void BuyApartment()
+        {
+            if (_ownsApartment) return;
+            _ownsApartment = true;
+            Save();
+            OnApartmentChanged?.Invoke();
+        }
 
         /// <summary>How much rent has gone up above Rent Amount so far.</summary>
         public float RentIncreaseSoFar => _rentIncrease;
@@ -186,7 +208,7 @@ namespace StarterAssets
             get
             {
                 int tomorrow = DaysPassed + 1;
-                if (tomorrow % Mathf.Max(1, RentEveryDays) != 0) return 0.0f;
+                if (_ownsApartment || tomorrow % Mathf.Max(1, RentEveryDays) != 0) return 0.0f;
                 return RentAmount + (tomorrow > 1 ? ClampIncrease(_rentIncrease + RentIncreasePerDay) : _rentIncrease);
             }
         }
@@ -207,6 +229,17 @@ namespace StarterAssets
             // with Allow Debt on, bills are always paid in full, even if it takes the player into debt. off, they only
             // take what's there
             float before = stats.Money;
+
+            // rent comes out first. what there isn't the money for goes on the price of the apartment
+            float missed = AllowDebt ? 0.0f : Mathf.Round(rent - Mathf.Min(rent, Mathf.Max(0.0f, before)));
+            if (missed > 0.0f)
+            {
+                _missedRent += missed;
+                PlaytestLog.Event("Missed rent: $" + missed.ToString("0") + " added to the apartment price, $" + _missedRent.ToString("0") + " in all");
+                Save();
+                OnApartmentChanged?.Invoke();
+            }
+
             float bill = rent + trash;
             if (!AllowDebt) bill = Mathf.Min(bill, Mathf.Max(0.0f, before));
             if (bill <= 0.0f) return;
@@ -226,7 +259,11 @@ namespace StarterAssets
 
         private const string SaveKey = "days";
 
-        private DaySaveData Capture() => new DaySaveData { DaysPassed = DaysPassed, RentIncrease = _rentIncrease, HasRentIncrease = true };
+        private DaySaveData Capture() => new DaySaveData
+        {
+            DaysPassed = DaysPassed, RentIncrease = _rentIncrease, HasRentIncrease = true,
+            MissedRent = _missedRent, OwnsApartment = _ownsApartment
+        };
 
         private void Save() => SaveGame.RequestSave();
 
@@ -235,7 +272,12 @@ namespace StarterAssets
             SaveGame.Register(SaveKey, Capture);
 
             DaySaveData data = SaveGame.Read<DaySaveData>(SaveKey);
-            if (data != null) DaysPassed = Mathf.Max(0, data.DaysPassed);
+            if (data != null)
+            {
+                DaysPassed = Mathf.Max(0, data.DaysPassed);
+                _missedRent = Mathf.Max(0.0f, data.MissedRent);
+                _ownsApartment = data.OwnsApartment;
+            }
 
             // saves from before passing out could lower rent only have the days, so the increase is worked out from them
             _rentIncrease = data != null && data.HasRentIncrease

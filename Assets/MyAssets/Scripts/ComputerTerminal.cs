@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using Unity.Cinemachine;
 using UnityEngine;
@@ -7,10 +8,28 @@ using UnityEngine.UI;
 
 namespace StarterAssets
 {
+    /// <summary>An app on a terminal's screen, for the things a controller does that the mouse does another way.</summary>
+    public interface IControllerScreen
+    {
+        /// <summary>B was pressed. Go back a screen and return true, or return false to let the player get up.</summary>
+        bool GoBack();
+
+        /// <summary>Scrolls a list so the item can be seen, if it's in one of this app's lists.</summary>
+        void ScrollTo(RectTransform item);
+
+        /// <summary>Up or down was pressed with nothing that way to pick: scroll the list on anyway. 1 is down.</summary>
+        void Nudge(int direction);
+
+        /// <summary>Whether the controller should pass over this, like a scroll arrow it has no use for.</summary>
+        bool Skips(Selectable item);
+    }
+
     /// <summary>
     /// Put this on the computer. Pressing the pickup key on it sits the player down at it: they stop moving, the view
     /// switches to a camera facing the screen, and the mouse moves a cursor on the screen's world space canvas instead of
     /// turning the head. Left click presses the buttons under the cursor, right click gets up again.
+    /// With a controller there's no cursor: the stick or d-pad moves an outline between the buttons, A presses the
+    /// outlined one and B goes back a screen, or gets up.
     /// The canvas's own Graphic Raycaster is switched off, so the real mouse can't click the screen from across the room.
     /// </summary>
     public class ComputerTerminal : MonoBehaviour, IInteractable
@@ -104,6 +123,13 @@ namespace StarterAssets
         private float _glideFromFov, _screenFov;
         private CinemachineCore.GetBlendOverrideDelegate _previousBlendOverride;
 
+        // controller
+        private SelectionFrame _frame;
+        private IControllerScreen _app;
+        private readonly MenuRepeat _repeat = new MenuRepeat();
+        private readonly List<Selectable> _choices = new List<Selectable>();
+        private int _satFrame = -1;
+
         // hooked in when sitting down rather than in OnEnable, because Cinemachine clears the hook when the game starts
         // (after OnEnable has already run)
         private void HookBlendOverride()
@@ -154,6 +180,9 @@ namespace StarterAssets
             }
 
             if (Cursor != null) Cursor.gameObject.SetActive(false);
+
+            _app = GetComponent<IControllerScreen>();
+            if (ScreenCanvas != null) _frame = SelectionFrame.Create(ScreenCanvas.transform);
 
             // the status line keeps sample text in the editor so it can be laid out, but starts the game empty
             if (StatusText != null) StatusText.text = "";
@@ -239,11 +268,13 @@ namespace StarterAssets
 
             if (Cursor != null)
             {
-                Cursor.gameObject.SetActive(true);
+                Cursor.gameObject.SetActive(!InputMode.IsController);
                 Cursor.SetAsLastSibling();
             }
 
-            MoveCursor(Vector2.zero);
+            // the press that sat the player down mustn't also press something on the screen
+            _satFrame = Time.frameCount;
+            if (!InputMode.IsController) MoveCursor(Vector2.zero);
             PlaySound(SitDown, "Sit Down");
         }
 
@@ -260,10 +291,14 @@ namespace StarterAssets
             _pressed = null;
 
             if (Cursor != null) Cursor.gameObject.SetActive(false);
+            if (_frame != null) _frame.Show(null);
+            OnScreenKeyboard.Close();
             _gliding = false;
             if (ScreenCamera != null) ScreenCamera.gameObject.SetActive(false);
             if (_controller != null) _controller.enabled = true;
 
+            // the press that got the player up mustn't also throw what they're holding
+            User.ForgetPresses();
             User.UsingComputer = null;
             User = null;
 
@@ -280,34 +315,71 @@ namespace StarterAssets
             UpdateGlide();
 
             // being sick gets the player up
-            if ((_actions != null && _actions.IsInSicknessEvent) || (_exitAction != null && _exitAction.WasPressedThisFrame()))
+            if (_actions != null && _actions.IsInSicknessEvent)
             {
                 Exit();
                 return;
             }
 
-            Vector2 mouse = _lookAction != null ? _lookAction.ReadValue<Vector2>() : Vector2.zero;
-            if (FlipVertical) mouse.y = -mouse.y;
-            MoveCursor(mouse);
+            // the pause menu and the on screen keyboard have the buttons to themselves
+            if (PauseMenu.InputBlocked || OnScreenKeyboard.InputBlocked)
+            {
+                UpdateHoldSound();
+                return;
+            }
+
+            bool controller = InputMode.IsController;
+            Gamepad pad = controller ? Gamepad.current : null;
+
+            if (_exitAction != null && _exitAction.WasPressedThisFrame())
+            {
+                // with a controller, B steps back through the screens first
+                if (!controller || _app == null || !_app.GoBack())
+                {
+                    Exit();
+                    return;
+                }
+                PlaySound(ButtonClick, "Button Click");
+            }
+
+            if (Cursor != null && Cursor.gameObject.activeSelf == controller) Cursor.gameObject.SetActive(!controller);
+
+            bool down, up, held;
+            if (controller)
+            {
+                Navigate();
+                down = pad != null && pad.buttonSouth.wasPressedThisFrame && Time.frameCount != _satFrame;
+                up = pad != null && pad.buttonSouth.wasReleasedThisFrame && _pressed != null;
+                held = pad != null && pad.buttonSouth.isPressed;
+            }
+            else
+            {
+                if (_frame != null) _frame.Show(null);
+                Vector2 mouse = _lookAction != null ? _lookAction.ReadValue<Vector2>() : Vector2.zero;
+                if (FlipVertical) mouse.y = -mouse.y;
+                MoveCursor(mouse);
+                down = _clickAction != null && _clickAction.WasPressedThisFrame();
+                up = _clickAction != null && _clickAction.WasReleasedThisFrame();
+                held = _clickAction != null && _clickAction.IsPressed();
+            }
 
             // press on the button under the cursor, click it if the cursor is still on it when let go, like a real mouse
             // clicking anywhere but the text box being typed in stops the typing
-            if (_clickAction != null && _clickAction.WasPressedThisFrame() &&
-                ComputerTextField.Focused != null && _hovered != ComputerTextField.Focused.gameObject)
+            if (down && ComputerTextField.Focused != null && _hovered != ComputerTextField.Focused.gameObject)
             {
                 ComputerTextField.Unfocus();
             }
 
-            if (_clickAction != null && _clickAction.WasPressedThisFrame()) PlaySound(MouseDown, "Mouse Down");
-            if (_clickAction != null && _clickAction.WasReleasedThisFrame()) PlaySound(MouseUp, "Mouse Up");
+            if (down) PlaySound(MouseDown, "Mouse Down");
+            if (up) PlaySound(MouseUp, "Mouse Up");
 
-            if (_clickAction != null && _clickAction.WasPressedThisFrame() && _hovered != null)
+            if (down && _hovered != null)
             {
                 _pressed = _hovered;
                 ExecuteEvents.Execute(_pressed, _pointer, ExecuteEvents.pointerDownHandler);
             }
 
-            if (_pressed != null && (_clickAction == null || !_clickAction.IsPressed()))
+            if (_pressed != null && !held)
             {
                 GameObject pressed = _pressed;
                 _pressed = null;
@@ -325,7 +397,114 @@ namespace StarterAssets
                 }
             }
 
+            // pressing a button also picks it for the menu system, which would then press it again with the same A
+            if (controller && EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null)
+            {
+                EventSystem.current.SetSelectedGameObject(null);
+            }
+
             UpdateHoldSound();
+        }
+
+        // -------------------------------------
+        // Controller
+
+        // keeps something on the screen outlined, and moves the outline with the stick or d-pad
+        private void Navigate()
+        {
+            Vector2Int step = _repeat.Read();
+            FindChoices();
+
+            Selectable current = null;
+            if (_hovered != null) _hovered.TryGetComponent(out current);
+
+            // the screen changed, or the player just sat down or picked up the controller: start at the top, like a menu
+            if (current == null || !_choices.Contains(current))
+            {
+                current = TopChoice();
+                if (current != null && _app != null) _app.ScrollTo((RectTransform)current.transform);
+                SetHovered(current != null ? current.gameObject : null);
+                if (current != null) _cursorPosition = CentreOf(current);
+            }
+            // holding A on a hold button keeps hold of it, whatever the stick does
+            else if (step != Vector2Int.zero && _pressed == null)
+            {
+                Selectable next = Neighbour(current, step);
+                if (next != null)
+                {
+                    if (_app != null) _app.ScrollTo((RectTransform)next.transform);
+                    current = next;
+                    SetHovered(next.gameObject);
+                    _cursorPosition = CentreOf(next);
+                }
+                else if (step.y != 0 && _app != null)
+                {
+                    _app.Nudge(-step.y);
+                }
+            }
+
+            if (_frame != null) _frame.Show(current != null ? (RectTransform)current.transform : null);
+        }
+
+        private void FindChoices()
+        {
+            _choices.Clear();
+
+            // a pop up takes over: only what's on it can be picked
+            ModalPanel modal = ScreenCanvas.GetComponentInChildren<ModalPanel>();
+            Transform root = modal != null ? modal.transform : ScreenCanvas.transform;
+
+            foreach (Selectable selectable in root.GetComponentsInChildren<Selectable>())
+            {
+                if (!selectable.IsActive() || !selectable.IsInteractable() || selectable is Scrollbar) continue;
+                if (_app != null && _app.Skips(selectable)) continue;
+                _choices.Add(selectable);
+            }
+        }
+
+        private Vector2 CentreOf(Selectable selectable)
+        {
+            RectTransform rect = (RectTransform)selectable.transform;
+            return ScreenCanvas.transform.InverseTransformPoint(rect.TransformPoint(rect.rect.center));
+        }
+
+        // the highest thing, preferring the middle of the screen. text boxes are passed over unless there's nothing else,
+        // so a press of A as a screen opens doesn't bring the keyboard up
+        private Selectable TopChoice()
+        {
+            Selectable best = null;
+            float bestScore = float.MaxValue;
+            foreach (Selectable choice in _choices)
+            {
+                Vector2 at = CentreOf(choice);
+                float score = -at.y + Mathf.Abs(at.x) * 0.5f;
+                if (choice is ComputerTextField) score += 10000.0f;
+                if (score < bestScore) { best = choice; bestScore = score; }
+            }
+            return best;
+        }
+
+        // the next thing in that direction, preferring ones in line with this one
+        private Selectable Neighbour(Selectable from, Vector2Int step)
+        {
+            Vector2 start = CentreOf(from);
+            Vector2 direction = step;
+            Selectable best = null;
+            float bestScore = float.MaxValue;
+
+            foreach (Selectable choice in _choices)
+            {
+                if (choice == from) continue;
+
+                Vector2 to = CentreOf(choice) - start;
+                float along = Vector2.Dot(to, direction);
+                if (along <= 1.0f) continue;
+
+                float across = Mathf.Abs(to.x * direction.y - to.y * direction.x);
+                float score = along + across * 2.0f;
+                if (score < bestScore) { best = choice; bestScore = score; }
+            }
+            return best;
         }
 
         // the hold loop plays for as long as a hold button is actually being held

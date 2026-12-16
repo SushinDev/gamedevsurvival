@@ -33,6 +33,8 @@ namespace StarterAssets
 
         /// <summary>The player camera's field of view as set in the scene, used when the setting is left at its default.</summary>
         public static float SceneFieldOfView { get; private set; } = 60.0f;
+        /// <summary>The camera the player looks through while walking around.</summary>
+        public static CinemachineCamera PlayerCamera { get; private set; }
 
         private UniversalRenderPipelineAsset _asset;
         private RenderPipelineAsset _originalQualityAsset;
@@ -40,7 +42,11 @@ namespace StarterAssets
         private int _originalFrameRate;
         private bool _originalAmbientOcclusion;
 
+        // a stick pushed all the way turns this much of the mouse's base speed, so 1x on the slider isn't too twitchy
+        private const float StickTurnScale = 0.6f;
+
         private FirstPersonController _controller;
+        private UnityEngine.InputSystem.PlayerInput _playerInput;
         private float _baseRotationSpeed = 1.0f;
         private CinemachineCamera _playerCamera;
 
@@ -66,9 +72,27 @@ namespace StarterAssets
             _controller = FindFirstObjectByType<FirstPersonController>();
             if (_controller != null) _baseRotationSpeed = _controller.RotationSpeed;
             _playerCamera = FindPlayerCamera();
+            PlayerCamera = _playerCamera;
             if (_playerCamera != null) SceneFieldOfView = _playerCamera.Lens.FieldOfView;
 
+            if (_controller != null) _playerInput = _controller.GetComponent<UnityEngine.InputSystem.PlayerInput>();
+
             GameSettings.OnChanged += ApplyAll;
+            InputMode.Changed += MatchControls;
+        }
+
+        // the player input only changes over by itself on a button press. this keeps it in step with the prompts, so
+        // moving the mouse after using a controller turns the view straight away
+        private void MatchControls()
+        {
+            if (_playerInput == null || !_playerInput.isActiveAndEnabled) return;
+
+            string scheme = InputMode.IsController ? "Gamepad" : "KeyboardMouse";
+            if (_playerInput.currentControlScheme == scheme) return;
+
+            if (InputMode.IsController) _playerInput.SwitchCurrentControlScheme(scheme, UnityEngine.InputSystem.Gamepad.current);
+            else if (UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Mouse.current != null)
+                _playerInput.SwitchCurrentControlScheme(scheme, UnityEngine.InputSystem.Keyboard.current, UnityEngine.InputSystem.Mouse.current);
         }
 
         // the mixer ignores volumes set before its first frame, so everything is applied here
@@ -77,6 +101,7 @@ namespace StarterAssets
         private void OnDestroy()
         {
             GameSettings.OnChanged -= ApplyAll;
+            InputMode.Changed -= MatchControls;
 
             // put back what would otherwise stay changed in the project after play stops
             QualitySettings.vSyncCount = _originalVSync;
@@ -121,7 +146,11 @@ namespace StarterAssets
                 _playerCamera.Lens = lens;
             }
 
-            if (_controller != null) _controller.RotationSpeed = _baseRotationSpeed * GameSettings.MouseSensitivity;
+            if (_controller != null)
+            {
+                _controller.RotationSpeed = _baseRotationSpeed * GameSettings.MouseSensitivity;
+                _controller.StickRotationSpeed = _baseRotationSpeed * StickTurnScale * GameSettings.ControllerSensitivity;
+            }
             StarterAssetsInputs.InvertY = GameSettings.InvertY;
 
             SetVolume(MasterParameter, GameSettings.MasterVolume);

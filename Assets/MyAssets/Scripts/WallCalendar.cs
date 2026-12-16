@@ -40,15 +40,22 @@ namespace StarterAssets
             }
 
             _days.OnDayChanged += Show;
+            _days.OnApartmentChanged += RentChanged;
             TrashZone.OnTotalCostChanged += TrashChanged;
             Show(_days.DaysPassed);
         }
 
         private void OnDestroy()
         {
-            if (_days != null) _days.OnDayChanged -= Show;
+            if (_days != null)
+            {
+                _days.OnDayChanged -= Show;
+                _days.OnApartmentChanged -= RentChanged;
+            }
             TrashZone.OnTotalCostChanged -= TrashChanged;
         }
+
+        private void RentChanged() => Show(_days.DaysPassed);
 
         private void TrashChanged(float total)
         {

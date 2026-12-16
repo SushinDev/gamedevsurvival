@@ -193,7 +193,8 @@ MonoBehaviour:
   IsFood: 0
   IsDeadCritter: 0
   Flushable: 0
-  CanBeBagged: 1
+  CanBeBagged: 0
+  CanGoInCrates: 1
   PickupPrompt: Pick up
   UsePrompt: Apply
   ThrowPrompt: Throw
@@ -221,6 +222,7 @@ MonoBehaviour:
   SicknessChange: 0
   InspirationChange: 0
   MotivationChange: 0
+  DrunkennessChange: 0
   SicknessWhileHeld: 0
   ConsumeOnUse: 1
   OnUsed:

@@ -1,8 +1,6 @@
 using TMPro;
 using UnityEngine;
-#if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
-#endif
 
 namespace StarterAssets
 {
@@ -19,6 +17,8 @@ namespace StarterAssets
         public TMP_Text Label;
         [Tooltip("{0} is the key's name")]
         public string Format = "[{0} Key]";
+        [Tooltip("The same, while a controller is being used")]
+        public string ControllerFormat = "[{0}]";
         [Tooltip("The player. Found in the scene if left empty")]
         public PlayerActions Player;
 
@@ -49,8 +49,12 @@ namespace StarterAssets
             bool able = CanDoIt();
             Label.enabled = able;
             // read every time, so a rebound key shows straight away
-            if (able) Label.text = string.Format(Format, KeyName());
+            if (able) Label.text = string.Format(InputMode.IsController ? ControllerFormat : Format, KeyName());
         }
+
+        private void OnEnable() => InputMode.Changed += RefreshNow;
+        private void OnDisable() => InputMode.Changed -= RefreshNow;
+        private void RefreshNow() => _timer = 0.0f;
 
         // the same rules PlayerActions goes by
         private bool CanDoIt()
@@ -59,36 +63,13 @@ namespace StarterAssets
 
             return Action == Need.Pee
                 ? _stats.PeeNeed > Player.PeeStartThreshold || GameMaster.CheatInfinitePee
-                : _stats.PoopNeed >= Player.PoopManualThreshold || GameMaster.CheatInfinitePoop;
+                : Player.CanPoop;
         }
 
         private string KeyName()
         {
-            string fallback = Action == Need.Pee ? "X" : "CTRL";
-#if ENABLE_INPUT_SYSTEM
             PlayerInput input = Player.GetComponent<PlayerInput>();
-            InputAction action = input != null && input.actions != null ? input.actions.FindAction(Action.ToString()) : null;
-            if (action == null || action.bindings.Count == 0) return fallback;
-
-            // the first keyboard and mouse binding, or the first binding if there isn't one
-            int index = 0;
-            for (int i = 0; i < action.bindings.Count; i++)
-            {
-                if (action.bindings[i].groups != null && action.bindings[i].groups.Contains("KeyboardMouse"))
-                {
-                    index = i;
-                    break;
-                }
-            }
-
-            string path = action.bindings[index].effectivePath ?? "";
-            if (path.ToLowerInvariant().Contains("ctrl")) return "CTRL";
-
-            string display = action.GetBindingDisplayString(index, InputBinding.DisplayStringOptions.DontIncludeInteractions);
-            return string.IsNullOrEmpty(display) ? fallback : display.Replace("Left ", "").Replace("Right ", "").ToUpperInvariant();
-#else
-            return fallback;
-#endif
+            return InputMode.Label(input != null ? input.actions : null, Action.ToString(), Action == Need.Pee ? "X" : "CTRL");
         }
     }
 }

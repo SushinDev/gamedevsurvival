@@ -28,6 +28,7 @@ namespace StarterAssets
         public const bool DefaultShowFps = false;
         public const float DefaultMouseSensitivity = 1.0f;
         public const bool DefaultInvertY = false;
+        public const float DefaultControllerSensitivity = 1.0f;
         public const float DefaultVolume = 1.0f;
 
         /// <summary>
@@ -77,6 +78,9 @@ namespace StarterAssets
 
         public static bool InvertY { get => GetBool("InvertY", DefaultInvertY); set => SetBool("InvertY", value); }
 
+        /// <summary>Multiplies how fast a controller's stick turns the view. 1 is normal.</summary>
+        public static float ControllerSensitivity { get => GetFloat("ControllerSensitivity", DefaultControllerSensitivity); set => SetFloat("ControllerSensitivity", Mathf.Clamp(value, 0.05f, 5.0f)); }
+
         // ---------- sound (0 to 1) ----------
 
         public static float MasterVolume { get => GetFloat("MasterVolume", DefaultVolume); set => SetFloat("MasterVolume", Mathf.Clamp01(value)); }
@@ -92,7 +96,7 @@ namespace StarterAssets
             foreach (string key in new[]
             {
                 "DisplayMode", "ResolutionWidth", "ResolutionHeight", "VSync", "FrameCap", "RenderScale", "Shadows", "AntiAliasing",
-                "AmbientOcclusion", "FieldOfView", "ShowFps", "MouseSensitivity", "InvertY",
+                "AmbientOcclusion", "FieldOfView", "ShowFps", "MouseSensitivity", "InvertY", "ControllerSensitivity",
                 "MasterVolume", "MusicVolume", "EffectsVolume", "AmbienceVolume",
             })
             {

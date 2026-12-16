@@ -75,6 +75,7 @@ namespace StarterAssets
             Text(Row(main, 110), "PAUSED", 72, TextAlignmentOptions.Center);
             pause.ResumeButton = MakeButton(main, "Resume", 440, 76);
             pause.SettingsButton = MakeButton(main, "Settings", 440, 76);
+            MakeButton(main, "Full Screen", 440, 76).gameObject.AddComponent<FullScreenButton>();   // hides itself on PC
             pause.CreditsButton = MakeButton(main, "Credits", 440, 76);
             pause.QuitButton = MakeButton(main, "Quit Game", 440, 76);
             pause.MainScreen = main.gameObject;
@@ -112,7 +113,8 @@ namespace StarterAssets
 
             RectTransform controls = Page("Controls Page", pages);
             settings.MouseSensitivity = SliderRow(controls, "Mouse Sensitivity", "{0:0.00}x", 1);
-            settings.InvertY = Option(controls, "Invert Mouse Y");
+            settings.InvertY = Option(controls, "Invert Look Y");
+            settings.ControllerSensitivity = SliderRow(controls, "Controller Sensitivity", "{0:0.00}x", 1);
             Text(Row(controls, 50), "KEYS", 32, TextAlignmentOptions.MidlineLeft).color = Accent;
             TMP_Text keys = Text(Row(controls, 380), "", 26, TextAlignmentOptions.TopLeft);
             keys.lineSpacing = 20;

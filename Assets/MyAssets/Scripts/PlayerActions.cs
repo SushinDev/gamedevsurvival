@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Unity.Cinemachine;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
 
 namespace StarterAssets
@@ -10,8 +11,8 @@ namespace StarterAssets
     /// Reads the pee and poop inputs from StarterAssetsInputs and carries out the actions.
     /// Pee: can start with the button once PeeNeed is above PeeStartThreshold, then runs for as long as the button is held
     ///      (until PeeNeed is 0). At 100 PeeNeed it starts on its own and keeps going until the button is pressed again.
-    /// Poop: can be used once PoopNeed reaches PoopManualThreshold. Spawns one poop for every PoopNeedReduction that can
-    ///      be taken off PoopNeed without going below 0. At 100 PoopNeed it happens on its own.
+    /// Poop: once PoopNeed reaches PoopManualThreshold, hold the key to strain and let go to push one out. More can follow
+    ///      while there is a PoopNeedReduction's worth left. At 100 PoopNeed for too long it all comes out on its own.
     /// Sickness event: at full Sickness the player either poops out some Hunger (double the poops) or vomits out some Thirst,
     ///      whichever they have more of, as long as it's at least Sickness Event Min Fuel. With not enough of either, they
     ///      vomit blood and lose health. Both are inspiring.
@@ -121,13 +122,23 @@ namespace StarterAssets
         [Tooltip("The poop button only works when PoopNeed is at or above this")]
         [Range(0.0f, 100.0f)] public float PoopManualThreshold = 75.0f;
         [Tooltip("PoopNeed used up by each poop. One poop is spawned for each full amount that fits in PoopNeed, so 75 PoopNeed makes 3 poops")]
-        public float PoopNeedReduction = 25.0f;
+        public float PoopNeedReduction = 22.0f;
         [Tooltip("Seconds between each poop when there is more than one, so they don't spawn inside each other")]
         public float PoopSpawnInterval = 0.15f;
         [Tooltip("Time in seconds after pooping before another poop session can start")]
         public float PoopCooldown = 0.5f;
         [Tooltip("Seconds the player can hold it once PoopNeed is full, before they are forced to poop. The countdown resets if PoopNeed drops below full")]
         public float PoopForcedDelay = 10.0f;
+
+        [Header("Straining (holding the poop key)")]
+        [Tooltip("How far the screen vibrates while straining, in meters. 0 turns it off")]
+        [Min(0.0f)] public float StrainShakeForce = 0.012f;
+        [Tooltip("Degrees the field of view narrows while straining. Negative widens it")]
+        public float StrainFovChange = 10.0f;
+        [Tooltip("Walking speed while straining, as a share of normal. No sprinting below 1")]
+        [Range(0.0f, 1.0f)] public float StrainSpeedMultiplier = 0.4f;
+        [Tooltip("Seconds to ease into and out of the strain")]
+        [Min(0.01f)] public float StrainEaseTime = 0.25f;
 
         [Header("Poop Shake")]
         [Tooltip("Sends the camera shake. Its Impulse Definition is set up for you from the settings below. " +
@@ -155,12 +166,12 @@ namespace StarterAssets
         public SoundEvent PeeLoop = new SoundEvent();
         [Tooltip("Plays once for every poop that comes out, normal or sick")]
         public SoundEvent PoopSpawned = new SoundEvent();
+        [Tooltip("Plays once when the poop key goes down and the straining starts")]
+        public SoundEvent PoopPrepare = new SoundEvent();
         [Tooltip("Plays once when a sickness event starts, before the vomiting and pooping (a groan, a stomach gurgle)")]
         public SoundEvent SicknessEventStart = new SoundEvent();
-        [Tooltip("Loops while vomiting")]
+        [Tooltip("Loops while vomiting, blood vomit included")]
         public SoundEvent VomitLoop = new SoundEvent();
-        [Tooltip("Plays once when the player vomits blood")]
-        public SoundEvent BloodVomit = new SoundEvent();
 
         /// <summary>Seconds left before a forced poop while PoopNeed is full, or -1 when there is no countdown running.</summary>
         public float PoopForcedCountdown => _poopFullTimer > 0.0f || _stats.PoopNeed >= _stats.PoopCapacity
@@ -197,12 +208,20 @@ namespace StarterAssets
         private bool _isSickPooping;
         private float _poopCooldownTimer;
         private float _poopFullTimer;
+        private bool _poopSession;       // one has been pushed out, so more can follow below the threshold
+        private bool _isStraining;
+        private float _strain;           // 0 to 1, how far into the strain the view and speed are
+        private float _strainShakeTimer;
+        private FirstPersonController _controller;
+        private PlayerInput _playerInput;
 
         private void Awake()
         {
             _input = GetComponent<StarterAssetsInputs>();
             _stats = GetComponent<PlayerStats>();
             _passOut = GetComponent<PassOut>();
+            _controller = GetComponent<FirstPersonController>();
+            _playerInput = GetComponent<PlayerInput>();
         }
 
         private void Start()
@@ -249,9 +268,13 @@ namespace StarterAssets
             // passed out: nothing happens until they wake up
             if (_passOut != null && _passOut.IsOut) return;
 
+#if UNITY_EDITOR
+            HandleCheatKeys();
+#endif
             HandlePee();
             HandlePoop();
             HandleVomit();
+            UpdateStrainEffects();
         }
 
         /// <summary>Stops any pee, poop, vomit or blood vomit straight away. Used when the player passes out.</summary>
@@ -275,7 +298,55 @@ namespace StarterAssets
             _isSickPooping = false;
             _poopCooldownTimer = 0.0f;
             _poopFullTimer = 0.0f;
+            _poopSession = false;
+            StopStraining();
+            _strain = 0.0f;
+            ApplyStrain();
         }
+
+        // -------------------------------------
+        // Editor cheat keys. None of this is in a build
+
+        // true while the M cheat key is held: pees however empty they are, without using any up
+        private bool _cheatPee;
+
+#if UNITY_EDITOR
+        // P vomit, L vomit blood, M (hold) pee, O poop
+        private void HandleCheatKeys()
+        {
+            _cheatPee = false;
+
+            // not while paused, or while the keys are being typed into something
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard == null || Time.timeScale == 0.0f || ComputerTextField.KeyboardCaptured || LetterWriter.IsOpen) return;
+
+            _cheatPee = keyboard.mKey.isPressed;
+
+            if (keyboard.oKey.wasPressedThisFrame)
+            {
+                Shake(PoopShakeForce);
+                SpawnPoopPrefab();
+            }
+
+            if (IsVomiting) return;
+
+            if (keyboard.pKey.wasPressedThisFrame)
+            {
+                // the vomit comes out of Thirst and stops when that runs out, so make sure there's enough for a full one
+                _stats.Thirst = Mathf.Max(_stats.Thirst, SicknessEventFuelLoss);
+                SoundManager.Play(BodyAudio, SicknessEventStart, this, "Sickness Event Start");
+                _stats.AddSickness(-SicknessEventSicknessReduction);
+                ChangeInspirationAndMotivation(SicknessEventInspiration, -SicknessEventMotivationLoss);
+                StartVomit();
+            }
+            else if (keyboard.lKey.wasPressedThisFrame)
+            {
+                // the same as the real thing, health loss included
+                SoundManager.Play(BodyAudio, SicknessEventStart, this, "Sickness Event Start");
+                StartBloodVomit();
+            }
+        }
+#endif
 
         // -------------------------------------
         // Vomit
@@ -323,6 +394,11 @@ namespace StarterAssets
                 return;
             }
 
+            StartVomit();
+        }
+
+        private void StartVomit()
+        {
             _isVomiting = true;
             _vomitLeft = SicknessEventFuelLoss;
             if (VomitParticles != null) VomitParticles.Play();
@@ -368,7 +444,7 @@ namespace StarterAssets
             _bloodVomitTimer = Mathf.Max(0.01f, BloodVomitDuration);
 
             if (BloodVomitParticles != null) BloodVomitParticles.Play();
-            SoundManager.Play(VomitAudio, BloodVomit, this, "Blood Vomit");
+            SoundManager.StartLoop(VomitAudio, VomitLoop, this, "Vomit Loop");
 
             // it hurts, but it does clear the sickness just like a normal sickness event.
             // the health goes last: if it knocks the player out, passing out stops everything started above
@@ -387,6 +463,7 @@ namespace StarterAssets
             {
                 _isBloodVomiting = false;
                 if (BloodVomitParticles != null) BloodVomitParticles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+                SoundManager.StopLoop(VomitAudio);
             }
         }
 
@@ -409,7 +486,7 @@ namespace StarterAssets
         {
             // only react to the frame the button goes down for starting, and for stopping an automatic pee
             // the pee key is ignored while typing on the computer
-            bool peeHeld = _input.pee && !ComputerTextField.KeyboardCaptured;
+            bool peeHeld = (_input.pee && !ComputerTextField.KeyboardCaptured) || _cheatPee;
             bool pressedThisFrame = peeHeld && !_peeWasHeld;
             _peeWasHeld = peeHeld;
 
@@ -435,7 +512,7 @@ namespace StarterAssets
                     SetPeeing(false);
                 }
             }
-            else if (pressedThisFrame && (need > PeeStartThreshold || GameMaster.CheatInfinitePee))
+            else if (pressedThisFrame && (need > PeeStartThreshold || GameMaster.CheatInfinitePee || _cheatPee))
             {
                 SetPeeing(true);
             }
@@ -451,7 +528,7 @@ namespace StarterAssets
                 UpdatePeeParticles();
 
                 // the Infinite Pee cheat never runs dry
-                if (!GameMaster.CheatInfinitePee)
+                if (!GameMaster.CheatInfinitePee && !_cheatPee)
                 {
                     _stats.AddPeeNeed(-PeeDrainPerSecond * Time.deltaTime);
 
@@ -593,7 +670,7 @@ namespace StarterAssets
             ParticleSystem particles = stream.Particles;
 
             // strength: read the particle speed off the curve, using PeeNeed as a 0-1 value
-            float peeNeed01 = GameMaster.CheatInfinitePee ? 1.0f : _stats.PeeNeed / PlayerStats.MaxValue;
+            float peeNeed01 = GameMaster.CheatInfinitePee || _cheatPee ? 1.0f : _stats.PeeNeed / PlayerStats.MaxValue;
             ParticleSystem.MainModule main = particles.main;
             float speed = PeeSpeedCurve.Evaluate(peeNeed01);
             main.startSpeed = speed;
@@ -658,6 +735,13 @@ namespace StarterAssets
         // -------------------------------------
         // Poop
 
+        /// <summary>
+        /// True when a press of the poop key will do something. It takes Poop Manual Threshold to get going, then more can be
+        /// pushed out one press at a time while there's a whole poop's worth left.
+        /// </summary>
+        public bool CanPoop => GameMaster.CheatInfinitePoop || _stats.PoopNeed >= PoopManualThreshold ||
+                               (_poopSession && _stats.PoopNeed >= PoopNeedReduction);
+
         private void HandlePoop()
         {
             if (_poopCooldownTimer > 0.0f)
@@ -665,11 +749,7 @@ namespace StarterAssets
                 _poopCooldownTimer -= Time.deltaTime;
             }
 
-            // each press of the poop key counts once, then it's used up. the Poop action is a Button, which only reports the
-            // press and never the release, so waiting for the key to come back up (as this used to) got stuck after the first
-            // poop. holding the key still can't spam poops: it's one press. ignored while typing on the computer
-            bool pressedThisFrame = _input.poop && !ComputerTextField.KeyboardCaptured;
-            _input.poop = false;
+            if (_stats.PoopNeed < PoopNeedReduction) _poopSession = false;
 
             // count down while PoopNeed is full. dropping below full lets the player off the hook
             if (_stats.PoopNeed >= _stats.PoopCapacity)
@@ -681,32 +761,110 @@ namespace StarterAssets
                 _poopFullTimer = 0.0f;
             }
 
+            HandleStrain();
+
             if (_isPooping || _poopCooldownTimer > 0.0f) return;
 
-            bool manual = pressedThisFrame && (_stats.PoopNeed >= PoopManualThreshold || GameMaster.CheatInfinitePoop);
-            // only while full, so a delay of 0 (poop the moment it fills) doesn't fire when it isn't
-            bool automatic = _stats.PoopNeed >= _stats.PoopCapacity && _poopFullTimer >= PoopForcedDelay;
-
-            if (manual || automatic)
+            // holding it too long: it all comes out on its own. only while full, so a delay of 0 (poop the moment it
+            // fills) doesn't fire when it isn't
+            if (_stats.PoopNeed >= _stats.PoopCapacity && _poopFullTimer >= PoopForcedDelay)
             {
-                bool atToilet = Toilet.Near(transform.position) != null;
-                PlaytestLog.Count(!manual ? "Accident: couldn't hold their poop" : atToilet ? "Pooped in the toilet" : "Pooped outside the toilet");
-                if (manual && atToilet) PlaytestLog.First("toilet use");
+                StopStraining();
+                _poopSession = false;
+                PlaytestLog.Count("Accident: couldn't hold their poop");
                 StartCoroutine(PoopRoutine());
             }
+        }
+
+        // holding the poop key strains: the screen vibrates, the view narrows and the player slows down. letting go poops.
+        // the action is read directly, because the input messages only report the press of a button and not its release
+        private void HandleStrain()
+        {
+            InputAction action = _playerInput != null && _playerInput.inputIsActive ? _playerInput.actions["Poop"] : null;
+
+            // pausing, typing, leaving the window or getting sick calls it off, and nothing comes out
+            if (action == null || Time.timeScale == 0.0f || !Application.isFocused && !Application.isEditor ||
+                ComputerTextField.KeyboardCaptured || LetterWriter.IsOpen || IsInSicknessEvent)
+            {
+                StopStraining();
+                return;
+            }
+
+            if (!_isStraining)
+            {
+                if (!action.WasPressedThisFrame() || _isPooping || _poopCooldownTimer > 0.0f || !CanPoop) return;
+
+                _isStraining = true;
+                _strainShakeTimer = 0.0f;
+                SoundManager.Play(PoopAudio, PoopPrepare, this, "Poop Prepare");
+            }
+
+            if (action.IsPressed())
+            {
+                _strainShakeTimer -= Time.deltaTime;
+                if (_strainShakeTimer <= 0.0f)
+                {
+                    // each shake fades out, so the next one starts before it's gone
+                    Shake(StrainShakeForce);
+                    _strainShakeTimer = Mathf.Max(0.05f, ShakeDuration * 0.5f);
+                }
+                return;
+            }
+
+            StopStraining();
+            if (CanPoop) PushOutPoop();
+        }
+
+        private void StopStraining() => _isStraining = false;
+
+        private void PushOutPoop()
+        {
+            bool atToilet = Toilet.Near(transform.position) != null;
+            PlaytestLog.Count(atToilet ? "Pooped in the toilet" : "Pooped outside the toilet");
+            if (atToilet) PlaytestLog.First("toilet use");
+
+            // the Infinite Poop cheat makes one out of nowhere when there isn't a whole one in there
+            if (_stats.PoopNeed >= PoopNeedReduction)
+            {
+                SpawnPoop();
+                _poopSession = true;
+            }
+            else
+            {
+                Shake(PoopShakeForce);
+                SpawnPoopPrefab();
+            }
+
+            _poopCooldownTimer = PoopCooldown;
+        }
+
+        // eases the view and walking speed into and out of the strain
+        private void UpdateStrainEffects()
+        {
+            float target = _isStraining ? 1.0f : 0.0f;
+            if (_strain == target) return;
+
+            _strain = Mathf.MoveTowards(_strain, target, Time.deltaTime / Mathf.Max(0.01f, StrainEaseTime));
+            ApplyStrain();
+        }
+
+        private void ApplyStrain()
+        {
+            float eased = Mathf.SmoothStep(0.0f, 1.0f, _strain);
+            if (_controller != null) _controller.SpeedMultiplier = Mathf.Lerp(1.0f, StrainSpeedMultiplier, eased);
+
+            CinemachineCamera view = SettingsApplier.PlayerCamera;
+            if (view == null) return;
+
+            LensSettings lens = view.Lens;
+            float normal = GameSettings.FieldOfView > 0.0f ? GameSettings.FieldOfView : SettingsApplier.SceneFieldOfView;
+            lens.FieldOfView = normal - StrainFovChange * eased;
+            view.Lens = lens;
         }
 
         private IEnumerator PoopRoutine()
         {
             _isPooping = true;
-
-            // the Infinite Poop cheat: with nothing in there, a press still makes one poop, out of nowhere. with something in
-            // there it comes out as usual, so a full meter still empties
-            if (GameMaster.CheatInfinitePoop && _stats.PoopNeed < PoopNeedReduction)
-            {
-                Shake(PoopShakeForce);
-                SpawnPoopPrefab();
-            }
 
             // one poop for every full PoopNeedReduction that fits in PoopNeed. PoopNeed is never taken below 0
             while (PoopNeedReduction > 0.0f && _stats.PoopNeed >= PoopNeedReduction)

@@ -184,6 +184,15 @@ namespace StarterAssets
 			}
 		}
 
+		/// <summary>Throws away any presses not acted on yet, for when they were meant for something else.</summary>
+		public void ForgetPresses()
+		{
+			if (_input == null) return;
+			_input.pickup = false;
+			_input.use = false;
+			_input.throwItem = false;
+		}
+
 		private void Update()
 		{
 			// holding something nasty slowly makes the player sick

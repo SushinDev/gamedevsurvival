@@ -255,7 +255,7 @@ namespace StarterAssets
             if (ActiveFromPlayerActions && _actions != null)
             {
                 if (Stat == StatType.PeeNeed) return _value > _actions.PeeStartThreshold;
-                if (Stat == StatType.PoopNeed) return _value >= _actions.PoopManualThreshold;
+                if (Stat == StatType.PoopNeed) return _actions.CanPoop;
                 return false;
             }
 

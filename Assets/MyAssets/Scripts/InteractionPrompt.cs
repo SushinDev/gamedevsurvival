@@ -71,6 +71,7 @@ namespace StarterAssets
             Interaction.OnCanPlaceChanged += HandleCanReleaseChanged;
             Interaction.OnLookedAtWaterChanged += HandleWaterChanged;
             Crate.ContentsChanged += HandleCrateContentsChanged;
+            InputMode.Changed += Refresh;
             Refresh();
         }
 
@@ -87,6 +88,7 @@ namespace StarterAssets
             Interaction.OnCanPlaceChanged -= HandleCanReleaseChanged;
             Interaction.OnLookedAtWaterChanged -= HandleWaterChanged;
             Crate.ContentsChanged -= HandleCrateContentsChanged;
+            InputMode.Changed -= Refresh;
         }
 
         private void HandleCanReleaseChanged(bool canRelease)
@@ -255,36 +257,7 @@ namespace StarterAssets
             if (unavailable) _builder.Append("</color>");
         }
 
-        private string GetKeyName(string actionName, string fallbackKey)
-        {
-#if ENABLE_INPUT_SYSTEM
-            if (_playerInput != null && _playerInput.actions != null)
-            {
-                InputAction action = _playerInput.actions.FindAction(actionName);
-
-                if (action != null)
-                {
-                    // use the first keyboard and mouse binding, or the first binding if there isn't one
-                    int index = 0;
-
-                    for (int i = 0; i < action.bindings.Count; i++)
-                    {
-                        if (action.bindings[i].groups.Contains("KeyboardMouse"))
-                        {
-                            index = i;
-                            break;
-                        }
-                    }
-
-                    if (action.bindings.Count > 0)
-                    {
-                        string display = action.GetBindingDisplayString(index);
-                        if (!string.IsNullOrEmpty(display)) return display;
-                    }
-                }
-            }
-#endif
-            return fallbackKey;
-        }
+        private string GetKeyName(string actionName, string fallbackKey) =>
+            InputMode.Label(_playerInput != null ? _playerInput.actions : null, actionName, fallbackKey);
     }
 }

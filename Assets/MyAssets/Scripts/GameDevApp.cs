@@ -35,6 +35,8 @@ namespace StarterAssets
         public RectTransform BarFill;
         [Tooltip("Optional. Next to the bar: the extra chance of success overworking this part is adding")]
         public TMP_Text BonusText;
+        [Tooltip("Optional. The % chance that locking in a new idea right now makes a good one")]
+        public TMP_Text ChanceText;
         public Button NextButton;
         [Tooltip("Optional. Sums up the game so far, updating as the player types")]
         public TMP_Text PitchText;
@@ -250,7 +252,7 @@ namespace StarterAssets
     /// Each part's quality is rolled when it is locked in, based on Inspiration, and kept hidden until the review.
     /// Typing something that was used before reuses it, at a lower quality each time.
     /// </summary>
-    public class GameDevApp : MonoBehaviour
+    public class GameDevApp : MonoBehaviour, IControllerScreen
     {
         private enum Screen { Home, Complexity, Title, Part, ShipIt, Review, Ideas, Library, Upgrades }
 
@@ -305,6 +307,8 @@ namespace StarterAssets
         public RectTransform MechanicBarFill;
         [Tooltip("Optional. Next to the bar: the extra chance of success overworking it is adding")]
         public TMP_Text MechanicBonusText;
+        [Tooltip("Optional. The % chance that locking in a new mechanic right now makes a good one")]
+        public TMP_Text MechanicChanceText;
         public Button MechanicNextButton;
         [Tooltip("Optional. Sums up the game so far, updating as the player types")]
         public TMP_Text MechanicPitchText;
@@ -320,6 +324,8 @@ namespace StarterAssets
         public RectTransform SubjectBarFill;
         [Tooltip("Optional. Next to the bar: the extra chance of success overworking it is adding")]
         public TMP_Text SubjectBonusText;
+        [Tooltip("Optional. The % chance that locking in a new subject right now makes a good one")]
+        public TMP_Text SubjectChanceText;
         public Button SubjectNextButton;
         [Tooltip("Optional. Sums up the game so far, updating as the player types")]
         public TMP_Text SubjectPitchText;
@@ -493,6 +499,8 @@ namespace StarterAssets
         [Tooltip("The button's normal words. Taken from the Scrap Label's own text when it has some, so edit it there")]
         public string ScrapText = "Scrap";
         public string ScrapConfirmText = "Click again to scrap!";
+        [Tooltip("The same, while a controller is being used")]
+        public string ControllerScrapConfirmText = "Press A again to scrap!";
         [Tooltip("How long the second click has before the button calms down again")]
         [Min(0.5f)] public float ScrapConfirmSeconds = 3.0f;
         [Tooltip("Plays when a game is scrapped")]
@@ -564,6 +572,13 @@ namespace StarterAssets
         [Header("Develop")]
         [Tooltip("What the Develop button says until the idea is locked in. After that it shows Develop and its percent")]
         public string LockToDevelopText = "Lock Idea to Develop";
+
+        [Header("Good Idea Chance")]
+        [Tooltip("{0} is the % chance of an idea good enough for a good review (Balance's Good Review Score), at the player's " +
+                 "Inspiration right now. Once it's locked in, the chance it had")]
+        public string ChanceFormat = "Good idea: {0}%";
+        [Tooltip("Shown instead for an idea used before, as it isn't rolled again")]
+        public string UsedChanceText = "Used before";
 
         [Header("Overwork")]
         [Tooltip("The text next to a bar once it's past 100%. {0} is the extra chance of success, like 2.5")]
@@ -759,13 +774,13 @@ namespace StarterAssets
             {
                 Panel = CoreMechanicPanel, Field = VerbField, SecondField = GerundField, RandomButton = MechanicRandomButton, PastIdeasButton = MechanicPastIdeasButton,
                 LockButton = MechanicLockButton, DevelopButton = MechanicDevelopButton, DevelopLabel = MechanicDevelopLabel,
-                BarBack = MechanicBarBack, BarFill = MechanicBarFill, BonusText = MechanicBonusText, NextButton = MechanicNextButton, PitchText = MechanicPitchText,
+                BarBack = MechanicBarBack, BarFill = MechanicBarFill, BonusText = MechanicBonusText, ChanceText = MechanicChanceText, NextButton = MechanicNextButton, PitchText = MechanicPitchText,
             };
             _subjectScreen = new PartScreen
             {
                 Panel = CoreSubjectPanel, Field = NounField, SecondField = PluralNounField, RandomButton = SubjectRandomButton, PastIdeasButton = SubjectPastIdeasButton,
                 LockButton = SubjectLockButton, DevelopButton = SubjectDevelopButton, DevelopLabel = SubjectDevelopLabel,
-                BarBack = SubjectBarBack, BarFill = SubjectBarFill, BonusText = SubjectBonusText, NextButton = SubjectNextButton, PitchText = SubjectPitchText,
+                BarBack = SubjectBarBack, BarFill = SubjectBarFill, BonusText = SubjectBonusText, ChanceText = SubjectChanceText, NextButton = SubjectNextButton, PitchText = SubjectPitchText,
             };
 
             Listen(MakeGameButton, OpenGameMaker);
@@ -827,6 +842,8 @@ namespace StarterAssets
             }
 
             if (IdeaPickerPanel != null) IdeaPickerPanel.SetActive(false);
+            if (IdeaPickerPanel != null) IdeaPickerPanel.AddComponent<ModalPanel>();
+            if (ReuseWarningPanel != null) ReuseWarningPanel.AddComponent<ModalPanel>();
             Listen(IdeasPrevButton, () => { _ideasPage--; RefreshIdeas(); });
             Listen(IdeasNextButton, () => { _ideasPage++; RefreshIdeas(); });
             Listen(LibraryPrevButton, () => { _libraryPage--; RefreshLibrary(); });
@@ -864,6 +881,40 @@ namespace StarterAssets
             CloseReuseWarning();
             GoHome();
         }
+
+        // the controller's B: closes a pop up, or presses this screen's home button if it has one
+        public bool GoBack()
+        {
+            if (IdeaPickerPanel != null && IdeaPickerPanel.activeSelf)
+            {
+                CloseIdeaPicker();
+                return true;
+            }
+
+            if (ReuseWarningPanel != null && ReuseWarningPanel.activeSelf)
+            {
+                CloseReuseWarning();
+                return true;
+            }
+
+            if (_screen == Screen.Home || Terminal == null || Terminal.ScreenCanvas == null) return false;
+
+            foreach (Button button in Terminal.ScreenCanvas.GetComponentsInChildren<Button>())
+            {
+                if (!button.IsInteractable()) continue;
+                for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
+                {
+                    if (button.onClick.GetPersistentMethodName(i) != nameof(GoHome)) continue;
+                    button.onClick.Invoke();
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public void ScrollTo(RectTransform item) { }   // nothing here scrolls
+        public bool Skips(Selectable item) => false;
+        public void Nudge(int direction) { }
 
         private static void Listen(Button button, UnityEngine.Events.UnityAction action)
         {
@@ -909,6 +960,7 @@ namespace StarterAssets
 
                 // the pitch follows the boxes as they're typed in
                 if (onScreen) ShowPitch(screen.PitchText, PitchTemplate(kind));
+                if (onScreen) ShowChance(screen, picked, kind);
             }
 
             // the scrap button calms down if the second click doesn't come in time
@@ -919,6 +971,41 @@ namespace StarterAssets
             if (_screen == Screen.ShipIt) DoWork(stats, PolishButton, ref PolishTime, Balance.PolishSeconds, Balance.PolishDrain, DevelopSpeed);
             ShowProgress(PolishLabel, "Polish", PolishBarBack, PolishBarFill, PolishTime / Balance.PolishSeconds);
             ShowBonus(PolishBonusText, PolishButton, PolishTime, Balance.PolishSeconds);
+        }
+
+        /// <summary>The % chance a new idea comes out good enough for a good review, at the given Inspiration (0-100).</summary>
+        public float GoodIdeaPercent(float inspiration) => GoodPercent(GetChancePercents(inspiration));
+
+        private float GoodPercent(float[] percents)
+        {
+            float good = 0.0f;
+            for (int i = 0; i < percents.Length && i < Balance.QualityTiers.Length; i++)
+            {
+                if (Balance.QualityTiers[i].Score >= Balance.GoodReviewScore) good += percents[i];
+            }
+            return good;
+        }
+
+        private void ShowChance(PartScreen screen, PickedWord picked, WordKind kind)
+        {
+            if (screen.ChanceText == null) return;
+
+            bool used;
+            float percent = 0.0f;
+            if (picked.IsSet)
+            {
+                used = picked.Reused;
+                if (!used) percent = GoodPercent(picked.ChancePercents ?? GetChancePercents(picked.InspirationAtRoll));
+            }
+            else
+            {
+                string typed = Clean(screen.Field != null ? screen.Field.Value : "");
+                used = typed.Length > 0 && CreatedWords.Exists(w => w.Kind == kind && string.Equals(w.Word, typed, StringComparison.OrdinalIgnoreCase));
+                if (!used) percent = GoodIdeaPercent(CurrentInspiration());
+            }
+
+            string text = used ? UsedChanceText : string.Format(ChanceFormat, Mathf.RoundToInt(percent));
+            if (screen.ChanceText.text != text) screen.ChanceText.text = text;
         }
 
         // only rewritten when a word or the template changes, so random bank words don't flicker every frame
@@ -1295,7 +1382,7 @@ namespace StarterAssets
             }
 
             _scrapArmedUntil = Time.time + ScrapConfirmSeconds;
-            if (ScrapLabel != null) ScrapLabel.text = ScrapConfirmText;
+            if (ScrapLabel != null) ScrapLabel.text = InputMode.IsController ? ControllerScrapConfirmText : ScrapConfirmText;
             PlayAppSound(ScrapWarnSound, "Scrap Warn Sound");
         }
 

@@ -12,7 +12,7 @@ namespace StarterAssets
     /// anywhere else stops typing. Unity's own input field relies on the real mouse, which the computer doesn't use,
     /// so this reads the keyboard itself. While it has focus, the pee and poop keys are ignored (see KeyboardCaptured).
     /// </summary>
-    public class ComputerTextField : Selectable, IPointerClickHandler
+    public class ComputerTextField : Selectable, IPointerClickHandler, OnScreenKeyboard.ITarget
     {
         [Tooltip("The text that shows what was typed")]
         public TMP_Text Text;
@@ -64,7 +64,9 @@ namespace StarterAssets
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (IsInteractable()) Focus();
+            if (!IsInteractable()) return;
+            Focus();
+            if (InputMode.IsController) OnScreenKeyboard.Open(this);
         }
 
         public void Focus()
@@ -88,12 +90,42 @@ namespace StarterAssets
         {
             if (Focused != this || !IsInteractable() || PauseMenu.InputBlocked) return;
             if (char.IsControl(c)) return; // backspace and enter are handled in Update
+            TypeCharacter(c);
+        }
+
+        private void TypeCharacter(char c)
+        {
             if (MaxLength > 0 && _value.Length >= MaxLength) return;
 
             // fully drunk, vowels sometimes come out wrong
             _value += DrunkEffects.Slur(c);
             Refresh();
             PlayTerminalSound(t => t.KeyTyped, "Key Typed");
+        }
+
+        // -------------------------------------
+        // The on screen keyboard, for controllers
+
+        string OnScreenKeyboard.ITarget.Typed => _value;
+        bool OnScreenKeyboard.ITarget.StillTyping => Focused == this && isActiveAndEnabled && IsInteractable();
+        void OnScreenKeyboard.ITarget.Type(char c) => TypeCharacter(c);
+        void OnScreenKeyboard.ITarget.Backspace() => Backspace();
+        void OnScreenKeyboard.ITarget.Cancel() => Unfocus();
+
+        // Done is the same as Enter. if that moved typing to another box, the keyboard follows it there
+        bool OnScreenKeyboard.ITarget.Done()
+        {
+            PlayTerminalSound(t => t.Submit, "Submit");
+            OnSubmitted?.Invoke(_value);
+
+            if (Focused != null && Focused != this)
+            {
+                OnScreenKeyboard.Open(Focused);
+                return true;
+            }
+
+            if (Focused == this) Unfocus();
+            return false;
         }
 
         // the typing sounds live on the computer this text box is on, so every box on it sounds the same

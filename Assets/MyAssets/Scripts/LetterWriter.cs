@@ -12,7 +12,7 @@ namespace StarterAssets
     /// While it's open the player stands still, their stats are frozen and the real mouse cursor is shown.
     /// Enter submits, Escape cancels. Submitting mails the letter straight away, the same as putting it in the Mailbox.
     /// </summary>
-    public class LetterWriter : MonoBehaviour
+    public class LetterWriter : MonoBehaviour, OnScreenKeyboard.ITarget
     {
         public static LetterWriter Instance { get; private set; }
 
@@ -107,9 +107,7 @@ namespace StarterAssets
                 _player.OnSlept += Cancel;
             }
 
-            Input.Select();
-            Input.ActivateInputField();
-            Input.MoveTextEnd(false);
+            StartTyping();
 
             SoundManager.Play(Audio, OpenSound, this, "Open Sound");
             return true;
@@ -178,6 +176,7 @@ namespace StarterAssets
             _letter = null;
             _player = null;
 
+            OnScreenKeyboard.Close();
             if (Input != null) Input.DeactivateInputField();
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
             if (Root != null) Root.SetActive(false);
@@ -195,7 +194,63 @@ namespace StarterAssets
             }
 
             Keyboard keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) Cancel();
+            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+            {
+                Cancel();
+                return;
+            }
+
+            if (PauseMenu.InputBlocked) return;
+
+            // switching between controller and keyboard part way through changes how the word is typed
+            if (InputMode.IsController != _controllerTyping) StartTyping();
+            // the controller's buttons belong to the on screen keyboard, not to whatever the menu system has picked
+            if (_controllerTyping && EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null)
+            {
+                EventSystem.current.SetSelectedGameObject(null);
+            }
+        }
+
+        private bool _controllerTyping;
+
+        private void StartTyping()
+        {
+            _controllerTyping = InputMode.IsController;
+            if (_controllerTyping)
+            {
+                Input.DeactivateInputField();
+                if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
+                OnScreenKeyboard.Open(this);
+            }
+            else
+            {
+                Input.Select();
+                Input.ActivateInputField();
+                Input.MoveTextEnd(false);
+            }
+        }
+
+        // -------------------------------------
+        // The on screen keyboard, for controllers: Done sends the letter, B cancels
+
+        string OnScreenKeyboard.ITarget.Typed => Input != null ? Input.text : "";
+        bool OnScreenKeyboard.ITarget.StillTyping => _letter != null;
+        void OnScreenKeyboard.ITarget.Cancel() => Cancel();
+
+        void OnScreenKeyboard.ITarget.Type(char c)
+        {
+            if (Input != null && Input.text.Length < MaxLength) Input.text += c;
+        }
+
+        void OnScreenKeyboard.ITarget.Backspace()
+        {
+            if (Input != null && Input.text.Length > 0) Input.text = Input.text.Substring(0, Input.text.Length - 1);
+        }
+
+        bool OnScreenKeyboard.ITarget.Done()
+        {
+            Submit();
+            return _letter != null;   // nothing typed yet: stay open
         }
 
         // the letter in the prompt reads with the word as it's typed, and Submit only works with something written

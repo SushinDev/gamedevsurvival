@@ -40,6 +40,7 @@ namespace StarterAssets
         [Header("Controls")]
         public SliderRow MouseSensitivity;
         public OptionRow InvertY;
+        public SliderRow ControllerSensitivity;
         [Tooltip("Lists the keys, read from the player's controls")]
         public TMP_Text KeyList;
 
@@ -73,10 +74,10 @@ namespace StarterAssets
             if (GameSettings.IsWeb) HideDesktopOnlyRows();
         }
 
-        // the browser owns the window, so these do nothing there
+        // these do nothing in a browser: it owns the window, and the web quality level's renderer has no ambient occlusion
         private void HideDesktopOnlyRows()
         {
-            foreach (Component row in new Component[] { DisplayMode, Resolution, VSync, FrameCap })
+            foreach (Component row in new Component[] { DisplayMode, Resolution, VSync, FrameCap, AmbientOcclusion })
             {
                 if (row != null) row.gameObject.SetActive(false);
             }
@@ -127,6 +128,7 @@ namespace StarterAssets
 
             Listen(MouseSensitivity, v => GameSettings.MouseSensitivity = v);
             Listen(InvertY, i => GameSettings.InvertY = i == 1);
+            Listen(ControllerSensitivity, v => GameSettings.ControllerSensitivity = v);
 
             Listen(MasterVolume, v => GameSettings.MasterVolume = v / 100.0f);
             Listen(MusicVolume, v => GameSettings.MusicVolume = v / 100.0f);
@@ -154,12 +156,27 @@ namespace StarterAssets
 
             MouseSensitivity?.Show(0.1f, 3.0f, GameSettings.MouseSensitivity);
             InvertY?.Show(OnOff, GameSettings.InvertY ? 1 : 0);
-            if (KeyList != null) KeyList.text = DescribeKeys();
+            ControllerSensitivity?.Show(0.1f, 3.0f, GameSettings.ControllerSensitivity);
+            ShowKeys();
 
             MasterVolume?.Show(0, 100, Mathf.Round(GameSettings.MasterVolume * 100.0f), true);
             MusicVolume?.Show(0, 100, Mathf.Round(GameSettings.MusicVolume * 100.0f), true);
             EffectsVolume?.Show(0, 100, Mathf.Round(GameSettings.EffectsVolume * 100.0f), true);
             AmbienceVolume?.Show(0, 100, Mathf.Round(GameSettings.AmbienceVolume * 100.0f), true);
+        }
+
+        // the list reads as whatever's in the player's hands
+        private void OnEnable()
+        {
+            InputMode.Changed += ShowKeys;
+            ShowKeys();
+        }
+
+        private void OnDisable() => InputMode.Changed -= ShowKeys;
+
+        private void ShowKeys()
+        {
+            if (KeyList != null) KeyList.text = DescribeKeys();
         }
 
         // the frame limit only matters with VSync off
@@ -192,9 +209,10 @@ namespace StarterAssets
             Resolution.Show(names, index);
         }
 
-        // the keyboard and mouse keys for each of the player's actions, as the controls are set up
+        // the buttons or keys for each of the player's actions, as the controls are set up, for what's being used now
         private static string DescribeKeys()
         {
+            bool controller = InputMode.IsController;
             PlayerInput input = FindFirstObjectByType<PlayerInput>();
             StringBuilder text = new StringBuilder();
 
@@ -205,41 +223,22 @@ namespace StarterAssets
                 {
                     foreach (InputAction action in map.actions)
                     {
-                        string keys = action.name == "Look" ? "Mouse"
-                                    : action.name == "Move" ? "WASD / Arrow Keys"
-                                    : KeysFor(action);
-                        if (keys.Length > 0) text.Append("<b>").Append(Nice(action.name)).Append("</b><pos=40%><color=#F2BF4D>").Append(keys).Append("</color>").Append('\n');
+                        string keys = action.name == "Look" ? (controller ? "Right Stick" : "Mouse")
+                                    : action.name == "Move" ? (controller ? "Left Stick" : "WASD / Arrow Keys")
+                                    : InputMode.Label(input.actions, action.name, "");
+                        if (keys.Length > 0) AppendKey(text, Nice(action.name), keys);
                     }
                 }
             }
 
-            text.Append("<b>Pause</b><pos=40%><color=#F2BF4D>Esc / P</color>");
-            return text.ToString();
+            AppendKey(text, "Pause", controller ? "Start" : "Esc / P");
+            return text.ToString().TrimEnd('\n');
         }
 
-        private static string KeysFor(InputAction action)
+        private static void AppendKey(StringBuilder text, string action, string keys)
         {
-            List<string> keys = new List<string>();
-            for (int i = 0; i < action.bindings.Count; i++)
-            {
-                InputBinding binding = action.bindings[i];
-                if (binding.isPartOfComposite) continue;
-
-                bool keyboardOrMouse;
-                if (binding.isComposite)
-                {
-                    keyboardOrMouse = i + 1 < action.bindings.Count && IsKeyboardOrMouse(action.bindings[i + 1].path);
-                }
-                else keyboardOrMouse = IsKeyboardOrMouse(binding.path);
-
-                if (!keyboardOrMouse) continue;
-                string shown = action.GetBindingDisplayString(i);
-                if (!string.IsNullOrEmpty(shown) && !keys.Contains(shown)) keys.Add(shown);
-            }
-            return string.Join(" / ", keys);
+            text.Append("<b>").Append(action).Append("</b><pos=40%><color=#F2BF4D>").Append(keys).Append("</color>\n");
         }
-
-        private static bool IsKeyboardOrMouse(string path) => path != null && (path.StartsWith("<Keyboard>") || path.StartsWith("<Mouse>"));
 
         private static string Nice(string action)
         {
@@ -262,6 +261,17 @@ namespace StarterAssets
             Tint(GraphicsTab, page == GraphicsPage);
             Tint(ControlsTab, page == ControlsPage);
             Tint(SoundTab, page == SoundPage);
+        }
+
+        /// <summary>Moves to the tab before or after the one showing, for the controller's LB and RB. Returns its button.</summary>
+        public Button StepTab(int direction)
+        {
+            GameObject[] pages = { GraphicsPage, ControlsPage, SoundPage };
+            Button[] tabs = { GraphicsTab, ControlsTab, SoundTab };
+            int current = Array.FindIndex(pages, page => page != null && page.activeSelf);
+            int next = (Mathf.Max(0, current) + direction + pages.Length) % pages.Length;
+            ShowTab(pages[next]);
+            return tabs[next];
         }
 
         private void Tint(Button tab, bool selected)
