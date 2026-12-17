@@ -11,8 +11,8 @@ namespace StarterAssets
     /// Reads the pee and poop inputs from StarterAssetsInputs and carries out the actions.
     /// Pee: can start with the button once PeeNeed is above PeeStartThreshold, then runs for as long as the button is held
     ///      (until PeeNeed is 0). At 100 PeeNeed it starts on its own and keeps going until the button is pressed again.
-    /// Poop: once PoopNeed reaches PoopManualThreshold, hold the key to strain and let go to push one out. More can follow
-    ///      while there is a PoopNeedReduction's worth left. At 100 PoopNeed for too long it all comes out on its own.
+    /// Poop: once PoopNeed reaches PoopManualThreshold, hold the key to strain and let go to push one out.
+    ///      At 100 PoopNeed for too long it all comes out on its own.
     /// Sickness event: at full Sickness the player either poops out some Hunger (double the poops) or vomits out some Thirst,
     ///      whichever they have more of, as long as it's at least Sickness Event Min Fuel. With not enough of either, they
     ///      vomit blood and lose health. Both are inspiring.
@@ -120,7 +120,7 @@ namespace StarterAssets
         [Tooltip("Where the poop spawns from. Usually an empty child object placed behind the player")]
         public Transform PoopSpawnPoint;
         [Tooltip("The poop button only works when PoopNeed is at or above this")]
-        [Range(0.0f, 100.0f)] public float PoopManualThreshold = 75.0f;
+        [Range(0.0f, 100.0f)] public float PoopManualThreshold = 25.0f;
         [Tooltip("PoopNeed used up by each poop. One poop is spawned for each full amount that fits in PoopNeed, so 75 PoopNeed makes 3 poops")]
         public float PoopNeedReduction = 22.0f;
         [Tooltip("Seconds between each poop when there is more than one, so they don't spawn inside each other")]
@@ -208,7 +208,6 @@ namespace StarterAssets
         private bool _isSickPooping;
         private float _poopCooldownTimer;
         private float _poopFullTimer;
-        private bool _poopSession;       // one has been pushed out, so more can follow below the threshold
         private bool _isStraining;
         private float _strain;           // 0 to 1, how far into the strain the view and speed are
         private float _strainShakeTimer;
@@ -298,7 +297,6 @@ namespace StarterAssets
             _isSickPooping = false;
             _poopCooldownTimer = 0.0f;
             _poopFullTimer = 0.0f;
-            _poopSession = false;
             StopStraining();
             _strain = 0.0f;
             ApplyStrain();
@@ -736,11 +734,9 @@ namespace StarterAssets
         // Poop
 
         /// <summary>
-        /// True when a press of the poop key will do something. It takes Poop Manual Threshold to get going, then more can be
-        /// pushed out one press at a time while there's a whole poop's worth left.
+        /// True when a press of the poop key will do something. That is whenever PoopNeed is at least Poop Manual Threshold.
         /// </summary>
-        public bool CanPoop => GameMaster.CheatInfinitePoop || _stats.PoopNeed >= PoopManualThreshold ||
-                               (_poopSession && _stats.PoopNeed >= PoopNeedReduction);
+        public bool CanPoop => GameMaster.CheatInfinitePoop || _stats.PoopNeed >= PoopManualThreshold;
 
         private void HandlePoop()
         {
@@ -748,8 +744,6 @@ namespace StarterAssets
             {
                 _poopCooldownTimer -= Time.deltaTime;
             }
-
-            if (_stats.PoopNeed < PoopNeedReduction) _poopSession = false;
 
             // count down while PoopNeed is full. dropping below full lets the player off the hook
             if (_stats.PoopNeed >= _stats.PoopCapacity)
@@ -770,7 +764,6 @@ namespace StarterAssets
             if (_stats.PoopNeed >= _stats.PoopCapacity && _poopFullTimer >= PoopForcedDelay)
             {
                 StopStraining();
-                _poopSession = false;
                 PlaytestLog.Count("Accident: couldn't hold their poop");
                 StartCoroutine(PoopRoutine());
             }
@@ -827,7 +820,6 @@ namespace StarterAssets
             if (_stats.PoopNeed >= PoopNeedReduction)
             {
                 SpawnPoop();
-                _poopSession = true;
             }
             else
             {

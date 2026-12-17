@@ -501,6 +501,7 @@ namespace StarterAssets
         public string ScrapConfirmText = "Click again to scrap!";
         [Tooltip("The same, while a controller is being used")]
         public string ControllerScrapConfirmText = "Press A again to scrap!";
+        public string TouchScrapConfirmText = "Tap again to scrap!";
         [Tooltip("How long the second click has before the button calms down again")]
         [Min(0.5f)] public float ScrapConfirmSeconds = 3.0f;
         [Tooltip("Plays when a game is scrapped")]
@@ -767,6 +768,8 @@ namespace StarterAssets
 
             // the label's own words win, so renaming the button in the scene sticks
             if (ScrapLabel != null && !string.IsNullOrWhiteSpace(ScrapLabel.text)) ScrapText = ScrapLabel.text;
+            // with the label switched off, the button shows its icon and only uses words to confirm
+            _scrapShowsIcon = ScrapLabel != null && !ScrapLabel.gameObject.activeSelf;
 
             // the first two screens have their own Inspector sections from before complexity existed. wrap them up so all
             // six part screens work the same way
@@ -1372,6 +1375,17 @@ namespace StarterAssets
         // ---------- scrapping the game ----------
 
         private float _scrapArmedUntil;
+        private bool _scrapShowsIcon;
+
+        private void ShowScrapWords(bool words)
+        {
+            if (!_scrapShowsIcon || ScrapButton == null) return;
+            ScrapLabel.gameObject.SetActive(words);
+            foreach (Transform child in ScrapButton.transform)
+            {
+                if (child != ScrapLabel.transform) child.gameObject.SetActive(!words);
+            }
+        }
 
         private void PressScrap()
         {
@@ -1382,7 +1396,9 @@ namespace StarterAssets
             }
 
             _scrapArmedUntil = Time.time + ScrapConfirmSeconds;
-            if (ScrapLabel != null) ScrapLabel.text = InputMode.IsController ? ControllerScrapConfirmText : ScrapConfirmText;
+            if (ScrapLabel != null) ScrapLabel.text = InputMode.IsTouch ? TouchScrapConfirmText
+                : InputMode.IsController ? ControllerScrapConfirmText : ScrapConfirmText;
+            ShowScrapWords(true);
             PlayAppSound(ScrapWarnSound, "Scrap Warn Sound");
         }
 
@@ -1390,6 +1406,7 @@ namespace StarterAssets
         {
             _scrapArmedUntil = 0.0f;
             if (ScrapLabel != null) ScrapLabel.text = ScrapText;
+            ShowScrapWords(false);
         }
 
         /// <summary>Throws away the game being made and goes home. Its title is freed up again, and the ideas locked in

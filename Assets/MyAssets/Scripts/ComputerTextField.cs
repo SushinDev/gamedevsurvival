@@ -77,6 +77,8 @@ namespace StarterAssets
             Focused = this;
             if (old != null && old != this) old.Refresh();   // takes its caret away
             Refresh();
+            // a phone has no keys, so however a box gets picked, the keyboard comes with it
+            if (InputMode.IsTouch) OnScreenKeyboard.Open(this);
         }
 
         public static void Unfocus()

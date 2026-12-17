@@ -18,9 +18,11 @@ namespace StarterAssets
         public Button GraphicsTab;
         public Button ControlsTab;
         public Button SoundTab;
+        public Button DataTab;
         public GameObject GraphicsPage;
         public GameObject ControlsPage;
         public GameObject SoundPage;
+        public GameObject DataPage;
         [Tooltip("The tab button's colour while its page is showing, and while it isn't")]
         public Color TabSelected = new Color(0.95f, 0.75f, 0.3f, 1.0f);
         public Color TabNormal = new Color(0.22f, 0.22f, 0.26f, 1.0f);
@@ -41,6 +43,7 @@ namespace StarterAssets
         public SliderRow MouseSensitivity;
         public OptionRow InvertY;
         public SliderRow ControllerSensitivity;
+        public OptionRow TouchControlsRow;
         [Tooltip("Lists the keys, read from the player's controls")]
         public TMP_Text KeyList;
 
@@ -49,6 +52,16 @@ namespace StarterAssets
         public SliderRow MusicVolume;
         public SliderRow EffectsVolume;
         public SliderRow AmbienceVolume;
+
+        [Header("Data")]
+        [Tooltip("Erases the saved game and restarts. Pressed twice")]
+        public Button EraseProgressButton;
+        [Tooltip("Erases the words the player has written and restarts. Pressed twice")]
+        public Button EraseWordsButton;
+        [Tooltip("Shows where the saved files are. Only on a computer: hidden in a browser and on phones and tablets")]
+        public Button OpenSaveFolderButton;
+        public string EraseConfirmText = "Press again to erase";
+        [Min(0.5f)] public float EraseConfirmSeconds = 3.0f;
 
         [Header("Bottom")]
         public Button ResetButton;
@@ -68,10 +81,17 @@ namespace StarterAssets
         private readonly List<Vector2Int> _resolutions = new List<Vector2Int>();
         private bool _wired;
 
+        // the erase button waiting for its second press
+        private Button _armed;
+        private string _armedWords;
+        private float _armedUntil;
+
         private void Awake()
         {
             Wire();
             if (GameSettings.IsWeb) HideDesktopOnlyRows();
+            // a browser keeps saves inside itself and a phone hides them, so there is no folder to show
+            if (OpenSaveFolderButton != null) OpenSaveFolderButton.gameObject.SetActive(!GameSettings.IsWeb && !GameSettings.IsTouchDevice);
         }
 
         // these do nothing in a browser: it owns the window, and the web quality level's renderer has no ambient occlusion
@@ -107,6 +127,12 @@ namespace StarterAssets
             if (GraphicsTab != null) GraphicsTab.onClick.AddListener(() => ShowTab(GraphicsPage));
             if (ControlsTab != null) ControlsTab.onClick.AddListener(() => ShowTab(ControlsPage));
             if (SoundTab != null) SoundTab.onClick.AddListener(() => ShowTab(SoundPage));
+            if (DataTab != null) DataTab.onClick.AddListener(() => ShowTab(DataPage));
+            if (EraseProgressButton != null) EraseProgressButton.onClick.AddListener(() => PressErase(EraseProgressButton, EraseProgress));
+            if (EraseWordsButton != null) EraseWordsButton.onClick.AddListener(() => PressErase(EraseWordsButton, EraseWords));
+            // the folder above the save folder, which holds the player's words too
+            if (OpenSaveFolderButton != null) OpenSaveFolderButton.onClick.AddListener(
+                () => Application.OpenURL(new Uri(Application.persistentDataPath).AbsoluteUri));
             if (ResetButton != null) ResetButton.onClick.AddListener(() => { GameSettings.ResetAll(); Refresh(); });
             if (BackButton != null) BackButton.onClick.AddListener(() => { Close(); OnBack?.Invoke(); });
 
@@ -129,11 +155,58 @@ namespace StarterAssets
             Listen(MouseSensitivity, v => GameSettings.MouseSensitivity = v);
             Listen(InvertY, i => GameSettings.InvertY = i == 1);
             Listen(ControllerSensitivity, v => GameSettings.ControllerSensitivity = v);
+            Listen(TouchControlsRow, i => { GameSettings.TouchControls = i == 1; ShowKeys(); });
 
             Listen(MasterVolume, v => GameSettings.MasterVolume = v / 100.0f);
             Listen(MusicVolume, v => GameSettings.MusicVolume = v / 100.0f);
             Listen(EffectsVolume, v => GameSettings.EffectsVolume = v / 100.0f);
             Listen(AmbienceVolume, v => GameSettings.AmbienceVolume = v / 100.0f);
+        }
+
+        // -------------------------------------
+        // Erasing saved data
+
+        private void PressErase(Button button, Action erase)
+        {
+            if (_armed == button && Time.unscaledTime <= _armedUntil)
+            {
+                Disarm();
+                erase();
+                return;
+            }
+
+            Disarm();
+            TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);
+            if (label == null) return;
+            _armed = button;
+            _armedWords = label.text;
+            _armedUntil = Time.unscaledTime + EraseConfirmSeconds;
+            label.text = EraseConfirmText;
+        }
+
+        private void Disarm()
+        {
+            if (_armed != null) _armed.GetComponentInChildren<TMP_Text>(true).text = _armedWords;
+            _armed = null;
+        }
+
+        private void Update()
+        {
+            if (_armed != null && Time.unscaledTime > _armedUntil) Disarm();
+        }
+
+        private static void EraseProgress()
+        {
+            GameMaster.EraseSaveData();
+            GameRestart.Restart();
+        }
+
+        private static void EraseWords()
+        {
+            PlayerWords.EraseAll();
+            // the game itself is kept through the restart
+            SaveGame.SaveNow();
+            GameRestart.Restart();
         }
 
         private static void Listen(OptionRow row, Action<int> changed) { if (row != null) row.Changed += changed; }
@@ -157,6 +230,7 @@ namespace StarterAssets
             MouseSensitivity?.Show(0.1f, 3.0f, GameSettings.MouseSensitivity);
             InvertY?.Show(OnOff, GameSettings.InvertY ? 1 : 0);
             ControllerSensitivity?.Show(0.1f, 3.0f, GameSettings.ControllerSensitivity);
+            TouchControlsRow?.Show(OnOff, GameSettings.TouchControls ? 1 : 0);
             ShowKeys();
 
             MasterVolume?.Show(0, 100, Mathf.Round(GameSettings.MasterVolume * 100.0f), true);
@@ -172,7 +246,11 @@ namespace StarterAssets
             ShowKeys();
         }
 
-        private void OnDisable() => InputMode.Changed -= ShowKeys;
+        private void OnDisable()
+        {
+            InputMode.Changed -= ShowKeys;
+            Disarm();
+        }
 
         private void ShowKeys()
         {
@@ -212,6 +290,9 @@ namespace StarterAssets
         // the buttons or keys for each of the player's actions, as the controls are set up, for what's being used now
         private static string DescribeKeys()
         {
+            if (InputMode.IsTouch)
+                return "Drag the left side to move, and push past the ring to sprint.\nDrag the right side to look.\nButtons appear when they can be used.";
+
             bool controller = InputMode.IsController;
             PlayerInput input = FindFirstObjectByType<PlayerInput>();
             StringBuilder text = new StringBuilder();
@@ -257,17 +338,20 @@ namespace StarterAssets
             if (GraphicsPage != null) GraphicsPage.SetActive(page == GraphicsPage);
             if (ControlsPage != null) ControlsPage.SetActive(page == ControlsPage);
             if (SoundPage != null) SoundPage.SetActive(page == SoundPage);
+            if (DataPage != null) DataPage.SetActive(page == DataPage);
+            Disarm();
 
             Tint(GraphicsTab, page == GraphicsPage);
             Tint(ControlsTab, page == ControlsPage);
             Tint(SoundTab, page == SoundPage);
+            Tint(DataTab, page == DataPage);
         }
 
         /// <summary>Moves to the tab before or after the one showing, for the controller's LB and RB. Returns its button.</summary>
         public Button StepTab(int direction)
         {
-            GameObject[] pages = { GraphicsPage, ControlsPage, SoundPage };
-            Button[] tabs = { GraphicsTab, ControlsTab, SoundTab };
+            GameObject[] pages = { GraphicsPage, ControlsPage, SoundPage, DataPage };
+            Button[] tabs = { GraphicsTab, ControlsTab, SoundTab, DataTab };
             int current = Array.FindIndex(pages, page => page != null && page.activeSelf);
             int next = (Mathf.Max(0, current) + direction + pages.Length) % pages.Length;
             ShowTab(pages[next]);

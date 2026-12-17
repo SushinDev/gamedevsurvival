@@ -56,6 +56,7 @@ namespace StarterAssets
         private float _timeScale = 1.0f;
 
         private bool _lockedAtFrameEnd;
+        private bool _browserHadMouse;
         private float _ignoreKeysUntil;
         private static readonly WaitForEndOfFrame EndOfFrame = new WaitForEndOfFrame();
 
@@ -112,6 +113,25 @@ namespace StarterAssets
             }
         }
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")] private static extern int GameDevHasPointerLock();
+#endif
+
+        // In a browser, Unity can go on saying the mouse is locked after Esc has freed it, so the browser is asked too.
+        // True on the frame it lets go while the game still thinks it has it.
+        private bool BrowserTookMouse()
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            bool wanted = Cursor.lockState == CursorLockMode.Locked;
+            bool has = wanted && GameDevHasPointerLock() != 0;
+            bool taken = wanted && !has && _browserHadMouse;
+            _browserHadMouse = has;
+            return taken;
+#else
+            return false;
+#endif
+        }
+
         private bool CanPauseNow() => !IsPaused && !LetterWriter.IsOpen && isActiveAndEnabled;
 
         // pauses so that Resume locks the mouse again, and briefly ignores Esc so the same press doesn't also close the menu
@@ -125,7 +145,9 @@ namespace StarterAssets
 
         private void Update()
         {
-            if (WatchesFocus && _lockedAtFrameEnd && Cursor.lockState != CursorLockMode.Locked && CanPauseNow())
+            bool taken = BrowserTookMouse();
+            bool freed = _lockedAtFrameEnd && Cursor.lockState != CursorLockMode.Locked;
+            if (WatchesFocus && (taken || freed) && CanPauseNow())
             {
                 _lockedAtFrameEnd = false;
                 PauseAfterFocusLost();

@@ -268,13 +268,13 @@ namespace StarterAssets
 
             if (Cursor != null)
             {
-                Cursor.gameObject.SetActive(!InputMode.IsController);
+                Cursor.gameObject.SetActive(!InputMode.IsController && !InputMode.IsTouch);
                 Cursor.SetAsLastSibling();
             }
 
             // the press that sat the player down mustn't also press something on the screen
             _satFrame = Time.frameCount;
-            if (!InputMode.IsController) MoveCursor(Vector2.zero);
+            if (!InputMode.IsController && !InputMode.IsTouch) MoveCursor(Vector2.zero);
             PlaySound(SitDown, "Sit Down");
         }
 
@@ -342,10 +342,15 @@ namespace StarterAssets
                 PlaySound(ButtonClick, "Button Click");
             }
 
-            if (Cursor != null && Cursor.gameObject.activeSelf == controller) Cursor.gameObject.SetActive(!controller);
+            bool cursor = !controller && !InputMode.IsTouch;
+            if (Cursor != null && Cursor.gameObject.activeSelf != cursor) Cursor.gameObject.SetActive(cursor);
 
             bool down, up, held;
-            if (controller)
+            if (InputMode.IsTouch)
+            {
+                TouchPointer(out down, out up, out held);
+            }
+            else if (controller)
             {
                 Navigate();
                 down = pad != null && pad.buttonSouth.wasPressedThisFrame && Time.frameCount != _satFrame;
@@ -404,6 +409,39 @@ namespace StarterAssets
             }
 
             UpdateHoldSound();
+        }
+
+        // -------------------------------------
+        // Touch
+
+        // a finger works like the mouse, pointing straight at what's under it. dragging scrolls instead of pressing
+        private void TouchPointer(out bool down, out bool up, out bool held)
+        {
+            if (_frame != null) _frame.Show(null);
+            down = TouchControls.PointerDown && Time.frameCount != _satFrame;
+            held = TouchControls.PointerHeld;
+            up = !held && _pressed != null;
+
+            if (down) PointAt(TouchControls.PointerPosition);
+            else if (TouchControls.PointerDragged) SetHovered(null);
+
+            if (TouchControls.PointerScroll != 0 && _app != null) _app.Nudge(TouchControls.PointerScroll);
+        }
+
+        private void PointAt(Vector2 screenPoint)
+        {
+            RectTransform canvas = (RectTransform)ScreenCanvas.transform;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas, screenPoint, Camera.main, out Vector2 local)) return;
+            _cursorPosition = local;
+            MoveCursor(Vector2.zero);
+        }
+
+        /// <summary>The touch screen's Exit button: back a screen if there is one, otherwise gets up.</summary>
+        public void BackOrExit()
+        {
+            if (User == null) return;
+            if (_app != null && _app.GoBack()) PlaySound(ButtonClick, "Button Click");
+            else Exit();
         }
 
         // -------------------------------------

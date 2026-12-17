@@ -165,7 +165,8 @@ namespace StarterAssets
 
             _atScreen = Interaction.UsingComputer != null;
             // the key that gets up is the throw key (see ComputerTerminal)
-            if (_atScreen) AppendLine(ThrowKey, "Throw", ExitPrompt);
+            // the touch screen has an Exit button, so no hint is needed there
+            if (_atScreen && !InputMode.IsTouch) AppendLine(ThrowKey, "Throw", ExitPrompt);
             if (ExitText != null) ExitText.text = _builder.ToString();
             if (_atScreen)
             {

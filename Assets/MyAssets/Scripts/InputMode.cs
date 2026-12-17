@@ -15,7 +15,10 @@ namespace StarterAssets
         /// <summary>True while the controller was the last thing used.</summary>
         public static bool IsController { get; private set; }
 
-        /// <summary>Fires when the player switches between the controller and the keyboard and mouse.</summary>
+        /// <summary>True while the touch screen was the last thing used.</summary>
+        public static bool IsTouch { get; private set; }
+
+        /// <summary>Fires when the player switches between the controller, the keyboard and mouse, and the touch screen.</summary>
         public static event Action Changed;
 
         // a stick has to be pushed this far to count, so a worn one resting off centre doesn't take over
@@ -26,6 +29,8 @@ namespace StarterAssets
         private static void ResetStatics()
         {
             IsController = false;
+            IsTouch = false;
+            _lastTouch = -10.0f;
             Changed = null;
             InputSystem.onAfterUpdate -= Check;
         }
@@ -35,28 +40,59 @@ namespace StarterAssets
         {
             InputSystem.onAfterUpdate -= Check;
             InputSystem.onAfterUpdate += Check;
+
+            // a phone starts out on touch, before anything has been touched
+            IsTouch = GameSettings.TouchControls && GameSettings.IsTouchDevice;
         }
+
+        private static float _lastTouch = -10.0f;
 
         private static void Check()
         {
             // only the updates the game reads, not the editor's own
             if (InputState.currentUpdateType == InputUpdateType.Editor) return;
 
-            if (ControllerUsed()) Set(true);
-            else if (KeyboardOrMouseUsed()) Set(false);
+            bool touchOn = GameSettings.TouchControls;
+            if (touchOn && Touched())
+            {
+                _lastTouch = Time.unscaledTime;
+                Set(false, true);
+            }
+            else if (ControllerUsed()) Set(true, false);
+            // browsers copy a tap as a mouse click just after it, which mustn't count
+            else if (Time.unscaledTime - _lastTouch > 1.0f && KeyboardOrMouseUsed()) Set(false, false);
+            else if (IsTouch && !touchOn) Set(false, false);
         }
 
-        private static void Set(bool controller)
+        /// <summary>Told by the touch controls when a finger lands, however briefly.</summary>
+        public static void NoteTouch()
         {
-            if (IsController == controller) return;
+            _lastTouch = Time.unscaledTime;
+            Set(false, true);
+        }
+
+        // a tap can start and end between two frames, so a press or release counts as much as a finger held down
+        private static bool Touched()
+        {
+            Touchscreen screen = Touchscreen.current;
+            if (screen == null) return false;
+            var press = screen.primaryTouch.press;
+            return press.isPressed || press.wasPressedThisFrame || press.wasReleasedThisFrame;
+        }
+
+        private static void Set(bool controller, bool touch)
+        {
+            if (IsController == controller && IsTouch == touch) return;
             IsController = controller;
+            IsTouch = touch;
             Changed?.Invoke();
         }
 
         private static bool ControllerUsed()
         {
             Gamepad pad = Gamepad.current;
-            if (pad == null) return false;
+            // the touch buttons press a pretend controller of their own
+            if (pad == null || pad == TouchControls.Pad) return false;
 
             if (pad.leftStick.ReadValue().magnitude > StickDeadZone || pad.rightStick.ReadValue().magnitude > StickDeadZone) return true;
 
@@ -85,6 +121,8 @@ namespace StarterAssets
         /// </summary>
         public static string Label(InputActionAsset actions, string actionName, string fallback)
         {
+            if (IsTouch) return TouchName(actionName, fallback);
+
             InputAction action = actions != null ? actions.FindAction(actionName) : null;
             if (action == null) return fallback;
 
@@ -97,6 +135,17 @@ namespace StarterAssets
                 return Name(path, action.GetBindingDisplayString(i, InputBinding.DisplayStringOptions.DontIncludeInteractions));
             }
             return fallback;
+        }
+
+        // what the on screen button for an action says
+        private static string TouchName(string actionName, string fallback)
+        {
+            switch (actionName)
+            {
+                case "Pickup": return "Grab";
+                case "Use": case "Throw": case "Jump": case "Pee": case "Poop": return actionName;
+                default: return fallback;
+            }
         }
 
         private static string Name(string path, string display)

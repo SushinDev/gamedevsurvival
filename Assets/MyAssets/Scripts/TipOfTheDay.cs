@@ -137,6 +137,26 @@ namespace StarterAssets
             return Tips[index];
         }
 
+        /// <summary>
+        /// Leaves a one off letter where the tips go, on the same paper, with its word bank tokens filled in. It stays until
+        /// the player gets rid of it. False if there's no Tip Prefab or Spawn Point.
+        /// </summary>
+        public bool LeaveLetter(string letter, string letterName)
+        {
+            if (TipPrefab == null || SpawnPoint == null) return false;
+
+            // a little above the spot, so it doesn't appear inside the morning's tip
+            GameObject note = Instantiate(TipPrefab, SpawnPoint.position + Vector3.up * 0.15f, SpawnPoint.rotation);
+            note.name = TipPrefab.name;
+
+            TMP_Text text = note.GetComponentInChildren<TMP_Text>(true);
+            if (text != null) text.text = FillFirstNote(letter);
+
+            TipNote tipNote = note.GetComponent<TipNote>();
+            if (tipNote != null) tipNote.Set(Days != null ? Days.DaysPassed + 1 : 1, letterName, true);
+            return true;
+        }
+
         // the player has slept: yesterday's notes are tidied away, the old tips go on the shelf and today's is left
         private void StartDay(int daysPassed)
         {
@@ -269,7 +289,7 @@ namespace StarterAssets
             PlayerInteraction hand = FindFirstObjectByType<PlayerInteraction>();
             foreach (TipNote note in FindObjectsByType<TipNote>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                if (note == null) continue;
+                if (note == null || note.Keep) continue;
                 Item item = note.GetComponent<Item>();
                 if (hand != null && item != null && hand.HeldItem == item)
                 {

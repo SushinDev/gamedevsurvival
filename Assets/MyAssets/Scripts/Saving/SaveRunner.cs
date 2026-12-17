@@ -104,6 +104,23 @@ namespace StarterAssets
             if (SaveGame.SaveRequested) SaveGame.SaveNow();
         }
 
+        // a browser tab or a phone app can be closed without the game ever being told it's quitting, so it also saves
+        // whenever the player switches away. not in the editor, where clicking another window does that
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused) SaveOnLeaving();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) SaveOnLeaving();
+        }
+
+        private void SaveOnLeaving()
+        {
+            if (!Application.isEditor && _worldReady && enabled) SaveGame.SaveNow();
+        }
+
         private void OnApplicationQuit()
         {
             SaveGame.SaveNow();

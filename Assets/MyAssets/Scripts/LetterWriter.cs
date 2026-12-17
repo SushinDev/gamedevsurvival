@@ -203,7 +203,7 @@ namespace StarterAssets
             if (PauseMenu.InputBlocked) return;
 
             // switching between controller and keyboard part way through changes how the word is typed
-            if (InputMode.IsController != _controllerTyping) StartTyping();
+            if ((InputMode.IsController || InputMode.IsTouch) != _controllerTyping) StartTyping();
             // the controller's buttons belong to the on screen keyboard, not to whatever the menu system has picked
             if (_controllerTyping && EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null)
             {
@@ -215,7 +215,7 @@ namespace StarterAssets
 
         private void StartTyping()
         {
-            _controllerTyping = InputMode.IsController;
+            _controllerTyping = InputMode.IsController || InputMode.IsTouch;
             if (_controllerTyping)
             {
                 Input.DeactivateInputField();

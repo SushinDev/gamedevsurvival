@@ -81,6 +81,26 @@ namespace StarterAssets
         /// <summary>Multiplies how fast a controller's stick turns the view. 1 is normal.</summary>
         public static float ControllerSensitivity { get => GetFloat("ControllerSensitivity", DefaultControllerSensitivity); set => SetFloat("ControllerSensitivity", Mathf.Clamp(value, 0.05f, 5.0f)); }
 
+        /// <summary>Shows the on screen controls. Starts on for phones and tablets.</summary>
+        public static bool TouchControls { get => GetBool("TouchControls", IsTouchDevice); set => SetBool("TouchControls", value); }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")] private static extern int GameDevIsTouchFirst();
+#endif
+
+        /// <summary>True on a phone or tablet, including in its browser.</summary>
+        public static bool IsTouchDevice
+        {
+            get
+            {
+#if UNITY_WEBGL && !UNITY_EDITOR
+                return Application.isMobilePlatform || GameDevIsTouchFirst() != 0;
+#else
+                return Application.isMobilePlatform;
+#endif
+            }
+        }
+
         // ---------- sound (0 to 1) ----------
 
         public static float MasterVolume { get => GetFloat("MasterVolume", DefaultVolume); set => SetFloat("MasterVolume", Mathf.Clamp01(value)); }
@@ -96,7 +116,7 @@ namespace StarterAssets
             foreach (string key in new[]
             {
                 "DisplayMode", "ResolutionWidth", "ResolutionHeight", "VSync", "FrameCap", "RenderScale", "Shadows", "AntiAliasing",
-                "AmbientOcclusion", "FieldOfView", "ShowFps", "MouseSensitivity", "InvertY", "ControllerSensitivity",
+                "AmbientOcclusion", "FieldOfView", "ShowFps", "MouseSensitivity", "InvertY", "ControllerSensitivity", "TouchControls",
                 "MasterVolume", "MusicVolume", "EffectsVolume", "AmbienceVolume",
             })
             {

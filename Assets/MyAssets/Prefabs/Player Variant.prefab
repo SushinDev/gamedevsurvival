@@ -39215,7 +39215,7 @@ MonoBehaviour:
   BloodVomitDuration: 2
   PoopPrefab: {fileID: 3080308939614019264, guid: ab8e2214e225a35418bc5673ce7774f2, type: 3}
   PoopSpawnPoint: {fileID: 2827796947605010196}
-  PoopManualThreshold: 75
+  PoopManualThreshold: 25
   PoopNeedReduction: 22
   PoopSpawnInterval: 0.15
   PoopCooldown: 0.5

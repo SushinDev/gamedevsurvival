@@ -275,6 +275,13 @@ namespace StarterAssets
 			}
 		}
 
+		/// <summary>Turns the view by this many degrees, for dragging on a touch screen. Positive pitch looks down.</summary>
+		public void TouchLook(float yaw, float pitch)
+		{
+			SetPitch(_cinemachineTargetPitch + pitch);
+			transform.Rotate(Vector3.up * yaw);
+		}
+
 		/// <summary>Points the view up or down to this pitch in degrees (0 is level, positive looks down), with no roll.</summary>
 		public void SetPitch(float pitch)
 		{

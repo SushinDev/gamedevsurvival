@@ -47,7 +47,8 @@ namespace StarterAssets
             _timer = Interval;
 
             bool able = CanDoIt();
-            Label.enabled = able;
+            // the touch screen has a button of its own for it
+            Label.enabled = able && !InputMode.IsTouch;
             // read every time, so a rebound key shows straight away
             if (able) Label.text = string.Format(InputMode.IsController ? ControllerFormat : Format, KeyName());
         }

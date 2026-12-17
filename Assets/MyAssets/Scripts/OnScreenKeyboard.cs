@@ -56,6 +56,7 @@ namespace StarterAssets
         private bool _shift;
         private int _openedFrame;
         private float _backspaceRepeat;
+        private readonly System.Collections.Generic.HashSet<int> _touching = new System.Collections.Generic.HashSet<int>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -80,6 +81,7 @@ namespace StarterAssets
             _instance._panel.SetActive(true);
             if (!already)
             {
+                _instance._touching.Clear();
                 _instance._openedFrame = Time.frameCount;
                 _instance._row = 1;
                 _instance._column = 0;
@@ -102,13 +104,20 @@ namespace StarterAssets
             if (_target == null) return;
 
             // picking up the mouse or keyboard puts it away. typing carries on with the real keys
-            if (!InputMode.IsController || !_target.StillTyping)
+            if (!InputMode.IsController && !InputMode.IsTouch || !_target.StillTyping)
             {
                 Close();
                 return;
             }
 
             if (PauseMenu.InputBlocked) return;
+
+            Fit();
+            if (InputMode.IsTouch)
+            {
+                Taps();
+                return;
+            }
 
             Gamepad pad = Gamepad.current;
             // the press that opened the keyboard mustn't also type a letter
@@ -142,6 +151,52 @@ namespace StarterAssets
                 {
                     _target?.Backspace();
                     _backspaceRepeat = 0.08f;
+                }
+            }
+
+            if (_target != null) Refresh();
+        }
+
+        /// <summary>Puts the keyboard away and drops what was being typed, for the touch screen's Cancel button.</summary>
+        public static void CancelTyping()
+        {
+            if (_instance == null || _instance._target == null) return;
+            ITarget target = _instance._target;
+            Close();
+            target.Cancel();
+        }
+
+        // bigger keys for fingers, and names without the controller's buttons
+        private void Fit()
+        {
+            bool touch = InputMode.IsTouch;
+            GetComponent<CanvasScaler>().referenceResolution = touch ? new Vector2(1280.0f, 720.0f) : new Vector2(1920.0f, 1080.0f);
+            for (int c = 0; c < Bottom.Length; c++)
+                _labels[Rows.Length][c].text = "<noparse>" + (touch ? Bottom[c].Substring(0, Bottom[c].IndexOf(' ')) : Bottom[c]) + "</noparse>";
+        }
+
+        private void Taps()
+        {
+            foreach (UnityEngine.InputSystem.EnhancedTouch.Touch touch in UnityEngine.InputSystem.EnhancedTouch.Touch.activeTouches)
+            {
+                // only fingers that landed on the open keyboard count, so the tap that opened it doesn't type a letter
+                if (touch.phase == UnityEngine.InputSystem.TouchPhase.Began)
+                {
+                    if (Time.frameCount != _openedFrame) _touching.Add(touch.touchId);
+                    continue;
+                }
+                if (touch.phase != UnityEngine.InputSystem.TouchPhase.Ended || !_touching.Remove(touch.touchId)) continue;
+
+                for (int r = 0; r < _keys.Length && _target != null; r++)
+                {
+                    for (int c = 0; c < _keys[r].Length; c++)
+                    {
+                        if (!RectTransformUtility.RectangleContainsScreenPoint(_keys[r][c].rectTransform, touch.screenPosition)) continue;
+                        _row = r;
+                        _column = c;
+                        Press();
+                        break;
+                    }
                 }
             }
 
@@ -227,7 +282,10 @@ namespace StarterAssets
             float width = Rows[0].Length * (keyWidth + gap) - gap + edge * 2.0f;
             float height = (Rows.Length + 1) * (keyHeight + gap) - gap + typedHeight + gap + edge * 2.0f;
 
+            // taps and clicks on the keyboard mustn't also press the buttons it covers
+            gameObject.AddComponent<GraphicRaycaster>();
             Image panel = MakeImage(transform, "Panel", PanelColor);
+            panel.raycastTarget = true;
             RectTransform rect = panel.rectTransform;
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.0f);
             rect.anchoredPosition = new Vector2(0.0f, 24.0f);

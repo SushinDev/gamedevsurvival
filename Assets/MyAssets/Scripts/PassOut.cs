@@ -459,6 +459,8 @@ namespace StarterAssets
             for (int i = 0; i < dirt.Length; i++)
             {
                 if (dirt[i] == null || dirt[i].GetComponent<TrashBag>() != null) continue;
+                // the landlord's letter stays too: it only comes once
+                if (dirt[i].TryGetComponent(out TipNote note) && note.Keep) continue;
                 Destroy(dirt[i].gameObject);
             }
 

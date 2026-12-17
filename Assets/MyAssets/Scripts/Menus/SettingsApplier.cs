@@ -87,8 +87,18 @@ namespace StarterAssets
         {
             if (_playerInput == null || !_playerInput.isActiveAndEnabled) return;
 
+            // the touch buttons are a controller as far as the player input goes
+            if (InputMode.IsTouch)
+            {
+                if (TouchControls.Pad != null) _playerInput.SwitchCurrentControlScheme("Gamepad", TouchControls.Pad);
+                return;
+            }
+
             string scheme = InputMode.IsController ? "Gamepad" : "KeyboardMouse";
-            if (_playerInput.currentControlScheme == scheme) return;
+            // coming off the touch buttons onto a real controller keeps the scheme but changes the device
+            bool onTouchPad = false;
+            foreach (UnityEngine.InputSystem.InputDevice device in _playerInput.devices) onTouchPad |= device == TouchControls.Pad;
+            if (_playerInput.currentControlScheme == scheme && !onTouchPad) return;
 
             if (InputMode.IsController) _playerInput.SwitchCurrentControlScheme(scheme, UnityEngine.InputSystem.Gamepad.current);
             else if (UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Mouse.current != null)
@@ -96,7 +106,11 @@ namespace StarterAssets
         }
 
         // the mixer ignores volumes set before its first frame, so everything is applied here
-        private void Start() => ApplyAll();
+        private void Start()
+        {
+            ApplyAll();
+            if (InputMode.IsTouch) MatchControls();
+        }
 
         private void OnDestroy()
         {
