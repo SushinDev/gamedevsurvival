@@ -9,7 +9,7 @@ namespace StarterAssets
     /// </summary>
     public class RatSpawner : MonoBehaviour
     {
-        [Tooltip("The rat to spawn")]
+        [Tooltip("The rat to spawn when the RatSpawning script has no spawn table to pick from")]
         public GameObject RatPrefab;
         [Tooltip("Rats appear at a random spot within this distance of the spawner. 0 spawns right on it")]
         [Min(0.0f)] public float Radius = 0.0f;
@@ -33,11 +33,15 @@ namespace StarterAssets
         /// <summary>
         /// Makes a rat here. Returns null if there's no prefab, no walkable floor nearby, or the player would see it appear.
         /// </summary>
-        public GameObject Spawn()
+        public GameObject Spawn() => Spawn(null);
+
+        /// <summary>Makes this rat here, or the Rat Prefab if none is given.</summary>
+        public GameObject Spawn(GameObject rat)
         {
             WasWatched = false;
+            GameObject prefab = rat != null ? rat : RatPrefab;
 
-            if (RatPrefab == null)
+            if (prefab == null)
             {
                 Debug.LogWarning("[RatSpawner] No Rat Prefab set on " + name + ".", this);
                 return null;
@@ -48,7 +52,7 @@ namespace StarterAssets
 
             // look on the rats' own NavMesh, not the default humanoid one
             NavMeshQueryFilter filter = new NavMeshQueryFilter { areaMask = NavMesh.AllAreas };
-            NavMeshAgent agent = RatPrefab.GetComponent<NavMeshAgent>();
+            NavMeshAgent agent = prefab.GetComponent<NavMeshAgent>();
             if (agent != null) filter.agentTypeID = agent.agentTypeID;
 
             if (!NavMesh.SamplePosition(spot, out NavMeshHit hit, NavMeshSearchDistance, filter))
@@ -64,10 +68,10 @@ namespace StarterAssets
             }
 
             Quaternion facing = Quaternion.Euler(0.0f, Random.Range(0.0f, 360.0f), 0.0f);
-            GameObject rat = Instantiate(RatPrefab, hit.position, facing);
-            rat.name = RatPrefab.name;
-            if (GameMaster.Debugging) Debug.Log("[RatSpawner] " + name + " spawned a rat.", rat);
-            return rat;
+            GameObject made = Instantiate(prefab, hit.position, facing);
+            made.name = prefab.name;
+            if (GameMaster.Debugging) Debug.Log("[RatSpawner] " + name + " spawned a rat.", made);
+            return made;
         }
 
         // whether any of a few points around a rat-sized spot on the floor is on screen with a clear line to the camera

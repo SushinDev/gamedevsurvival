@@ -46,6 +46,8 @@ namespace StarterAssets
         public OptionRow TouchControlsRow;
         [Tooltip("Lists the keys, read from the player's controls")]
         public TMP_Text KeyList;
+        [Tooltip("The player's controls, for listing the keys where there's no player, like the start menu")]
+        public InputActionAsset Controls;
 
         [Header("Sound")]
         public SliderRow MasterVolume;
@@ -204,8 +206,8 @@ namespace StarterAssets
         private static void EraseWords()
         {
             PlayerWords.EraseAll();
-            // the game itself is kept through the restart
-            SaveGame.SaveNow();
+            // the game itself is kept through the restart. with none yet, saving would make an empty one that looks started
+            if (SaveGame.HasSave) SaveGame.SaveNow();
             GameRestart.Restart();
         }
 
@@ -288,7 +290,7 @@ namespace StarterAssets
         }
 
         // the buttons or keys for each of the player's actions, as the controls are set up, for what's being used now
-        private static string DescribeKeys()
+        private string DescribeKeys()
         {
             if (InputMode.IsTouch)
                 return "Drag the left side to move, and push past the ring to sprint.\nDrag the right side to look.\nButtons appear when they can be used.";
@@ -297,16 +299,17 @@ namespace StarterAssets
             PlayerInput input = FindFirstObjectByType<PlayerInput>();
             StringBuilder text = new StringBuilder();
 
-            if (input != null && input.actions != null)
+            InputActionAsset actions = input != null && input.actions != null ? input.actions : Controls;
+            if (actions != null)
             {
-                InputActionMap map = input.currentActionMap ?? input.actions.FindActionMap("Player");
+                InputActionMap map = (input != null ? input.currentActionMap : null) ?? actions.FindActionMap("Player");
                 if (map != null)
                 {
                     foreach (InputAction action in map.actions)
                     {
                         string keys = action.name == "Look" ? (controller ? "Right Stick" : "Mouse")
                                     : action.name == "Move" ? (controller ? "Left Stick" : "WASD / Arrow Keys")
-                                    : InputMode.Label(input.actions, action.name, "");
+                                    : InputMode.Label(actions, action.name, "");
                         if (keys.Length > 0) AppendKey(text, Nice(action.name), keys);
                     }
                 }

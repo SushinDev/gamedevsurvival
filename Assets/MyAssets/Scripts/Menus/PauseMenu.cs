@@ -12,10 +12,22 @@ namespace StarterAssets
     /// the computer.
     /// In a build it also pauses when the game loses focus or the mouse is freed by something outside the game (in a
     /// browser, Esc frees the mouse before the game sees the key). On the web, Quit is hidden.
+    /// The start menu is this same prefab with Is Start Menu ticked: it's open from the start, Resume becomes Start Game
+    /// and nothing pauses. So Settings and Credits only need changing in the prefab.
     /// </summary>
     [DefaultExecutionOrder(-500)]
     public class PauseMenu : MonoBehaviour
     {
+        [Header("Start Menu")]
+        [Tooltip("Ticked only in the start menu scene")]
+        public bool IsStartMenu;
+        [Tooltip("The heading on the main screen, which the start menu rewrites")]
+        public TMPro.TMP_Text Title;
+        public string StartTitle = "GAME DEV GAME";
+        public string StartLabel = "Start Game";
+        [Tooltip("The scene Start Game opens. It has to be in the build's scene list")]
+        public string GameScene = "Assets/MyAssets/TestScene.unity";
+
         [Header("Screens")]
         [Tooltip("Everything shown while paused: the dark background and the screens. Hidden while playing")]
         public GameObject Root;
@@ -69,7 +81,7 @@ namespace StarterAssets
 
         private void Awake()
         {
-            if (ResumeButton != null) ResumeButton.onClick.AddListener(Resume);
+            if (ResumeButton != null) ResumeButton.onClick.AddListener(() => { if (IsStartMenu) StartGame(); else Resume(); });
             if (SettingsButton != null) SettingsButton.onClick.AddListener(() => Show(SettingsScreen));
             if (CreditsButton != null) CreditsButton.onClick.AddListener(() => Show(CreditsScreen));
             if (QuitButton != null) QuitButton.onClick.AddListener(Quit);
@@ -78,12 +90,30 @@ namespace StarterAssets
 
             if (Root != null) Root.SetActive(false);
 
+            if (IsStartMenu)
+            {
+                if (Title != null) Title.text = StartTitle;
+                TMPro.TMP_Text label = ResumeButton != null ? ResumeButton.GetComponentInChildren<TMPro.TMP_Text>(true) : null;
+                if (label != null) label.text = StartLabel;
+            }
+
             // a browser tab can't close itself
             if (GameSettings.IsWeb && QuitButton != null) QuitButton.gameObject.SetActive(false);
         }
 
         private void Start()
         {
+            if (IsStartMenu)
+            {
+                Time.timeScale = 1.0f;
+                AudioListener.pause = false;
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+                if (Root != null) Root.SetActive(true);
+                Show(MainScreen);
+                return;
+            }
+
             _playerInput = FindFirstObjectByType<PlayerInput>();
             _inputs = _playerInput != null ? _playerInput.GetComponent<StarterAssetsInputs>() : FindFirstObjectByType<StarterAssetsInputs>();
             StartCoroutine(WatchCursorLock());
@@ -132,7 +162,7 @@ namespace StarterAssets
 #endif
         }
 
-        private bool CanPauseNow() => !IsPaused && !LetterWriter.IsOpen && isActiveAndEnabled;
+        private bool CanPauseNow() => !IsStartMenu && !IsPaused && !LetterWriter.IsOpen && isActiveAndEnabled;
 
         // pauses so that Resume locks the mouse again, and briefly ignores Esc so the same press doesn't also close the menu
         private void PauseAfterFocusLost()
@@ -145,6 +175,12 @@ namespace StarterAssets
 
         private void Update()
         {
+            if (IsStartMenu)
+            {
+                UpdateStartMenu();
+                return;
+            }
+
             bool taken = BrowserTookMouse();
             bool freed = _lockedAtFrameEnd && Cursor.lockState != CursorLockMode.Locked;
             if (WatchesFocus && (taken || freed) && CanPauseNow())
@@ -186,6 +222,35 @@ namespace StarterAssets
             }
 
             Resume();
+        }
+
+        private bool OnSubScreen => SettingsScreen != null && SettingsScreen.activeSelf || CreditsScreen != null && CreditsScreen.activeSelf;
+
+        private void GoBack()
+        {
+            if (SettingsScreen != null && SettingsScreen.activeSelf && Settings != null) Settings.Close();
+            Show(MainScreen);
+        }
+
+        // nothing to pause or resume: Esc or B only goes back a screen
+        private void UpdateStartMenu()
+        {
+            UpdateControllerMenu();
+
+            Keyboard keyboard = Keyboard.current;
+            Gamepad pad = Gamepad.current;
+            bool back = keyboard != null && keyboard.escapeKey.wasPressedThisFrame || pad != null && pad.buttonEast.wasPressedThisFrame;
+            if (back && OnSubScreen && !OnScreenKeyboard.InputBlocked) GoBack();
+        }
+
+        /// <summary>Opens the game from the start menu.</summary>
+        public void StartGame()
+        {
+            GameSettings.Save();
+            // here, on the click itself, as a browser only hands over the mouse to one
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+            GameRestart.Load(GameScene);
         }
 
         private MenuNavigator _navigator;

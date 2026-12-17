@@ -30,6 +30,8 @@ namespace StarterAssets
         public ScriptableRendererFeature AmbientOcclusionFeature;
         [Tooltip("The frames-per-second counter, shown by the Show FPS setting")]
         public GameObject FpsCounter;
+        [Tooltip("What the Field Of View setting shows where there's no player camera, like the start menu. Match the player camera")]
+        public float FieldOfViewWithoutCamera = 40.0f;
 
         /// <summary>The player camera's field of view as set in the scene, used when the setting is left at its default.</summary>
         public static float SceneFieldOfView { get; private set; } = 60.0f;
@@ -73,7 +75,7 @@ namespace StarterAssets
             if (_controller != null) _baseRotationSpeed = _controller.RotationSpeed;
             _playerCamera = FindPlayerCamera();
             PlayerCamera = _playerCamera;
-            if (_playerCamera != null) SceneFieldOfView = _playerCamera.Lens.FieldOfView;
+            SceneFieldOfView = _playerCamera != null ? _playerCamera.Lens.FieldOfView : FieldOfViewWithoutCamera;
 
             if (_controller != null) _playerInput = _controller.GetComponent<UnityEngine.InputSystem.PlayerInput>();
 

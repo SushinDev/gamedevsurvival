@@ -7,13 +7,17 @@ namespace StarterAssets
 {
     /// <summary>
     /// Starts the game over from the top, as if it had just been opened, after saved data is erased. The scene is thrown
-    /// away, everything the scripts keep in statics is reset, and the scene is loaded again.
+    /// away, everything the scripts keep in statics is reset, and the scene is loaded again. The start menu opens the game
+    /// the same way, so the game starts up just as it would if it had been opened first.
     /// </summary>
     public class GameRestart : MonoBehaviour
     {
         private static bool _restarting;
 
-        public static void Restart()
+        public static void Restart() => Load(SceneManager.GetActiveScene().path);
+
+        /// <summary>Leaves this scene and starts another one from the top.</summary>
+        public static void Load(string scene)
         {
             if (_restarting) return;
             _restarting = true;
@@ -26,13 +30,12 @@ namespace StarterAssets
 
             GameObject made = new GameObject("Game Restart");
             DontDestroyOnLoad(made);
-            made.AddComponent<GameRestart>().StartCoroutine(Run(made));
+            made.AddComponent<GameRestart>().StartCoroutine(Run(made, scene));
         }
 
-        private static IEnumerator Run(GameObject self)
+        private static IEnumerator Run(GameObject self, string scene)
         {
             Scene old = SceneManager.GetActiveScene();
-            int index = old.buildIndex;
 
             Scene empty = SceneManager.CreateScene("Restarting");
             SceneManager.SetActiveScene(empty);
@@ -47,7 +50,7 @@ namespace StarterAssets
             Run(RuntimeInitializeLoadType.SubsystemRegistration);
             Run(RuntimeInitializeLoadType.BeforeSceneLoad);
 
-            yield return SceneManager.LoadSceneAsync(index, LoadSceneMode.Single);
+            yield return SceneManager.LoadSceneAsync(scene, LoadSceneMode.Single);
 
             Run(RuntimeInitializeLoadType.AfterSceneLoad);
             _restarting = false;

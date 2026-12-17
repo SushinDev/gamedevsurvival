@@ -12,6 +12,9 @@ namespace StarterAssets
     ///   attraction = (things rats can eat x Food Multiplier) + (things with a Dirt component x Dirt Multiplier)
     ///   rats per minute = Base Rats Per Minute x attraction, never below Min Rats Per Minute (or above Max, if set)
     /// Something that is both edible and dirt, like poop, counts in both.
+    ///
+    /// Which rat comes is picked from a spawn table, by weight. There's a table for each complexity unlocked on the computer
+    /// (the games the player can make), and the one for the highest complexity unlocked so far is used.
     /// </summary>
     [DisallowMultipleComponent]
     public class RatSpawning : MonoBehaviour
@@ -22,6 +25,26 @@ namespace StarterAssets
         public bool SpawningEnabled = true;
         [Tooltip("No new rats while there are this many alive in the scene. 0 means no limit")]
         [Min(0)] public int MaxRats = 20;
+
+        [Header("What Comes")]
+        [Tooltip("One table for each complexity unlocked. The player gets the table with the highest From Complexity they've unlocked, so a table stays in use until a higher one is reached. Each rat's chance is its Weight out of all the weights in the table. With no usable table, each Rat Spawner makes its own Rat Prefab")]
+        public List<RatTable> SpawnTables = new List<RatTable>();
+
+        [System.Serializable]
+        public class RatEntry
+        {
+            public GameObject Rat;
+            [Tooltip("How likely this rat is compared to the others in the table. 75 and 25 is a 25% chance of the second. 0 never")]
+            [Min(0.0f)] public float Weight = 1.0f;
+        }
+
+        [System.Serializable]
+        public class RatTable
+        {
+            [Tooltip("Used once the player has unlocked this complexity, until a table for a higher one applies")]
+            [Range(1, GameDevApp.MaxComplexity)] public int FromComplexity = 1;
+            public List<RatEntry> Rats = new List<RatEntry>();
+        }
 
         [Header("Rate")]
         [Tooltip("Rats per minute when the attraction is exactly 1, counting all spawners together. The attraction scales it up or down")]
@@ -44,6 +67,8 @@ namespace StarterAssets
         [SerializeField] private float _ratsPerMinute;
         [Tooltip("Seconds until the next rat, at the current rate")]
         [SerializeField] private float _secondsUntilNextRat;
+        [Tooltip("The complexity of the spawn table in use now")]
+        [SerializeField] private int _tableComplexity;
 
         /// <summary>How many rats come a minute right now.</summary>
         public float RatsPerMinute => _ratsPerMinute;
@@ -63,6 +88,49 @@ namespace StarterAssets
         private static readonly List<RatSpawner> Spawners = new List<RatSpawner>();
 
         public float SecondsUntilNextRat => _secondsUntilNextRat;
+
+        private GameDevApp _computer;
+
+        /// <summary>The spawn table for the complexity the player has unlocked, or null if there isn't one.</summary>
+        public RatTable CurrentTable
+        {
+            get
+            {
+                if (_computer == null) _computer = FindFirstObjectByType<GameDevApp>(FindObjectsInactive.Include);
+                int unlocked = _computer != null ? _computer.UnlockedComplexity : 1;
+
+                RatTable best = null;
+                foreach (RatTable table in SpawnTables)
+                {
+                    if (table == null || table.FromComplexity > unlocked) continue;
+                    if (best == null || table.FromComplexity >= best.FromComplexity) best = table;
+                }
+                return best;
+            }
+        }
+
+        /// <summary>Picks a rat from the table in use, by weight. Null if there's no table or nothing in it can come.</summary>
+        public GameObject PickRat()
+        {
+            RatTable table = CurrentTable;
+            _tableComplexity = table != null ? table.FromComplexity : 0;
+            if (table == null) return null;
+
+            float total = 0.0f;
+            foreach (RatEntry entry in table.Rats) if (entry != null && entry.Rat != null && entry.Weight > 0.0f) total += entry.Weight;
+            if (total <= 0.0f) return null;
+
+            float roll = Random.value * total;
+            GameObject last = null;
+            foreach (RatEntry entry in table.Rats)
+            {
+                if (entry == null || entry.Rat == null || entry.Weight <= 0.0f) continue;
+                last = entry.Rat;
+                roll -= entry.Weight;
+                if (roll < 0.0f) return entry.Rat;
+            }
+            return last;
+        }
 
         public static void Register(RatSpawner spawner)
         {
@@ -155,10 +223,13 @@ namespace StarterAssets
                 (order[i], order[j]) = (order[j], order[i]);
             }
 
+            // the same rat for every spawner tried, so a spawner that can't make it doesn't change the odds
+            GameObject rat = PickRat();
+
             foreach (RatSpawner spawner in order)
             {
                 if (spawner == null || !spawner.isActiveAndEnabled) continue;
-                if (spawner.Spawn() != null) return true;
+                if (spawner.Spawn(rat) != null) return true;
                 if (spawner.WasWatched) _watched = true;
             }
 
