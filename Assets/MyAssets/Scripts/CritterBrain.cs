@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.Serialization;
 
 namespace StarterAssets
@@ -104,6 +105,10 @@ namespace StarterAssets
         public ParticleSystem EatParticles;
         [Tooltip("Eats dead critters (items with Is Dead Critter ticked), like the super rat. Off, it leaves them alone")]
         public bool EatsDeadCritters = false;
+
+        [Header("Necromancy")]
+        [Tooltip("A necromancer doesn't eat. It goes to dead critters that have a Resurrectable, the way other critters go for food, and casts on one for Eat Time (the Eat Particles are its spell) before swapping it for its zombie")]
+        public bool IsNecromancer = false;
 
         [Header("Poop")]
         [Tooltip("Where its poop appears. An empty child at the back of the critter")]
@@ -510,12 +515,38 @@ namespace StarterAssets
                     OnPooped?.Invoke();
                 }
 
+                if (IsNecromancer)
+                {
+                    Resurrect(_target);
+                    return;
+                }
+
                 bool poisoned = _target.IsPoisonFood;
                 Destroy(_target.gameObject);
                 ResetToWander();
 
                 if (poisoned) Die();
             }
+        }
+
+        // the corpse is swapped for its zombie, facing the same way. no poop: nothing was eaten
+        private void Resurrect(Item corpse)
+        {
+            Resurrectable raise = corpse.GetComponent<Resurrectable>();
+            ResetToWander();
+            if (raise == null || raise.Zombie == null) return;
+
+            NavMeshQueryFilter filter = new NavMeshQueryFilter { areaMask = NavMesh.AllAreas };
+            NavMeshAgent agent = raise.Zombie.GetComponent<NavMeshAgent>();
+            if (agent != null) filter.agentTypeID = agent.agentTypeID;
+
+            // the corpse may have landed off the floor the zombie can walk on, so it gets up on the nearest bit of it
+            Vector3 at = NavMesh.SamplePosition(corpse.transform.position, out NavMeshHit hit, 1.5f, filter) ? hit.position : transform.position;
+            Quaternion facing = Quaternion.Euler(0.0f, corpse.transform.eulerAngles.y, 0.0f);
+
+            Destroy(corpse.gameObject);
+            GameObject zombie = Instantiate(raise.Zombie, at, facing);
+            zombie.name = raise.Zombie.name;
         }
 
         // run to a reachable spot that ends up as far from the player as possible
@@ -649,6 +680,8 @@ namespace StarterAssets
         private bool IsFoodStillValid(Item food)
         {
             if (food == null || food == _item || food.IsHeld || food.InContainer) return false;
+            // a necromancer wants dead critters it can bring back, and nothing else
+            if (IsNecromancer) return food.IsDeadCritter && food.GetComponent<Resurrectable>() != null;
             if (food.IsDeadCritter && !EatsDeadCritters) return false;
 
             // a crate with something edible inside counts as food: it gets eaten and the contents spill out

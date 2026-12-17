@@ -185,6 +185,7 @@ GameObject:
   - component: {fileID: 5151185616203859570}
   - component: {fileID: 972737067134728352}
   - component: {fileID: 817681094173757784}
+  - component: {fileID: 3531711855073954150}
   m_Layer: 0
   m_Name: RatDead
   m_TagString: Untagged
@@ -254,6 +255,7 @@ MonoBehaviour:
   IsDeadCritter: 1
   Flushable: 0
   CanBeBagged: 1
+  CanGoInCrates: 1
   PickupPrompt: Pick up
   UsePrompt: Eat
   ThrowPrompt: Throw
@@ -281,6 +283,7 @@ MonoBehaviour:
   SicknessChange: 30
   InspirationChange: 20
   MotivationChange: -10
+  DrunkennessChange: 0
   SicknessWhileHeld: 2.5
   ConsumeOnUse: 1
   OnUsed:
@@ -612,6 +615,19 @@ MonoBehaviour:
   OneShotAudio: {fileID: 0}
   EatAudio: {fileID: 0}
   RunAudio: {fileID: 0}
+--- !u!114 &3531711855073954150
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3242121003431454355}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 767f42d16dcd3674793292a389f4c631, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StarterAssets.Resurrectable
+  Zombie: {fileID: 2499606929297310144, guid: 1a5301403ceb0734abf3d7ed04c3d1fb, type: 3}
 --- !u!1 &3742031182356969464
 GameObject:
   m_ObjectHideFlags: 0

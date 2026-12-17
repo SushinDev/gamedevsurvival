@@ -459,6 +459,72 @@ namespace StarterAssets
             return template == null ? "" : TitleCase(Write(template, null, picks));
         }
 
+        // which of the game's words a bank's placeholder can turn into in a random title
+        private static string GameTokenFor(string bank)
+        {
+            switch (bank)
+            {
+                case "noun": case "thing": return "game noun";
+                case "plural noun": case "things": return "game plural noun";
+                case "verb": case "positive verb": case "negative verb": return "game verb";
+                case "gerund": case "activity": return "game gerund";
+                case "place": case "proper place": return "game location";
+                case "person": case "name": case "living thing": return "game character";
+                case "adjective": case "positive adjective": case "negative adjective": return "game style";
+                case "goal": return "game goal";
+                default: return null;
+            }
+        }
+
+        /// <summary>
+        /// A random title like WriteTitle, but each placeholder that matches a word of the player's game (a *Noun*, a
+        /// *Proper Place*, an *Adjective*...) has this chance of being swapped for it. gameWord is given a game token's key
+        /// (like "game noun") and returns the game's word, or nothing if it has none. A second pick (*Verb 2*) is left random.
+        /// </summary>
+        public string WriteTitle(Func<string, string> gameWord, float chance, List<string> picks = null)
+        {
+            string template = PickFrom(GameTitles);
+            if (template == null) return "";
+
+            template = UseGameWords(template, gameWord, chance);
+            return TitleCase(Write(template, (key, capital) => gameWord != null ? gameWord(key) : key, picks));
+        }
+
+        private static string UseGameWords(string template, Func<string, string> gameWord, float chance)
+        {
+            if (gameWord == null) return template;
+
+            StringBuilder output = new StringBuilder();
+            int i = 0;
+
+            while (i < template.Length)
+            {
+                int open = template.IndexOf('*', i);
+                if (open < 0) { output.Append(template, i, template.Length - i); break; }
+
+                output.Append(template, i, open - i);
+
+                int close = template.IndexOf('*', open + 1);
+                if (close < 0) { output.Append(template, open, template.Length - open); break; }
+
+                i = close + 1;
+                string token = template.Substring(open + 1, close - open - 1);
+                string key = Normalize(token);
+
+                string article = "";
+                if (key.StartsWith("a ")) { article = "a "; key = key.Substring(2); }
+                else if (key.StartsWith("an ")) { article = "a "; key = key.Substring(3); }
+
+                string replacement = token.Length == 0 ? null : GameTokenFor(key);
+                if (replacement != null && UnityEngine.Random.value < chance && !string.IsNullOrEmpty(gameWord(replacement)))
+                    output.Append('*').Append(article).Append(replacement).Append('*');
+                else
+                    output.Append(template, open, close - open + 1);
+            }
+
+            return output.ToString();
+        }
+
         /// <summary>Each line of a Random Mechanics or Random Subjects box as {base form, other form}. Bad lines are skipped.</summary>
         public static List<string[]> ParsePairs(string text)
         {
@@ -733,6 +799,13 @@ namespace StarterAssets
                 string token = text.Substring(open + 1, close - open - 1);
                 if (token.Length == 0) continue;
 
+                // a literal "a" or "an" before a token can't know what word is coming. *a Token* does it for you
+                string before = text.Substring(0, open).TrimEnd(' ');
+                if (!token.StartsWith("?") && (before.Equals("a", StringComparison.OrdinalIgnoreCase) || before.Equals("an", StringComparison.OrdinalIgnoreCase)
+                    || before.EndsWith(" a", StringComparison.OrdinalIgnoreCase) || before.EndsWith(" an", StringComparison.OrdinalIgnoreCase))
+                    && text[open - 1] == ' ')
+                    problems.Add("'" + before.Substring(before.LastIndexOf(' ') + 1) + "' is written right before *" + token + "*. Write *a " + token + "* so it picks a or an");
+
                 string key = Normalize(token);
 
                 if (Array.IndexOf(PronounTokens, key) >= 0)
@@ -906,8 +979,19 @@ namespace StarterAssets
 
         public static bool StartsWithVowel(string word)
         {
-            return word.Length > 0 && "aeiouAEIOU".IndexOf(word[0]) >= 0;
+            if (word.Length == 0) return false;
+
+            string lower = word.ToLowerInvariant();
+            foreach (string start in AnExceptions) if (lower.StartsWith(start, StringComparison.Ordinal)) return true;
+            foreach (string start in AExceptions) if (lower.StartsWith(start, StringComparison.Ordinal)) return false;
+
+            return "aeiouAEIOU".IndexOf(word[0]) >= 0;
         }
+
+        // sounds like a vowel though it doesn't start with one: an hour, an 80's
+        private static readonly string[] AnExceptions = { "hour", "honest", "honor", "honour", "heir", "8" };
+        // starts with a vowel but sounds like a consonant: a used car, a unicorn, a one-hit wonder
+        private static readonly string[] AExceptions = { "uni", "use", "used", "user", "usual", "eu", "one", "once", "ukulele", "uk " };
 
         private static string Capitalize(string word, bool capital)
         {

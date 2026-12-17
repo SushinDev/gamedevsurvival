@@ -3710,6 +3710,7 @@ MonoBehaviour:
   IsDeadCritter: 0
   Flushable: 0
   CanBeBagged: 0
+  CanGoInCrates: 0
   PickupPrompt: Pick up
   UsePrompt: Scoop up
   ThrowPrompt: Throw
@@ -3720,6 +3721,7 @@ MonoBehaviour:
   ReplacementPrefab: {fileID: 0}
   BittenPrefab: {fileID: 0}
   MouthRotation: {x: 0, y: 0, z: 0}
+  MouthPosition: {x: 0, y: 0, z: 0}
   HoldPosition: {x: -0.25, y: -0.8, z: 0.25}
   HoldRotation: {x: 0, y: 0, z: 0}
   PlaceRotation: {x: 0, y: 0, z: 0}
@@ -3736,6 +3738,7 @@ MonoBehaviour:
   SicknessChange: 0
   InspirationChange: 0
   MotivationChange: 0
+  DrunkennessChange: 0
   SicknessWhileHeld: 0
   ConsumeOnUse: 0
   OnUsed:

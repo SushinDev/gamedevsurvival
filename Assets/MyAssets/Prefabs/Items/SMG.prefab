@@ -189,6 +189,7 @@ MonoBehaviour:
   IsDeadCritter: 0
   Flushable: 0
   CanBeBagged: 0
+  CanGoInCrates: 0
   PickupPrompt: Pick up
   UsePrompt: Shoot
   ThrowPrompt: Throw
@@ -199,6 +200,7 @@ MonoBehaviour:
   ReplacementPrefab: {fileID: 1234059852265767899, guid: 10bcc91b9a08b5243a3eb6d17038c1ea, type: 3}
   BittenPrefab: {fileID: 0}
   MouthRotation: {x: 0, y: 0, z: 0}
+  MouthPosition: {x: 0, y: 0, z: 0}
   HoldPosition: {x: 0, y: -0.15, z: -0.3}
   HoldRotation: {x: 0, y: 0, z: 0}
   PlaceRotation: {x: 0, y: 0, z: 90}
@@ -215,6 +217,7 @@ MonoBehaviour:
   SicknessChange: 0
   InspirationChange: 0
   MotivationChange: 0
+  DrunkennessChange: 0
   SicknessWhileHeld: 0
   ConsumeOnUse: 0
   OnUsed:
@@ -247,9 +250,12 @@ MonoBehaviour:
   DischargeKick: 0.5
   DischargeBurstMin: 3
   DischargeBurstMax: 20
+  CookOffMinWait: 2
+  CookOffMaxWait: 3
   BulletPrefab: {fileID: 703455647589438427, guid: 854f07b8d240289469a70bed4d4b55b1, type: 3}
   BulletSpeed: 90
   Range: 90
+  BulletGravity: 0
   SpreadAngle: 1.5
   HitWidth: 0.25
   MaxRicochets: 4

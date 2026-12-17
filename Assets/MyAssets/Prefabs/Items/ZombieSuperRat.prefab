@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &688410015537416853
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 365436953718460079, guid: e28c75177822d4944b61fdce39cb1f29, type: 3}
+      propertyPath: PounceDamage
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 365436953718460079, guid: e28c75177822d4944b61fdce39cb1f29, type: 3}
+      propertyPath: PounceInterval.x
+      value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 365436953718460079, guid: e28c75177822d4944b61fdce39cb1f29, type: 3}
+      propertyPath: PounceInterval.y
+      value: 18
+      objectReference: {fileID: 0}
+    - target: {fileID: 2968191411878142131, guid: e28c75177822d4944b61fdce39cb1f29, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2968191411878142131, guid: e28c75177822d4944b61fdce39cb1f29, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2968191411878142131, guid: e28c75177822d4944b61fdce39cb1f29, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2968191411878142131, guid: e28c75177822d4944b61fdce39cb1f29, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2968191411878142131, guid: e28c75177822d4944b61fdce39cb1f29, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2968191411878142131, guid: e28c75177822d4944b61fdce39cb1f29, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2968191411878142131, guid: e28c75177822d4944b61fdce39cb1f29, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2968191411878142131, guid: e28c75177822d4944b61fdce39cb1f29, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2968191411878142131, guid: e28c75177822d4944b61fdce39cb1f29, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2968191411878142131, guid: e28c75177822d4944b61fdce39cb1f29, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4634789389207153813, guid: e28c75177822d4944b61fdce39cb1f29, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: e366757724e40854db94dd0610e8a360, type: 2}
+    - target: {fileID: 4933461189715176607, guid: e28c75177822d4944b61fdce39cb1f29, type: 3}
+      propertyPath: EnvironmentPenalty
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 8482058619112419456, guid: e28c75177822d4944b61fdce39cb1f29, type: 3}
+      propertyPath: PrefabId
+      value: 7d08c23564abaf54fac3e5890e283b33
+      objectReference: {fileID: 0}
+    - target: {fileID: 8573399479208885229, guid: e28c75177822d4944b61fdce39cb1f29, type: 3}
+      propertyPath: m_Name
+      value: ZombieSuperRat
+      objectReference: {fileID: 0}
+    - target: {fileID: 8636386605785141177, guid: e28c75177822d4944b61fdce39cb1f29, type: 3}
+      propertyPath: EatsDeadCritters
+      value: 1
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: e28c75177822d4944b61fdce39cb1f29, type: 3}

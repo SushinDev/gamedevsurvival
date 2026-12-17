@@ -83389,9 +83389,11 @@ MonoBehaviour:
   - FromComplexity: 3
     Rats:
     - Rat: {fileID: 3242121003431454355, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
-      Weight: 50
+      Weight: 40
     - Rat: {fileID: 8573399479208885229, guid: e28c75177822d4944b61fdce39cb1f29, type: 3}
-      Weight: 50
+      Weight: 40
+    - Rat: {fileID: 3033561197657780472, guid: 71dc3f2bef7196d4e97285877efc1cd2, type: 3}
+      Weight: 20
   BaseRatsPerMinute: 0.5
   FoodMultiplier: 0.025
   DirtMultiplier: 0.025

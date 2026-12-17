@@ -28,6 +28,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 13a0833ddbbfbcd45a887d0a040aa464, type: 2}
+    - target: {fileID: 3531711855073954150, guid: 4b7837bb904c25849a9f1d9aab32ce78, type: 3}
+      propertyPath: Zombie
+      value: 
+      objectReference: {fileID: 9184928867057299832, guid: 7d08c23564abaf54fac3e5890e283b33, type: 3}
     - target: {fileID: 3561173539965805425, guid: 4b7837bb904c25849a9f1d9aab32ce78, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.5

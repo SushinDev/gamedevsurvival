@@ -84,6 +84,7 @@ MonoBehaviour:
   IsDeadCritter: 0
   Flushable: 0
   CanBeBagged: 0
+  CanGoInCrates: 0
   PickupPrompt: Pick up
   UsePrompt: Clean
   ThrowPrompt: Throw
@@ -111,6 +112,7 @@ MonoBehaviour:
   SicknessChange: 0
   InspirationChange: 0
   MotivationChange: 0
+  DrunkennessChange: 0
   SicknessWhileHeld: 0
   ConsumeOnUse: 0
   OnUsed:

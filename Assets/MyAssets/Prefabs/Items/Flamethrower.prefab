@@ -15221,7 +15221,7 @@ MonoBehaviour:
   IsDeadCritter: 0
   Flushable: 0
   CanBeBagged: 0
-  CanGoInCrates: 1
+  CanGoInCrates: 0
   PickupPrompt: Pick up
   UsePrompt: Burn
   ThrowPrompt: Throw

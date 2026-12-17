@@ -121,7 +121,8 @@ MonoBehaviour:
   IsFood: 0
   IsDeadCritter: 0
   Flushable: 0
-  CanBeBagged: 1
+  CanBeBagged: 0
+  CanGoInCrates: 0
   PickupPrompt: Pick up
   UsePrompt: Use
   ThrowPrompt: Throw

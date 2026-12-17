@@ -127,6 +127,8 @@ namespace StarterAssets
 
         // the game being made, if any
         public string CurrentTitle = "";
+        [Tooltip("True once a complexity has been picked. The title comes last now, so a game can be under way without one")]
+        public bool GameStarted;
         public int Complexity = 1;
         public PickedWord Mechanic = new PickedWord();
         public PickedWord Subject = new PickedWord();
@@ -353,6 +355,8 @@ namespace StarterAssets
         [Header("Screen Text")]
         [Tooltip("Title screen: the line explaining what to do")]
         [TextArea(1, 3)] public string TitleScreenHint = "Every game needs a new title.";
+        [Tooltip("Title screen: the chance, for each word in a random title that matches one of the game's words (a noun, a place, a verb and so on), that it's swapped for the game's own word")]
+        [Range(0.0f, 1.0f)] public float TitleGameWordChance = 0.75f;
         [Tooltip("Title screen: grey text in the empty title box")]
         public string TitleBoxText = "Title";
         [Tooltip("Core Mechanic screen: the line explaining what to do")]
@@ -685,6 +689,8 @@ namespace StarterAssets
         private FinishedGame _shownGame;
         private bool _viewingOld;
         private int _ideasPage;
+        // a game is under way from the moment its complexity is picked. the title is only asked for after the last part
+        private bool _gameStarted;
         private int _libraryPage;
 
         // -------------------------------------
@@ -1240,7 +1246,7 @@ namespace StarterAssets
             {
                 string title = null;
                 if (screen == Screen.Review) title = _shownGame != null ? _shownGame.Title : null;
-                else if (screen == Screen.Part || screen == Screen.ShipIt) title = IsGameInProgress() ? CurrentTitle : null;
+                else if (screen == Screen.Part || screen == Screen.ShipIt) title = HasTitle ? CurrentTitle : null;
 
                 GameTitleLabel.gameObject.SetActive(title != null);
                 if (title != null) GameTitleLabel.text = Escape(title);
@@ -1439,7 +1445,9 @@ namespace StarterAssets
                 : "Game scrapped.");
         }
 
-        private bool IsGameInProgress() => !string.IsNullOrEmpty(CurrentTitle);
+        private bool IsGameInProgress() => _gameStarted || !string.IsNullOrEmpty(CurrentTitle);
+
+        private bool HasTitle => !string.IsNullOrEmpty(CurrentTitle);
 
         /// <summary>Home screen button. Starts a new game, or goes back to the one being made.</summary>
         public void OpenGameMaker()
@@ -1463,7 +1471,7 @@ namespace StarterAssets
                 }
             }
 
-            Show(Screen.ShipIt);
+            Show(HasTitle ? Screen.ShipIt : Screen.Title);
         }
 
         private void ShowPart(WordKind kind)
@@ -1533,7 +1541,7 @@ namespace StarterAssets
             return scale;
         }
 
-        /// <summary>Complexity screen button. Sets how complex the new game is, then asks for its title.</summary>
+        /// <summary>Complexity screen button. Sets how complex the new game is and starts on its first part. The title comes last.</summary>
         public void PickComplexity(int level)
         {
             if (level > UnlockedComplexity)
@@ -1544,8 +1552,11 @@ namespace StarterAssets
             }
 
             Complexity = Mathf.Clamp(level, 1, MaxComplexity);
+            _gameStarted = true;
             Message("");
-            Show(Screen.Title);
+            PlaytestLog.GameStarted("(no title yet)", Complexity);
+            Save();
+            ShowPart(PartOrder[0]);
         }
 
         /// <summary>Goes back to the home screen. The game being made is kept.</summary>
@@ -1748,6 +1759,7 @@ namespace StarterAssets
         {
             Array.Clear(_developExpGiven, 0, _developExpGiven.Length);
             CurrentTitle = "";
+            _gameStarted = false;
             Complexity = 1;
             PolishTime = 0.0f;
             SpentMotivation = 0.0f;
@@ -1785,8 +1797,8 @@ namespace StarterAssets
             if (Reviews != null) Reviews.KeepPlayerWord(PlayerWordSource.GameTitle, title);
             Save();
             Message("");
-            PlaytestLog.GameStarted(title, Complexity);
-            ShowPart(PartOrder[0]);
+            PlaytestLog.Event("Titled the game \"" + title + "\"");
+            Show(Screen.ShipIt);
         }
 
         // kept for anything still calling them from a button event
@@ -1884,7 +1896,7 @@ namespace StarterAssets
             int index = parts.IndexOf(kind);
 
             if (index >= 0 && index < parts.Count - 1) ShowPart(parts[index + 1]);
-            else Show(Screen.ShipIt);
+            else Show(HasTitle ? Screen.ShipIt : Screen.Title);   // the title is the last step before Polish
         }
 
         /// <summary>
@@ -1925,6 +1937,7 @@ namespace StarterAssets
                 if (!Part(kind).IsSet) { Message("The game isn't finished yet."); return; }
             }
 
+            if (!HasTitle) { Message(Fill(TitleEmptyHint)); return; }
             if (PolishTime < Balance.PolishSeconds) { Message("Finish polishing first."); return; }
 
             float score = GetOverallScore();
@@ -2380,7 +2393,7 @@ namespace StarterAssets
             // titles are random, so keep trying until one comes up that's new
             for (int attempt = 0; attempt < 100; attempt++)
             {
-                string title = Clean(Reviews.WriteTitle());
+                string title = Clean(Reviews.WriteTitle(TitleGameWord, TitleGameWordChance));
                 if (title.Length == 0 || IsTitleUsed(title) || string.Equals(title, current, StringComparison.OrdinalIgnoreCase)) continue;
 
                 if (TitleField != null) TitleField.Value = title;
@@ -2389,6 +2402,29 @@ namespace StarterAssets
             }
 
             Message("Couldn't come up with a new title. Add more to the Review Database.");
+        }
+
+        // the game's own word for a *Game ...* token, plain (no pitch colours). empty if the game doesn't have that word
+        private string TitleGameWord(string key)
+        {
+            WordKind kind;
+            bool main = true;
+
+            switch (key)
+            {
+                case "game verb": kind = WordKind.CoreMechanic; break;
+                case "game gerund": kind = WordKind.CoreMechanic; main = false; break;
+                case "game noun": kind = WordKind.CoreSubject; break;
+                case "game plural noun": kind = WordKind.CoreSubject; main = false; break;
+                case "game location": kind = WordKind.Location; break;
+                case "game character": kind = WordKind.MainCharacter; break;
+                case "game style": kind = WordKind.CoreStyle; break;
+                case "game goal": kind = WordKind.MainGoal; break;
+                default: return "";
+            }
+
+            if (!PartsOf(Complexity).Contains(kind) || !Part(kind).IsSet) return "";
+            return Clean(PitchText(kind, main));
         }
 
         public void RandomizeMechanic() => RandomizePart(WordKind.CoreMechanic);
@@ -2444,7 +2480,7 @@ namespace StarterAssets
         private GameDevSaveData Capture() => new GameDevSaveData
         {
             UsedTitles = UsedTitles, CreatedWords = CreatedWords, Games = Games, SeenReviews = SeenReviews, Upgrades = OwnedUpgrades,
-            CurrentTitle = CurrentTitle, Complexity = Complexity, Mechanic = Mechanic, Subject = Subject,
+            CurrentTitle = CurrentTitle, GameStarted = IsGameInProgress(), Complexity = Complexity, Mechanic = Mechanic, Subject = Subject,
             Location = Location, Character = Character, Style = Style, Goal = Goal,
             MechanicDevelopTime = MechanicDevelopTime, SubjectDevelopTime = SubjectDevelopTime,
             LocationDevelopTime = LocationDevelopTime, CharacterDevelopTime = CharacterDevelopTime,
@@ -2468,6 +2504,7 @@ namespace StarterAssets
             OwnedUpgrades = data.Upgrades ?? new List<string>();
 
             CurrentTitle = data.CurrentTitle ?? "";
+            _gameStarted = data.GameStarted || !string.IsNullOrEmpty(CurrentTitle);   // older saves started with the title
             Complexity = Mathf.Clamp(data.Complexity, 1, MaxComplexity);
             Mechanic = data.Mechanic ?? new PickedWord();
             Subject = data.Subject ?? new PickedWord();
@@ -2567,7 +2604,13 @@ namespace StarterAssets
                 case WordKind.Location: Reviews.KeepPlayerWord(PlayerWordSource.Location, word); break;
                 // kept with its pronoun, like a Person bank entry, so *they* in a review matches them
                 case WordKind.MainCharacter:
-                    Reviews.KeepPlayerWord(PlayerWordSource.Character, string.IsNullOrWhiteSpace(altForm) ? word : word + " (" + altForm.Trim() + ")");
+                    // "a store clerk" is kept as "store clerk", since reviews write "my *Person*" or add their own a / an
+                    string character = word.Trim();
+                    foreach (string article in new[] { "a ", "an ", "the " })
+                    {
+                        if (character.StartsWith(article, StringComparison.OrdinalIgnoreCase) && character.Length > article.Length) { character = character.Substring(article.Length).Trim(); break; }
+                    }
+                    Reviews.KeepPlayerWord(PlayerWordSource.Character, string.IsNullOrWhiteSpace(altForm) ? character : character + " (" + altForm.Trim() + ")");
                     break;
                 case WordKind.CoreStyle: Reviews.KeepPlayerWord(PlayerWordSource.Style, word); break;
                 case WordKind.MainGoal: Reviews.KeepPlayerWord(PlayerWordSource.Goal, word); break;
@@ -2776,7 +2819,7 @@ namespace StarterAssets
                 "<b>GAME DEV APP DEBUG</b>   screen: " + _screen + "\n" +
                 "Inspiration " + inspiration.ToString("0.0") + " -> curve blend " + GetBlend(inspiration).ToString("0.00") + " (0 = 'No Insp' column, 1 = 'Full Insp' column)\n" +
                 "Chances if a new word is locked now: " + ChanceTable(GetChancePercents(inspiration)) + "\n\n" +
-                "<b>Title</b>: " + (IsGameInProgress() ? Escape(CurrentTitle) : "(none)") + "   <b>Complexity</b> " + Complexity + " (unlocked up to " + UnlockedComplexity + ")\n" +
+                "<b>Title</b>: " + (HasTitle ? Escape(CurrentTitle) : "(none yet)") + "   <b>Complexity</b> " + Complexity + " (unlocked up to " + UnlockedComplexity + ")\n" +
                 WordsDebug() + "\n\n" +
                 "<b>Overwork</b> (bonus = max x extra / " + Balance.OverworkSeconds.ToString("0.0") + "s, maxed out after that)\n" +
                 OverworksDebug() + "\n\n" +

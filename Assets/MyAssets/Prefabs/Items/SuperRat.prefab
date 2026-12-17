@@ -70,7 +70,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3305111454413034183, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
       propertyPath: EatsDeadCritters
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3437044592810307070, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
       propertyPath: PrefabId
