@@ -95,18 +95,19 @@ MonoBehaviour:
     developer has lived there before. However, I'm pretty sure *Game Gerund* *Game
     Plural Noun* is frowned upon there, so I have to deduct points for accuracy.
     All in all, *Game Title* really makes you feel like *Game Character*.
-  - I found *Game Character* especially *positive adjective*, and the level design
-    of *Game Location* is just...*positive expletive*! But my compliments stop there.
-    When I had to *Game Verb* *a Game Noun* I spit my *food* all over my screen.
-    I should never have had to see that.
+  - I found controlling *Game Character* especially *positive adjective*, and the
+    level design of *Game Location* is just...*positive expletive*! But my compliments
+    stop there. When I had to *Game Verb* *a Game Noun* I spit my *food* all over
+    my screen. I didn't want to see that. All in all, *game title* is *neutral descriptor*.
   BadReviews2:
   - The developer for *Game Title* probably gets all their ideas from their *person*.
     In what world would *Game Character* ever *Game Verb* *a Game Noun*? I could
-    see *them* *Gerund* *a person 2* but this is just *negative adjective*.
+    see *them* *Gerund* *a person 2* but this is just *negative adjective*. And yeah.
+    Only *a person* would think to set a game to take place in *game location*.
   - I just have to say, I live in *Game Location* and *Game Title* isn't anywhere
     close to my lived experience. I've never seen *Game Character* nor has anyone
     tried to *Game Verb* me, or *a Game Noun* for that matter. Do your research next
-    time.
+    time. This game is *insult*!
   - I booted up *Game Title* to unwind after a long day of *Game Gerund* at *Game
     Location* in real life, as my job, only to find that *Game Gerund* is all you
     do in the game. And the *Game Noun* reminds me too much of my *person*, who left
@@ -117,16 +118,33 @@ MonoBehaviour:
     way you *positive adverb* *Game Verb* *game plural noun* inspires me to *Verb*
     and I will never forget the new love of my life, *Game Character*. My new life
     goal is to *Game Goal* in *Game Location*.'
-  - 'It took me *a length of time* full of *Game Gerund* to beat *Game Title* and
-    I never want to see *a Game Noun* again. '
-  - I'm actually deathly afraid of *Game Plural Noun* but after x i started coming
-    around.
-  AverageReviews3: []
+  - I'm actually *negative adverb* afraid of *Game Plural Noun* but after I learned
+    to *Game Verb* *positive adverb* I started coming around. And I am glad I did
+    because playing as *Game Character* is so *positive adjective*, watching as they
+    *game verb* *game plural noun* so *positive adverb*. The *game style* take of
+    *game location* makes me wish I could live there. *Game title* is *compliment*
+    and I won't stop playing it until I *game goal*.
+  AverageReviews3:
+  - The controls are very *Game Style*
+  - I got jumpscared by *a game noun* and screamed "*expletive*!" at the top of my
+    lungs and woke my *person* up! I never expected *game location* to be the place
+    where I would *game goal*, but it was surprisingly *compliment*. Now for the
+    bad. You play as *game character* and the *game style* way in which *they* *game
+    verb*s is *insult*. I guess I won't refund it though. For now, I'd say *game
+    title* is *neutral descriptor*.
   BadReviews3:
-  - I really had to *negative verb* myself to beat *Game Title*. I had to *Game Verb*
-    for *a length of time* and by the time I was finished I was covered in *fluid*,
-    only to see that at the end, you *Game Goal*. If I ever see *a Game Style* *Game
-    Noun* again it will be too soon.
+  - I really had to *negative verb* myself to beat *Game Title*. My *body part* was
+    sore from all the *Game Gerund* and it took so long to *game goal* that I was
+    covered in *fluid* by the end of it. *Game character* isn't fit to be *a person*
+    let alone the main character of *game location*. If I ever see *a Game Style*
+    *Game Noun* again it will be too soon.
+  - It took me *a length of time* full of *negative adverb* *Game Gerund* to beat
+    *Game Title* and I never want to see *a Game Noun* again. I had such a hard time
+    trying to *negative adverb* *Game Goal* that I will never look at *Game location*
+    the same again, in fear that I will see *Game Character* looking back. I have
+    to take a break from *game style* games altogether or my *body part* will *negative
+    verb* me.
+  - the game kept doing something other than it was supposed to.
   GameTitles:
   - The *Noun* of the *Negative Adjective* *Living Things*
   - '*Adjective* *Plural Noun*'
@@ -148,11 +166,10 @@ MonoBehaviour:
   - '*Verb* ''til You *Goal*'
   - The Final *Noun*
   - To *Verb* is to *Goal*
-  - To *Verb* is to *Goal*
   - The *Verb*
   - The *Noun* of *Place*
   - '*Name*: The *Gerund* of *Living Things*'
-  - To the *Location*
+  - To the *Place*
   RandomMechanics: 'fight / fighting
 
     punch / punching
@@ -421,32 +438,30 @@ MonoBehaviour:
 
     a witch (she)
 
-    slime (it)
-
     a cat (it)
 
-    a
-    dog (it)
+    a dog (it)
 
-    a goose (it)
+    a
+    goose (it)
 
     a detective (they)
 
     a hitman (they)
 
-    a
-    prince (he)
+    a prince (he)
 
-    a princess (she)
+    a
+    princess (she)
 
     a vampire (they)
 
     a wizard (he)
 
-    a
-    knight (he)
+    a knight (he)
 
-    an orphan (they)
+    an
+    orphan (they)
 
     a mom (she)
 
@@ -558,12 +573,60 @@ MonoBehaviour:
 
       Living Thing
 
-      Body Part'
+      Body Part
+
+      positive noun
+
+      negative
+      noun'
   - Name: Plural Noun
     Words: 
     Includes: 'Things
 
       Living Things'
+  - Name: Positive Noun
+    Words: 'joy
+
+      sweety
+
+      babe
+
+      champ
+
+      legend
+
+      masterpiece
+
+      star
+
+      treat
+
+      banger
+
+      wonder'
+    Includes: 
+  - Name: Negative Noun
+    Words: 'disaster
+
+      trainwreck
+
+      dumpster fire
+
+      mess
+
+      mistake
+
+      joke
+
+      scam
+
+      ripoff
+
+      cash
+      grab
+
+      chore'
+    Includes: 
   - Name: Thing
     Words: 'toaster
 
@@ -1024,7 +1087,21 @@ MonoBehaviour:
 
       strictly
 
-      barely'
+      barely
+
+      literally
+
+      easily
+
+      surprisingly
+
+      randomly
+
+      instantly
+
+      frequently
+
+      accidentally'
     Includes: 'Positive Adverb
 
       Negative Adverb'
@@ -1037,7 +1114,17 @@ MonoBehaviour:
 
       effortlessly
 
-      seamlessly'
+      seamlessly
+
+      absolutely
+
+      honestly
+
+      refreshingly
+
+      massively
+
+      thoroughly'
     Includes: 
   - Name: Negative Adverb
     Words: 'sadly
@@ -1048,7 +1135,25 @@ MonoBehaviour:
 
       painfully
 
-      unforgivably'
+      unforgivably
+
+      rediculously
+
+      dangerously
+
+      constantly
+
+      pathetically
+
+      shamelessly
+
+      aggressively
+
+      tediously
+
+      clunkily
+
+      deathly'
     Includes: 
   - Name: =PROPER NOUNS===========
     Words: 
@@ -1257,7 +1362,18 @@ MonoBehaviour:
 
       ugh
 
-      unbelievable'
+      unbelievable
+
+      RIP
+
+      unlucky
+
+      oof
+
+      bro
+
+      hard
+      pass'
     Includes: 
   - Name: Positive Expletive
     Words: 'bazinga
@@ -1274,7 +1390,32 @@ MonoBehaviour:
 
       yeah
 
-      WOW'
+      WOW
+
+      hot
+      diggity
+
+      booyah
+
+      hot dog
+
+      bingo
+
+      shazam
+
+      boom
+
+      bang
+
+      nice
+
+      yeah
+
+      score
+
+      peak
+
+      hype'
     Includes: 
   - Name: Insult
     Words: 'a joke
@@ -1292,7 +1433,43 @@ MonoBehaviour:
 
       a 0/10
 
-      slop'
+      slop
+
+      a chore
+
+      unplayable
+
+      a
+      waste of money'
+    Includes: 
+  - Name: Compliment
+    Words: 'a hoot
+
+      golden
+
+      just plain awesome
+
+      a 10/10
+
+      a
+      labor of love
+
+      a blast
+
+      a riot
+
+      a gem
+
+      top notch
+
+      next
+      level
+
+      money well spent
+
+      the real deal
+
+      pure cinema'
     Includes: 
   - Name: Body Part
     Words: 'throat
@@ -1392,27 +1569,52 @@ MonoBehaviour:
       solve the mystery'
     Includes: 
   - Name: Length of Time
-    Words: 'Night
+    Words: 'night
 
-      Day
+      day
 
-      Week
+      week
 
-      Year
+      year
 
-      Evening
+      evening
 
-      Afternoon
+      afternoon
 
-      Morning
+      morning
 
-      Fortnight
+      fortnight
 
-      Eternity
+      eternity
 
-      Minute
+      minute
 
-      Hour'
+      hour'
+    Includes: 
+  - Name: Neutral Descriptor
+    Words: 'ok
+
+      not bad
+
+      totally average
+
+      just fine
+
+      a video
+      game
+
+      definitely a game
+
+      playable
+
+      decent
+
+      worth it
+      on sale
+
+      not the worst
+
+      could be worse'
     Includes: 
   PlayerWordCap: 0.25
   PlayerWordBanks:
@@ -1455,7 +1657,7 @@ MonoBehaviour:
     Verb* them."
   - "What mean thing would you do to an enemy? *?Negative Verb*  \nI'd *Negative
     Verb* them."
-  - "A quality you look for in a friend? *?Positive Adjective* \nI like a *Positive
+  - "A quality you look for in a friend? *?Positive Adjective* \nI like *a Positive
     Adjective* friend."
   - "What's a quality that makes you look at someone with disgust? *?Negative Adjective*
     \nI can't stand *Negative Adjective* people."

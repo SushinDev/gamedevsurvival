@@ -83332,11 +83332,11 @@ MonoBehaviour:
   AutosaveMinutes: 2
   WritePlaytestLog: 1
   DebugMode: 0
-  GameSpeed: 1
+  GameSpeed: 2
   CheatMode: 0
   InfinitePee: 0
   InfinitePoop: 0
-  Invincible: 1
+  Invincible: 0
   NeverSick: 0
   NeverHungryOrThirsty: 0
   NeverTired: 0
@@ -178039,6 +178039,7 @@ MonoBehaviour:
     Pitch: '*a Game Style* *Game Gerund* game where you play as *Game Character*.
       The goal is to *Game Goal*.'
   TitleScreenHint: Name your game.
+  TitleGameWordChance: 0.75
   TitleBoxText: Title
   MechanicScreenHint: 'What players do: a verb and its -ing form.'
   VerbBoxText: 'Verb: "fight"'

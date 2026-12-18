@@ -5,6 +5,20 @@ using UnityEngine;
 
 namespace StarterAssets
 {
+    public enum ReviewPreviewKind { Review, Title, Letter }
+
+    /// <summary>On a list of reviews, titles or letters: each entry gets a Preview button under it that fills it with random words.</summary>
+    public class ReviewPreviewAttribute : PropertyAttribute
+    {
+        public readonly ReviewPreviewKind Kind;
+        public readonly int Complexity;
+        public readonly int MinLines, MaxLines;
+
+        /// <summary>A review in this complexity's list.</summary>
+        public ReviewPreviewAttribute(int complexity) { Kind = ReviewPreviewKind.Review; Complexity = complexity; MinLines = 2; MaxLines = 6; }
+        public ReviewPreviewAttribute(ReviewPreviewKind kind, int minLines, int maxLines) { Kind = kind; Complexity = 3; MinLines = minLines; MaxLines = maxLines; }
+    }
+
     /// <summary>A named list of words that reviews can pull from at random, like Person or Place.</summary>
     [Serializable]
     public class WordBank
@@ -173,23 +187,23 @@ namespace StarterAssets
 
         [Header("Complexity 1 Reviews")]
         [Tooltip("Shown when a complexity 1 game scores well")]
-        [TextArea(2, 6)] public List<string> GoodReviews = new List<string>();
+        [ReviewPreview(1)] public List<string> GoodReviews = new List<string>();
         [Tooltip("Shown when a complexity 1 game scores in the middle")]
-        [TextArea(2, 6)] public List<string> AverageReviews = new List<string>();
+        [ReviewPreview(1)] public List<string> AverageReviews = new List<string>();
         [Tooltip("Shown when a complexity 1 game scores badly")]
-        [TextArea(2, 6)] public List<string> BadReviews = new List<string>();
+        [ReviewPreview(1)] public List<string> BadReviews = new List<string>();
 
         [Header("Complexity 2 Reviews (can also use *Game Location* and *Game Character*)")]
         [Tooltip("Shown when a complexity 2 game scores well. If empty, the complexity 1 list is used")]
-        [TextArea(2, 6)] public List<string> GoodReviews2 = new List<string>();
-        [TextArea(2, 6)] public List<string> AverageReviews2 = new List<string>();
-        [TextArea(2, 6)] public List<string> BadReviews2 = new List<string>();
+        [ReviewPreview(2)] public List<string> GoodReviews2 = new List<string>();
+        [ReviewPreview(2)] public List<string> AverageReviews2 = new List<string>();
+        [ReviewPreview(2)] public List<string> BadReviews2 = new List<string>();
 
         [Header("Complexity 3 Reviews (can also use *Game Style* and *Game Goal*)")]
         [Tooltip("Shown when a complexity 3 game scores well. If empty, the complexity 2 list is used, then complexity 1")]
-        [TextArea(2, 6)] public List<string> GoodReviews3 = new List<string>();
-        [TextArea(2, 6)] public List<string> AverageReviews3 = new List<string>();
-        [TextArea(2, 6)] public List<string> BadReviews3 = new List<string>();
+        [ReviewPreview(3)] public List<string> GoodReviews3 = new List<string>();
+        [ReviewPreview(3)] public List<string> AverageReviews3 = new List<string>();
+        [ReviewPreview(3)] public List<string> BadReviews3 = new List<string>();
 
         /// <summary>The review list for this complexity (1 to 3) and rating ("Good", "Average" or "Bad").</summary>
         public List<string> ReviewList(int complexity, string rating)
@@ -216,7 +230,7 @@ namespace StarterAssets
 
         [Header("Random Game Ideas (the Random buttons while making a game)")]
         [Tooltip("Written just like reviews, using the word banks. They can't use *Game ...* tokens, since the game doesn't exist yet. Each word is capitalized for you")]
-        [TextArea(1, 3)] public List<string> GameTitles = new List<string>();
+        [ReviewPreview(ReviewPreviewKind.Title, 1, 3)] public List<string> GameTitles = new List<string>();
         [Tooltip("One core mechanic per line, written 'verb / gerund', like 'fight / fighting'")]
         [TextArea(4, 20)] public string RandomMechanics = "";
         [Tooltip("One core subject per line, written 'noun / plural', like 'rat / rats'")]
@@ -292,7 +306,7 @@ namespace StarterAssets
 
         [Header("Inspiration Letters")]
         [Tooltip("The daily letter asking the player for a word. Mark the blank with a ? in its stars: 'something you can *?Verb* in my game'")]
-        [TextArea(2, 6)] public List<string> InspirationLetters = new List<string>
+        [ReviewPreview(ReviewPreviewKind.Letter, 2, 6)] public List<string> InspirationLetters = new List<string>
         {
             "I've been trying hard to think of something you can *?Verb* in my game. Can anyone help?",
         };

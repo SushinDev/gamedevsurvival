@@ -44,6 +44,56 @@ namespace StarterAssets
             DrawDefaultInspector();
         }
 
+        // -------------------------------------
+        // Proofreading, used by ReviewPreviewDrawer
+
+        /// <summary>A review, title or letter filled in with random words and a random made up game.</summary>
+        public static string Proofread(ReviewDatabase database, string template, int complexity, bool isTitle, bool isLetter)
+        {
+            if (isTitle) return ReviewDatabase.TitleCase(database.Write(template, null));
+            if (isLetter) return database.Write(template.Replace("*?", "*"), null);
+
+            string[] verb = Pick(database, WordKind.CoreMechanic, new[] { "fight", "fighting" });
+            string[] subject = Pick(database, WordKind.CoreSubject, new[] { "rat", "rats" });
+            string[] location = Pick(database, WordKind.Location, new[] { "the haunted mall", "" });
+            string[] character = Pick(database, WordKind.MainCharacter, new[] { "a store clerk", "she" });
+            string style = Pick(database, WordKind.CoreStyle, new[] { "gorey", "" })[0];
+            string goal = Pick(database, WordKind.MainGoal, new[] { "kill god", "" })[0];
+            string title = database.WriteTitle();
+            if (string.IsNullOrEmpty(title)) title = "Rat Rampage";
+
+            string The(string text) => text.StartsWith("a ") ? "the " + text.Substring(2) : text.StartsWith("an ") ? "the " + text.Substring(3) : text;
+
+            string Fill(string key, bool capital)
+            {
+                string word;
+                switch (key)
+                {
+                    case "game title": word = title; break;
+                    case "game verb": word = verb[0]; break;
+                    case "game gerund": word = verb[1]; break;
+                    case "game noun": word = subject[0]; break;
+                    case "game plural noun": word = subject[1]; break;
+                    case "game location": word = location[0]; break;
+                    case "the game location": word = The(location[0]); break;
+                    case "game character": word = character[0]; break;
+                    case "the game character": word = The(character[0]); break;
+                    case "game style": word = style; break;
+                    case "game goal": word = goal; break;
+                    default: word = key; break;
+                }
+                return capital && word.Length > 0 ? char.ToUpperInvariant(word[0]) + word.Substring(1) : word;
+            }
+
+            return database.Write(template, Fill, null, character[1]);
+        }
+
+        private static string[] Pick(ReviewDatabase database, WordKind kind, string[] fallback)
+        {
+            List<string[]> options = database.RandomOptions(kind);
+            return options.Count == 0 ? fallback : options[Random.Range(0, options.Count)];
+        }
+
         private static void CheckAll(ReviewDatabase database)
         {
             int count = 0;
