@@ -27,7 +27,8 @@ namespace StarterAssets
     /// <summary>
     /// Put this on the computer. Pressing the pickup key on it sits the player down at it: they stop moving, the view
     /// switches to a camera facing the screen, and the mouse moves a cursor on the screen's world space canvas instead of
-    /// turning the head. Left click presses the buttons under the cursor, right click gets up again.
+    /// turning the head. Left click presses the buttons under the cursor, right click goes back to the
+    /// main screen, and gets up from there.
     /// With a controller there's no cursor: the stick or d-pad moves an outline between the buttons, A presses the
     /// outlined one and B goes back a screen, or gets up.
     /// The canvas's own Graphic Raycaster is switched off, so the real mouse can't click the screen from across the room.
@@ -333,8 +334,8 @@ namespace StarterAssets
 
             if (_exitAction != null && _exitAction.WasPressedThisFrame())
             {
-                // with a controller, B steps back through the screens first
-                if (!controller || _app == null || !_app.GoBack())
+                // back steps through the screens first: out to the main screen, and only then up from the computer
+                if (_app == null || !_app.GoBack())
                 {
                     Exit();
                     return;

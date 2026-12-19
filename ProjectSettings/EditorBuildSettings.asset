@@ -5,7 +5,7 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
+  - enabled: 0
     path: Assets/MyAssets/MainMenu.unity
     guid: 7406eb8f7d87f8541ac87b5b53ed953c
   - enabled: 0

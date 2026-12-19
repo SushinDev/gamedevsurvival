@@ -503,6 +503,10 @@ PrefabInstance:
       value: NecromancerRat
       objectReference: {fileID: 0}
     - target: {fileID: 3305111454413034183, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
+      propertyPath: EatTime
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3305111454413034183, guid: 478c15a3677e6af4fbee2bd2109f55d8, type: 3}
       propertyPath: PoopPrefab
       value: 
       objectReference: {fileID: 0}

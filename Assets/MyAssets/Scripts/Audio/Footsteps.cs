@@ -41,7 +41,8 @@ namespace StarterAssets
             float speed = velocity.magnitude;
 
             // standing still or in the air. the next step comes half a stride after setting off, not straight away
-            if (!_controller.enabled || !_player.Grounded || speed < 0.5f || Time.timeScale == 0.0f)
+            // at the computer or writing a letter the movement script is off, and the controller keeps its last velocity
+            if (!_player.enabled || !_controller.enabled || !_player.Grounded || speed < 0.5f || Time.timeScale == 0.0f)
             {
                 _travelled = WalkStride * 0.5f;
                 return;

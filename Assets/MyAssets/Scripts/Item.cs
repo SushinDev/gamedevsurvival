@@ -722,8 +722,10 @@ namespace StarterAssets
             user.AddHealth(HealthChange * share);
             user.AddPeeNeed(PeeNeedChange * share);
             user.AddPoopNeed(PoopNeedChange * share);
-            user.ChangeHunger(HungerChange * share);
-            user.ChangeThirst(ThirstChange * share);
+            // an upgrade gets more out of food. only what fills: anything that makes you hungrier or thirstier stays as it is
+            float fill = IsFood ? user.Nourishment : 1.0f;
+            user.ChangeHunger(HungerChange * share * (HungerChange > 0.0f ? fill : 1.0f));
+            user.ChangeThirst(ThirstChange * share * (ThirstChange > 0.0f ? fill : 1.0f));
             user.AddSickness(SicknessChange * share);
             if (inspiration) user.AddInspiration(InspirationChange * share);
             user.AddMotivation(MotivationChange * share);

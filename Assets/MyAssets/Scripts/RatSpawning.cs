@@ -60,7 +60,13 @@ namespace StarterAssets
         [Tooltip("Seconds between scans of the scene for food and dirt")]
         [Min(0.1f)] public float ScanInterval = 2.0f;
 
+        [Header("Crowding")]
+        [Tooltip("Once this many rats are alive, each one (this one included) adds Extra Seconds Per Rat to the wait for the next")]
+        [Min(1)] public int SlowFromRats = 3;
+        [Min(0.0f)] public float ExtraSecondsPerRat = 10.0f;
+
         [Header("Live (read only)")]
+        [SerializeField] private int _aliveCount;
         [SerializeField] private int _foodCount;
         [SerializeField] private int _dirtCount;
         [SerializeField] private float _attraction;
@@ -174,8 +180,10 @@ namespace StarterAssets
 
             if (!SpawningEnabled || _ratsPerMinute <= 0.0f) return;
 
-            _progress += _ratsPerMinute / 60.0f * Time.deltaTime;
-            _secondsUntilNextRat = Mathf.Max(0.0f, (1.0f - _progress) * 60.0f / _ratsPerMinute);
+            // the wait for one rat at this rate, longer while the house is already crowded
+            float interval = 60.0f / _ratsPerMinute + Mathf.Max(0, _aliveCount - SlowFromRats + 1) * ExtraSecondsPerRat;
+            _progress += Time.deltaTime / interval;
+            _secondsUntilNextRat = Mathf.Max(0.0f, (1.0f - _progress) * interval);
             if (_progress < 1.0f) return;
 
             // only ever one at a time, even after a long frame
@@ -185,13 +193,26 @@ namespace StarterAssets
 
             // the player looking only puts it off: it comes as soon as they look away
             if (!SpawnRat() && _watched) _retryTimer = RetrySeconds;
-            else _progress = 0.0f;
+            else
+            {
+                _progress = 0.0f;
+                _aliveCount = CountRats();
+            }
+        }
+
+        /// <summary>Starts the wait for the next rat over, for when the player kills one.</summary>
+        public void ResetTimer()
+        {
+            _progress = 0.0f;
+            _retryTimer = 0.0f;
+            _scanTimer = 0.0f;   // the crowd just got smaller
         }
 
         /// <summary>Counts the food and dirt in the scene and works out the rate from them.</summary>
         public void Scan()
         {
             _scanTimer = ScanInterval;
+            _aliveCount = CountRats();
 
             _foodCount = 0;
             foreach (Item item in Item.All)

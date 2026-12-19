@@ -12,21 +12,19 @@ namespace StarterAssets
     /// the computer.
     /// In a build it also pauses when the game loses focus or the mouse is freed by something outside the game (in a
     /// browser, Esc frees the mouse before the game sees the key). On the web, Quit is hidden.
-    /// The start menu is this same prefab with Is Start Menu ticked: it's open from the start, Resume becomes Start Game
-    /// and nothing pauses. So Settings and Credits only need changing in the prefab.
+    /// With Is Start Menu ticked it's also the title menu: the game opens paused on it, with Resume reading Start Game.
+    /// Once that's pressed it's an ordinary pause menu.
     /// </summary>
     [DefaultExecutionOrder(-500)]
     public class PauseMenu : MonoBehaviour
     {
         [Header("Start Menu")]
-        [Tooltip("Ticked only in the start menu scene")]
+        [Tooltip("The game opens paused on this menu, as the title screen")]
         public bool IsStartMenu;
-        [Tooltip("The heading on the main screen, which the start menu rewrites")]
+        [Tooltip("The heading on the main screen, which the title screen rewrites")]
         public TMPro.TMP_Text Title;
         public string StartTitle = "GAME DEV GAME";
         public string StartLabel = "Start Game";
-        [Tooltip("The scene Start Game opens. It has to be in the build's scene list")]
-        public string GameScene = "Assets/MyAssets/TestScene.unity";
 
         [Header("Screens")]
         [Tooltip("Everything shown while paused: the dark background and the screens. Hidden while playing")]
@@ -67,6 +65,10 @@ namespace StarterAssets
         private bool _cursorVisible;
         private float _timeScale = 1.0f;
 
+        private bool _onTitle;          // the title screen is up: only Start Game closes it
+        private string _pauseTitle;
+        private string _resumeLabel;
+
         private bool _lockedAtFrameEnd;
         private bool _browserHadMouse;
         private float _ignoreKeysUntil;
@@ -81,7 +83,7 @@ namespace StarterAssets
 
         private void Awake()
         {
-            if (ResumeButton != null) ResumeButton.onClick.AddListener(() => { if (IsStartMenu) StartGame(); else Resume(); });
+            if (ResumeButton != null) ResumeButton.onClick.AddListener(() => { if (_onTitle) StartGame(); else Resume(); });
             if (SettingsButton != null) SettingsButton.onClick.AddListener(() => Show(SettingsScreen));
             if (CreditsButton != null) CreditsButton.onClick.AddListener(() => Show(CreditsScreen));
             if (QuitButton != null) QuitButton.onClick.AddListener(Quit);
@@ -90,33 +92,31 @@ namespace StarterAssets
 
             if (Root != null) Root.SetActive(false);
 
-            if (IsStartMenu)
-            {
-                if (Title != null) Title.text = StartTitle;
-                TMPro.TMP_Text label = ResumeButton != null ? ResumeButton.GetComponentInChildren<TMPro.TMP_Text>(true) : null;
-                if (label != null) label.text = StartLabel;
-            }
-
             // a browser tab can't close itself
             if (GameSettings.IsWeb && QuitButton != null) QuitButton.gameObject.SetActive(false);
         }
 
         private void Start()
         {
-            if (IsStartMenu)
-            {
-                Time.timeScale = 1.0f;
-                AudioListener.pause = false;
-                Cursor.lockState = CursorLockMode.None;
-                Cursor.visible = true;
-                if (Root != null) Root.SetActive(true);
-                Show(MainScreen);
-                return;
-            }
-
             _playerInput = FindFirstObjectByType<PlayerInput>();
             _inputs = _playerInput != null ? _playerInput.GetComponent<StarterAssetsInputs>() : FindFirstObjectByType<StarterAssetsInputs>();
             StartCoroutine(WatchCursorLock());
+            if (IsStartMenu) OpenTitle();
+        }
+
+        private void OpenTitle()
+        {
+            Pause();
+            _onTitle = true;
+            _wasCursorLocked = true;
+            _lockMode = CursorLockMode.Locked;
+            _cursorVisible = false;
+
+            TMPro.TMP_Text label = ResumeButton != null ? ResumeButton.GetComponentInChildren<TMPro.TMP_Text>(true) : null;
+            _pauseTitle = Title != null ? Title.text : null;
+            _resumeLabel = label != null ? label.text : null;
+            if (Title != null) Title.text = StartTitle;
+            if (label != null) label.text = StartLabel;
         }
 
         private void OnDestroy()
@@ -162,7 +162,7 @@ namespace StarterAssets
 #endif
         }
 
-        private bool CanPauseNow() => !IsStartMenu && !IsPaused && !LetterWriter.IsOpen && isActiveAndEnabled;
+        private bool CanPauseNow() => !IsPaused && !LetterWriter.IsOpen && isActiveAndEnabled;
 
         // pauses so that Resume locks the mouse again, and briefly ignores Esc so the same press doesn't also close the menu
         private void PauseAfterFocusLost()
@@ -175,9 +175,9 @@ namespace StarterAssets
 
         private void Update()
         {
-            if (IsStartMenu)
+            if (_onTitle)
             {
-                UpdateStartMenu();
+                UpdateTitle();
                 return;
             }
 
@@ -232,8 +232,8 @@ namespace StarterAssets
             Show(MainScreen);
         }
 
-        // nothing to pause or resume: Esc or B only goes back a screen
-        private void UpdateStartMenu()
+        // nothing to resume: Esc or B only goes back a screen
+        private void UpdateTitle()
         {
             UpdateControllerMenu();
 
@@ -243,14 +243,16 @@ namespace StarterAssets
             if (back && OnSubScreen && !OnScreenKeyboard.InputBlocked) GoBack();
         }
 
-        /// <summary>Opens the game from the start menu.</summary>
+        /// <summary>The title screen's Start Game button: the game carries on from where it's waiting.</summary>
         public void StartGame()
         {
             GameSettings.Save();
-            // here, on the click itself, as a browser only hands over the mouse to one
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
-            GameRestart.Load(GameScene);
+            _onTitle = false;
+            if (Title != null && _pauseTitle != null) Title.text = _pauseTitle;
+            TMPro.TMP_Text label = ResumeButton != null ? ResumeButton.GetComponentInChildren<TMPro.TMP_Text>(true) : null;
+            if (label != null && _resumeLabel != null) label.text = _resumeLabel;
+            // on the click itself, as a browser only hands over the mouse to one
+            Resume();
         }
 
         private MenuNavigator _navigator;

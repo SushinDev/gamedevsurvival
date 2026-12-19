@@ -403,6 +403,7 @@ namespace StarterAssets
             if (!touching || Time.deltaTime <= 0.0f) return;
             _burnedFrame = Time.frameCount;
             _player.AddHealth(-Settings.PlayerDamagePerSecond * Time.deltaTime);
+            PlayerHurt.Burn();
         }
 
         // one loop for all the fire, at whichever is nearest the camera

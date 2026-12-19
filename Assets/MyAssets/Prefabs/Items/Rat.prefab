@@ -379,7 +379,7 @@ MonoBehaviour:
   MotivationForKill: 20
   ThrownHitKillSpeed: 2
   ThrownHitWindow: 2
-  ThrownHitRewardMultiplier: 2
+  ThrownHitRewardMultiplier: 1.25
   DeathHopSpeed: 2.5
   DeathSpinMin: 1.5
   DeathSpinMax: 3

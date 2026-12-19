@@ -130,6 +130,8 @@ namespace StarterAssets
         public float EatSpeed { get; set; } = 1.0f;
         /// <summary>How many times faster than normal drinks, and water from the sink, are drunk.</summary>
         public float DrinkSpeed { get; set; } = 1.0f;
+        /// <summary>How many times more filling food is. 1 is normal, more with an upgrade.</summary>
+        public float Nourishment { get; set; } = 1.0f;
 
         private float _tickTimer;
         private PlayerInteraction _interaction;

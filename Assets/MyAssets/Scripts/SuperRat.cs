@@ -6,7 +6,8 @@ namespace StarterAssets
     /// What makes a super rat more than a big rat. Goes next to its CritterBrain.
     /// - Leaps at the player now and then (every Pounce Interval seconds or so) when they're in range and in sight. Landing
     ///   on them hurts them by Pounce Damage.
-    /// - Won't stay held: it wriggles in the player's hand and breaks free after Break Free Time, with a sound and a burst.
+    /// - Won't stay held: it wriggles in the player's hand and breaks free after Break Free Time, with a sound and a burst,
+    ///   biting for the same damage on the way.
     /// Its size and poop (human poop) are set on the prefab itself.
     /// </summary>
     [RequireComponent(typeof(CritterBrain))]
@@ -189,9 +190,7 @@ namespace StarterAssets
         {
             _pounceUntil = -1.0f;
 
-            float before = _player.Health;
-            _player.AddHealth(-PounceDamage);
-            StatChangePopup.ShowSince(_player, StatType.Health, before, true);
+            Hurt();
             if (HitSound != null && HitSound.IsSet) SoundManager.PlayAt(HitSound, transform.position, SoundGroup.Items, this, "Super Rat > Hit Sound");
 
             // bounces off them
@@ -199,6 +198,14 @@ namespace StarterAssets
             away.y = 0.0f;
             away = away.sqrMagnitude > 0.0001f ? away.normalized : -transform.forward;
             if (!_body.isKinematic) _body.linearVelocity = away * 1.5f + Vector3.up * 2.0f;
+        }
+
+        private void Hurt()
+        {
+            float before = _player.Health;
+            _player.AddHealth(-PounceDamage);
+            StatChangePopup.ShowSince(_player, StatType.Health, before, true);
+            PlayerHurt.Hit();
         }
 
         // ---------- breaking free ----------
@@ -250,6 +257,7 @@ namespace StarterAssets
 
             _hands.ForceDrop();
             if (_wriggler != null) _wriggler.localRotation = _wrigglerRotation;
+            if (_player != null) Hurt();   // it bites on the way out
 
             // springs out forward and up, away from the player's face, a little to one side
             Transform view = Camera.main != null ? Camera.main.transform : _player.transform;

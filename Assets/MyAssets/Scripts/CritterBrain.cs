@@ -212,6 +212,7 @@ namespace StarterAssets
             if (IsDead) return;
             IsDead = true;
             RewardKill();
+            if (RatSpawning.Instance != null) RatSpawning.Instance.ResetTimer();
         }
 
         private void RewardKill(float multiplier = 1.0f)
@@ -255,7 +256,12 @@ namespace StarterAssets
         {
             if (IsDead) return;
             IsDead = true;
-            if (byPlayer) RewardKill(rewardMultiplier);
+            if (byPlayer)
+            {
+                RewardKill(rewardMultiplier);
+                // a moment's peace for whoever is cleaning up
+                if (RatSpawning.Instance != null) RatSpawning.Instance.ResetTimer();
+            }
 
             if (DeadPrefab != null)
             {

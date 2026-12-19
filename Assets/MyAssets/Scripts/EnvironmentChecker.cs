@@ -43,12 +43,17 @@ namespace StarterAssets
                 float total = 0.0f;
                 foreach (KeyValuePair<Transform, float> entry in _dirt)
                 {
-                    if (entry.Key != null && entry.Key.gameObject.activeInHierarchy) total += entry.Value;
+                    if (entry.Key != null && entry.Key.gameObject.activeInHierarchy) total += Penalty(entry.Key, entry.Value);
                 }
                 return total;
             }
         }
         public static void Unregister(Transform dirt) { _dirt.Remove(dirt); }
+
+        /// <summary>How much trash lying in a trash zone counts, out of its usual penalty.</summary>
+        public const float TrashZoneShare = 0.5f;
+
+        private static float Penalty(Transform dirt, float penalty) => TrashZone.Holds(dirt) ? penalty * TrashZoneShare : penalty;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -101,7 +106,7 @@ namespace StarterAssets
                 if ((dirt.position - center).sqrMagnitude > sqrRadius) continue;
                 if (RequireLineOfSight && !CanSee(start, dirt)) continue;
 
-                total += entry.Value;
+                total += Penalty(dirt, entry.Value);
             }
 
             Stats.Environment = PlayerStats.MaxValue - total;

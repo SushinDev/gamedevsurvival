@@ -29,6 +29,21 @@ namespace StarterAssets
         /// <summary>Every trash zone in the scene.</summary>
         public static readonly List<TrashZone> All = new List<TrashZone>();
 
+        /// <summary>True if this is, or is part of, something lying in a trash zone. It counts for less dirt there.</summary>
+        public static bool Holds(Transform thing)
+        {
+            for (int i = 0; i < All.Count; i++)
+            {
+                List<Item> found = All[i]._found;
+                for (int j = 0; j < found.Count; j++)
+                {
+                    if (found[j] != null && thing.IsChildOf(found[j].transform)) return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>Fires when the fee of any trash zone changes, with the total fee of all of them.</summary>
         public static event Action<float> OnTotalCostChanged;
 

@@ -229,7 +229,7 @@ namespace StarterAssets
         }
 
         [Header("Random Game Ideas (the Random buttons while making a game)")]
-        [Tooltip("Written just like reviews, using the word banks. They can't use *Game ...* tokens, since the game doesn't exist yet. Each word is capitalized for you")]
+        [Tooltip("Written just like reviews, using the word banks and *Game ...* tokens. A title is only offered if the player's game has every *Game ...* word it asks for, and ones using more of them come up more. Each word is capitalized for you")]
         [ReviewPreview(ReviewPreviewKind.Title, 1, 3)] public List<string> GameTitles = new List<string>();
         [Tooltip("One core mechanic per line, written 'verb / gerund', like 'fight / fighting'")]
         [TextArea(4, 20)] public string RandomMechanics = "";
@@ -466,13 +466,6 @@ namespace StarterAssets
             return problems;
         }
 
-        /// <summary>A random title from Game Titles, filled in and capitalized. Empty if there are none.</summary>
-        public string WriteTitle(List<string> picks = null)
-        {
-            string template = PickFrom(GameTitles);
-            return template == null ? "" : TitleCase(Write(template, null, picks));
-        }
-
         // which of the game's words a bank's placeholder can turn into in a random title
         private static string GameTokenFor(string bank)
         {
@@ -491,17 +484,64 @@ namespace StarterAssets
         }
 
         /// <summary>
-        /// A random title like WriteTitle, but each placeholder that matches a word of the player's game (a *Noun*, a
-        /// *Proper Place*, an *Adjective*...) has this chance of being swapped for it. gameWord is given a game token's key
-        /// (like "game noun") and returns the game's word, or nothing if it has none. A second pick (*Verb 2*) is left random.
+        /// A random title from Game Titles, built from the player's game. Titles asking for a word the game doesn't have
+        /// are passed over, as are titles with none of its words, and the more of its words one uses the likelier it is.
+        /// Placeholders like *Noun* or *Adjective* also have this chance of being swapped for the game's word. gameWord is
+        /// given a game token's key (like "game noun") and returns the word, or nothing if there's none. Empty if there
+        /// are no titles.
         /// </summary>
         public string WriteTitle(Func<string, string> gameWord, float chance, List<string> picks = null)
         {
-            string template = PickFrom(GameTitles);
-            if (template == null) return "";
+            List<string> templates = new List<string>();
+            List<int> weights = new List<int>();
+            List<string> wordless = new List<string>();
+            int total = 0;
 
-            template = UseGameWords(template, gameWord, chance);
-            return TitleCase(Write(template, (key, capital) => gameWord != null ? gameWord(key) : key, picks));
+            foreach (string title in GameTitles)
+            {
+                if (string.IsNullOrWhiteSpace(title)) continue;
+
+                string template = UseGameWords(title, gameWord, chance);
+                int words = CountGameWords(template, gameWord);
+                if (words == 0) wordless.Add(template);
+                if (words <= 0) continue;
+
+                templates.Add(template);
+                weights.Add(words);
+                total += words;
+            }
+
+            string picked = null;
+            int roll = total > 0 ? UnityEngine.Random.Range(0, total) : 0;
+            for (int i = 0; i < templates.Count && picked == null; i++)
+            {
+                roll -= weights[i];
+                if (roll < 0) picked = templates[i];
+            }
+
+            if (picked == null) picked = PickFrom(wordless);
+            return picked == null ? "" : TitleCase(Write(picked, (key, capital) => gameWord(key), picks));
+        }
+
+        // how many of the game's words a title uses. -1 if it asks for one the game doesn't have
+        private static int CountGameWords(string template, Func<string, string> gameWord)
+        {
+            int count = 0;
+            string[] pieces = template.Split('*');
+
+            // every other piece is between a pair of stars
+            for (int i = 1; i < pieces.Length; i += 2)
+            {
+                string key = Normalize(pieces[i]);
+                if (key.StartsWith("a ")) key = key.Substring(2);
+                else if (key.StartsWith("an ")) key = key.Substring(3);
+
+                if (Array.IndexOf(GameTokens, key) < 0) continue;
+                if (string.IsNullOrEmpty(gameWord(key))) return -1;
+                count++;
+            }
+
+            return count;
         }
 
         private static string UseGameWords(string template, Func<string, string> gameWord, float chance)
@@ -581,19 +621,8 @@ namespace StarterAssets
             return string.Join(" ", words);
         }
 
-        /// <summary>Problems with a game title: the same checks as a review, and no *Game ...* tokens.</summary>
-        public List<string> CheckTitle(string template)
-        {
-            List<string> problems = Check(template);
-
-            foreach (string token in GameTokens)
-            {
-                if (Normalize(template).Contains("*" + token + "*") || Normalize(template).Contains("*a " + token + "*"))
-                    problems.Add("titles can't use *" + token + "*, the game doesn't exist yet");
-            }
-
-            return problems;
-        }
+        /// <summary>Problems with a game title: the same checks as a review.</summary>
+        public List<string> CheckTitle(string template) => Check(template);
 
         /// <summary>Problems with the Random Mechanics or Random Subjects box.</summary>
         public static List<string> CheckPairs(string text, bool mechanics)

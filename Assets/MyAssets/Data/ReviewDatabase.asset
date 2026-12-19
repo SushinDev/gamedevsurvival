@@ -146,30 +146,48 @@ MonoBehaviour:
     verb* me.
   - the game kept doing something other than it was supposed to.
   GameTitles:
-  - The *Noun* of the *Negative Adjective* *Living Things*
-  - '*Adjective* *Plural Noun*'
-  - '*Things* of *Proper Place*'
-  - '*Name*''s *Positive Adjective* Adventure'
-  - '*Gerund* *Living Things*'
-  - '*Negative Adjective* *Body Part* Simulator'
-  - Escape from *Proper Place*
-  - '*Thing* Tycoon'
-  - '*Length of Time* at *Place*'
-  - '*Adjective* *Noun* Deluxe'
-  - Super *Adjective* *Thing*
-  - '*Gerund* with *Living Things*'
-  - '*Living Things* aren''t *Positive Adjective*'
-  - Probably *Negative Adjective*
-  - '*Positive Adjective* *Fluid*'
-  - '*Activity* with *Person*'
-  - I have no *Body Part* and I must *Verb*
-  - '*Verb* ''til You *Goal*'
-  - The Final *Noun*
-  - To *Verb* is to *Goal*
-  - The *Verb*
-  - The *Noun* of *Place*
-  - '*Name*: The *Gerund* of *Living Things*'
-  - To the *Place*
+  - The *Length of Time* of the *Game Style* *Game Noun*
+  - '*Game Style* *Game Plural Noun*'
+  - '*Game Plural Noun* of *The Game Location*'
+  - '*The Game Character*''s *Game Style* Adventure'
+  - '*Game Gerund* *Game Plural Noun*'
+  - Escape from *The Game Location*
+  - '*Game Noun* Tycoon'
+  - '*Length of Time* at *The Game Location*'
+  - Super *Adjective* *Game Noun*
+  - '*Game Gerund* with *Game Plural Noun*'
+  - '*Game Gerund* with *The Game Character*'
+  - I have no *Body Part* and I must *Game Verb*
+  - '*Game Verb* ''til You *Game Goal*'
+  - The Final *Game Noun*
+  - To *Game Verb* is to *Game Goal*
+  - The *Game Gerund*
+  - The *Game Noun* of *The Game Location*
+  - '*The Game Character*: The *Game Gerund* of *Game Plural Noun*'
+  - To *The Game Location*
+  - The Legend of *The Game Character*
+  - '*Game Style* *Game Noun*'
+  - '*The Game Character*: *Game Goal*'
+  - '*The Game Character* in *Game Location*'
+  - '*Game Verb* the *Game Noun*'
+  - No *Game Noun* for *The Game Character*
+  - I Need to *Game Goal* before I *Game Verb*
+  - Too *Game Style* to *Game Verb*
+  - All *Game Plural Noun* Go to *Game Location*
+  - Attack of the *Game Plural Noun*
+  - Revenge of the *Game Plural Noun*
+  - '*Game Noun* Quest'
+  - Extreme *Game Gerund*
+  - '*Game Noun* *Game Gerund* Simulator'
+  - Don't *Game Verb* the *Game Plural Noun*
+  - Just *Game Verb* It
+  - Lost in *Game Location*
+  - Welcome to *Game Location*
+  - '*The Game Character*''s Revenge'
+  - So You Want to Be *Game Character*
+  - How to *Game Goal*
+  - '*Game Gerund* to *Game Goal*'
+  - '*Game Style* *Game Gerund*'
   RandomMechanics: 'fight / fighting
 
     punch / punching
@@ -192,98 +210,136 @@ MonoBehaviour:
 
     throw / throwing
 
-    jump / platforming
+    climb / climbing
 
-    climb
-    / climbing
+    race
+    / racing
 
-    race / racing
-
-    run from / escaping
+    escape / escaping
 
     swim / swimming
 
-    ride
-    / riding
+    ride / riding
 
-    kick-flip / kick-flipping
+    kick-flip
+    / kick-flipping
 
-    dance-off / dancing
+    out-dance / out-dancing
 
-    creep /
-    creeping
+    creep / creeping
 
-    sneak / sneaking
+    sneak
+    / sneaking
 
     steal / stealing
 
     hack / hacking
 
-    explore
-    / exploring
+    explore / exploring
 
-    discover / discovering
+    discover
+    / discovering
 
     deduce / deducing
 
     loot / looting
 
-    forage
-    / foraging
+    forage / foraging
 
-    gather / gathering
+    gather
+    / gathering
 
     collect / collecting
 
     mine / mining
 
-    fish
-    / fishing
+    fish / fishing
 
-    farm / farming
+    farm
+    / farming
 
     cook / cooking
 
     craft / crafting
 
-    build
-    / building
+    build / building
 
-    manage / managing
+    manage
+    / managing
 
     plan / planning
 
     grind / grinding
 
-    date
-    / dating
+    date / dating
 
-    marry / marrying
+    marry
+    / marrying
 
     hug / hugging
 
     adopt / adopting
 
-    tame
-    / taming
+    tame / taming
 
-    prank / pranking
+    prank
+    / pranking
 
     juggle / juggling
 
     solicit / soliciting
 
-    sue
-    / suing
+    sue / suing
 
-    consume / consuming
+    consume
+    / consuming
 
     eat / eating
 
     drink / drinking
 
-    lick
-    / licking'
+    lick / licking
+
+    drop
+    / dropping
+
+    pop / popping
+
+    kiss / kissing
+
+    smooch / smooching
+
+    tickle
+    / tickling
+
+    nurture / nurturing
+
+    compliment / complimenting
+
+    threaten
+    / threatening
+
+    bite / biting
+
+    insult / insulting
+
+    bury / burying
+
+    appraise
+    / appraising
+
+    buy / buying
+
+    impersonate / impersonating
+
+    save / saving
+
+    destroy
+    / destroying
+
+    survive / surviving
+
+    extract / extracting'
   RandomSubjects: 'wizard / wizards
 
     witch / witches
@@ -335,44 +391,196 @@ MonoBehaviour:
 
     dinosaur / dinosaurs
 
-    castle
-    / castles
-
-    grandma / grannies
+    grandma
+    / grannies
 
     grandpa / grandads
 
     mom / mommies
 
-    dad
-    / daddies
+    dad / daddies
 
-    cop / police
+    cop
+    / police
 
     criminal / criminals
 
     chef / chefs
 
-    landlord
-    / landlords
+    landlord / landlords
 
-    neighbor / neighbors
+    neighbor
+    / neighbors
 
     cat / cats
 
     puppy / puppies
 
-    rat
-    / rats
+    rat / rats
 
-    fish / fish
+    fish /
+    fish
 
     potato / potatoes
 
     berry / berries
 
-    pickle
-    / pickles'
+    pickle / pickles
+
+    toaster
+    / toasters
+
+    used car / used cars
+
+    college fund / college funds
+
+    contraceptive
+    / contraceptives
+
+    firearm / firearms
+
+    pistol / pistols
+
+    gun / guns
+
+    sock
+    / socks
+
+    crayon / crayons
+
+    battery / batteries
+
+    spoon / spoons
+
+    rubber
+    duck / rubber ducks
+
+    food / food
+
+    tuna salad / tuna salads
+
+    casserole
+    / casseroles
+
+    hot dog / hot dogs
+
+    sandwich / sandwiches
+
+    meatloaf
+    / meatloaves
+
+    nut / nuts
+
+    uncle / uncles
+
+    aunt / aunts
+
+    brother
+    / brothers
+
+    sister / sisters
+
+    cousin / cousins
+
+    boss / bosses
+
+    roommate
+    / roommates
+
+    mailman / mailmen
+
+    dentist / dentists
+
+    therapist / therapists
+
+    parole
+    officer / parole officers
+
+    babysitter / babysitters
+
+    mistress / mistresses
+
+    cab
+    driver / cab drivers
+
+    AI girlfriend / AI girlfriends
+
+    AI boyfriend /
+    AI boyfriends
+
+    stalker / stalkers
+
+    wife / wives
+
+    husband / husbands
+
+    parent
+    / parents
+
+    grandparent / grandparents
+
+    coworker / coworkers
+
+    in-law
+    / in-laws
+
+    nurse / nurses
+
+    accountant / accountants
+
+    firefighter
+    / firefighters
+
+    lawyer / lawyers
+
+    kitten / kittens
+
+    sweety / sweeties
+
+    babe
+    / babes
+
+    champ / champs
+
+    legend / legends
+
+    masterpiece / masterpieces
+
+    star
+    / stars
+
+    treat / treats
+
+    throat / throats
+
+    forehead / foreheads
+
+    liver
+    / livers
+
+    eye / eyes
+
+    heart / hearts
+
+    brain / brains
+
+    spine /
+    spines
+
+    package / packages
+
+    junk / junk
+
+    hand / hands
+
+    stomach
+    / stomachs
+
+    ankle / ankles
+
+    egg / eggs
+
+    bean / beans'
   RandomLocations: 'the sewers
 
     the city
@@ -424,7 +632,11 @@ MonoBehaviour:
     the
     abyss
 
-    neverland'
+    neverland
+
+    the closet
+
+    purgatory'
   RandomCharacters: 'John Gamedev (he)
 
     an android (it)
@@ -636,7 +848,11 @@ MonoBehaviour:
 
       contraceptive
 
-      robot'
+      robot
+
+      firearm
+
+      pistol'
     Includes: food
   - Name: Things
     Words: 'socks
@@ -658,7 +874,9 @@ MonoBehaviour:
 
       contraceptives
 
-      robots'
+      robots
+
+      guns'
     Includes: foods
   - Name: Food
     Words: 'pickle
@@ -842,7 +1060,14 @@ MonoBehaviour:
 
       the abyss
 
-      neverland'
+      neverland
+
+      the
+      closet
+
+      purgatory
+
+      a castle'
     Includes: 
   - Name: =ACTIONS===========
     Words: 
@@ -860,7 +1085,77 @@ MonoBehaviour:
 
       pop
 
-      lick'
+      lick
+
+      bury
+
+      appraise
+
+      buy
+
+      impersonate
+
+      survive
+
+      extract
+
+      escape
+
+      out-dance
+
+      grapple
+
+      throw
+
+      climb
+
+      race
+
+      swim
+
+      ride
+
+      creep
+
+      sneak
+
+      explore
+
+      discover
+
+      deduce
+
+      forage
+
+      gather
+
+      collect
+
+      mine
+
+      fish
+
+      farm
+
+      cook
+
+      craft
+
+      build
+
+      manage
+
+      plan
+
+      grind
+
+      tame
+
+      solicit
+
+      consume
+
+      drink'
     Includes: 'Positive Verb
 
       Negative Verb'
@@ -883,7 +1178,11 @@ MonoBehaviour:
 
       love
 
-      compliment'
+      compliment
+
+      save
+
+      date'
     Includes: 
   - Name: Negative Verb
     Words: 'punch
@@ -906,7 +1205,21 @@ MonoBehaviour:
 
       bite
 
-      insult'
+      insult
+
+      destroy
+
+      fight
+
+      slash
+
+      shoot
+
+      steal
+
+      hack
+
+      loot'
     Includes: 
   - Name: Gerund
     Words: 'licking
@@ -947,7 +1260,99 @@ MonoBehaviour:
 
       popping
 
-      smooching'
+      smooching
+
+      kissing
+
+      nurturing
+
+      complimenting
+
+      threatening
+
+      biting
+
+      insulting
+
+      buying
+
+      impersonating
+
+      saving
+
+      destroying
+
+      surviving
+
+      extracting
+
+      escaping
+
+      out-dancing
+
+      grappling
+
+      slashing
+
+      attacking
+
+      shooting
+
+      throwing
+
+      climbing
+
+      swimming
+
+      riding
+
+      creeping
+
+      sneaking
+
+      stealing
+
+      hacking
+
+      exploring
+
+      discovering
+
+      deducing
+
+      looting
+
+      foraging
+
+      gathering
+
+      collecting
+
+      mining
+
+      farming
+
+      cooking
+
+      crafting
+
+      building
+
+      managing
+
+      planning
+
+      grinding
+
+      dating
+
+      taming
+
+      soliciting
+
+      consuming
+
+      drinking'
     Includes: Activity
   - Name: Activity
     Words: 'spelunking
@@ -1471,6 +1876,31 @@ MonoBehaviour:
 
       pure cinema'
     Includes: 
+  - Name: Neutral Descriptor
+    Words: 'ok
+
+      not bad
+
+      totally average
+
+      just fine
+
+      a video
+      game
+
+      definitely a game
+
+      playable
+
+      decent
+
+      worth it
+      on sale
+
+      not the worst
+
+      could be worse'
+    Includes: 
   - Name: Body Part
     Words: 'throat
 
@@ -1492,7 +1922,9 @@ MonoBehaviour:
 
       hand
 
-      stomach'
+      stomach
+
+      ankle'
     Includes: 
   - Name: Fluid
     Words: 'vomit
@@ -1589,32 +2021,12 @@ MonoBehaviour:
 
       minute
 
-      hour'
-    Includes: 
-  - Name: Neutral Descriptor
-    Words: 'ok
+      hour
 
-      not bad
+      five
+      nights
 
-      totally average
-
-      just fine
-
-      a video
-      game
-
-      definitely a game
-
-      playable
-
-      decent
-
-      worth it
-      on sale
-
-      not the worst
-
-      could be worse'
+      seven days'
     Includes: 
   PlayerWordCap: 0.25
   PlayerWordBanks:

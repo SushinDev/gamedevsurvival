@@ -284,6 +284,8 @@ MonoBehaviour:
   VignettePulseSpeed: 1
   VignettePulseDim: 0.4
   VignettePulseSwell: 0.05
+  BurnFlashesPerSecond: 3
+  BurnFlashDim: 0.75
   VignetteScroll: 0
   VignetteScrollSpeed: 0.3
   VignetteScrollDistance: 0.05
@@ -373,6 +375,8 @@ MonoBehaviour:
   VignettePulseSpeed: 1
   VignettePulseDim: 0.4
   VignettePulseSwell: 0.05
+  BurnFlashesPerSecond: 3
+  BurnFlashDim: 0.75
   VignetteScroll: 0
   VignetteScrollSpeed: 0.3
   VignetteScrollDistance: 0.05
@@ -668,8 +672,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Cancel
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 46123f88e16dae948ad7f7996c893904, type: 2}
-  m_sharedMaterial: {fileID: 1327192433648088445, guid: b5d1eb3224f66654894376484ce61614, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 178a061070b830d49b3776d2b3adb16c, type: 2}
+  m_sharedMaterial: {fileID: -5722163114887017120, guid: 178a061070b830d49b3776d2b3adb16c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -5604,6 +5608,7 @@ MonoBehaviour:
   RandomizeRotation: 1
   IsPee: 0
   WashRadius: 0.4
+  DouseRadius: 0.2
   OverlapRadius: 0.25
   MaxOverlappingDecals: 2
   MaxTotalDecals: 1000
@@ -5726,8 +5731,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: exit hint
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 46123f88e16dae948ad7f7996c893904, type: 2}
-  m_sharedMaterial: {fileID: -5713235714714525122, guid: 46123f88e16dae948ad7f7996c893904, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 178a061070b830d49b3776d2b3adb16c, type: 2}
+  m_sharedMaterial: {fileID: -5722163114887017120, guid: 178a061070b830d49b3776d2b3adb16c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -5886,6 +5891,8 @@ MonoBehaviour:
   VignettePulseSpeed: 1
   VignettePulseDim: 0.4
   VignettePulseSwell: 0.05
+  BurnFlashesPerSecond: 3
+  BurnFlashDim: 0.75
   VignetteScroll: 0
   VignetteScrollSpeed: 0.3
   VignetteScrollDistance: 0.05
@@ -5986,8 +5993,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Text
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 46123f88e16dae948ad7f7996c893904, type: 2}
-  m_sharedMaterial: {fileID: -5713235714714525122, guid: 46123f88e16dae948ad7f7996c893904, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 178a061070b830d49b3776d2b3adb16c, type: 2}
+  m_sharedMaterial: {fileID: -5722163114887017120, guid: 178a061070b830d49b3776d2b3adb16c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -6545,6 +6552,8 @@ MonoBehaviour:
   VignettePulseSpeed: 1
   VignettePulseDim: 0.4
   VignettePulseSwell: 0.05
+  BurnFlashesPerSecond: 3
+  BurnFlashDim: 0.75
   VignetteScroll: 1
   VignetteScrollSpeed: 0.3
   VignetteScrollDistance: 0.05
@@ -6935,8 +6944,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: '[CTRL Key]'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 46123f88e16dae948ad7f7996c893904, type: 2}
-  m_sharedMaterial: {fileID: -5713235714714525122, guid: 46123f88e16dae948ad7f7996c893904, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 178a061070b830d49b3776d2b3adb16c, type: 2}
+  m_sharedMaterial: {fileID: -5722163114887017120, guid: 178a061070b830d49b3776d2b3adb16c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -12740,6 +12749,7 @@ MonoBehaviour:
   RandomizeRotation: 1
   IsPee: 1
   WashRadius: 0.4
+  DouseRadius: 0.2
   OverlapRadius: 0.25
   MaxOverlappingDecals: 2
   MaxTotalDecals: 1000
@@ -17753,6 +17763,7 @@ MonoBehaviour:
   RandomizeRotation: 1
   IsPee: 0
   WashRadius: 0.4
+  DouseRadius: 0.2
   OverlapRadius: 0.25
   MaxOverlappingDecals: 2
   MaxTotalDecals: 1000
@@ -29468,6 +29479,8 @@ MonoBehaviour:
   VignettePulseSpeed: 1
   VignettePulseDim: 0.4
   VignettePulseSwell: 0.05
+  BurnFlashesPerSecond: 3
+  BurnFlashDim: 0.75
   VignetteScroll: 0
   VignetteScrollSpeed: 0.3
   VignetteScrollDistance: 0.05
@@ -30241,8 +30254,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Submit
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 46123f88e16dae948ad7f7996c893904, type: 2}
-  m_sharedMaterial: {fileID: 1327192433648088445, guid: b5d1eb3224f66654894376484ce61614, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 178a061070b830d49b3776d2b3adb16c, type: 2}
+  m_sharedMaterial: {fileID: -5722163114887017120, guid: 178a061070b830d49b3776d2b3adb16c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -30838,6 +30851,8 @@ MonoBehaviour:
   VignettePulseSpeed: 1
   VignettePulseDim: 0.4
   VignettePulseSwell: 0.05
+  BurnFlashesPerSecond: 3
+  BurnFlashDim: 0.75
   VignetteScroll: 0
   VignetteScrollSpeed: 0.3
   VignetteScrollDistance: 0.05
@@ -30939,8 +30954,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Dead Rat!
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 46123f88e16dae948ad7f7996c893904, type: 2}
-  m_sharedMaterial: {fileID: -5713235714714525122, guid: 46123f88e16dae948ad7f7996c893904, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 178a061070b830d49b3776d2b3adb16c, type: 2}
+  m_sharedMaterial: {fileID: -5722163114887017120, guid: 178a061070b830d49b3776d2b3adb16c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -31591,8 +31606,8 @@ MonoBehaviour:
 
     [E] THROW'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 46123f88e16dae948ad7f7996c893904, type: 2}
-  m_sharedMaterial: {fileID: -5713235714714525122, guid: 46123f88e16dae948ad7f7996c893904, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 178a061070b830d49b3776d2b3adb16c, type: 2}
+  m_sharedMaterial: {fileID: -5722163114887017120, guid: 178a061070b830d49b3776d2b3adb16c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -31887,8 +31902,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: '[X Key]'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 46123f88e16dae948ad7f7996c893904, type: 2}
-  m_sharedMaterial: {fileID: -5713235714714525122, guid: 46123f88e16dae948ad7f7996c893904, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 178a061070b830d49b3776d2b3adb16c, type: 2}
+  m_sharedMaterial: {fileID: -5722163114887017120, guid: 178a061070b830d49b3776d2b3adb16c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -37404,6 +37419,7 @@ MonoBehaviour:
   RandomizeRotation: 1
   IsPee: 1
   WashRadius: 0.4
+  DouseRadius: 0.2
   OverlapRadius: 0.25
   MaxOverlappingDecals: 2
   MaxTotalDecals: 1000
@@ -37771,6 +37787,8 @@ MonoBehaviour:
   VignettePulseSpeed: 1
   VignettePulseDim: 0.4
   VignettePulseSwell: 0.05
+  BurnFlashesPerSecond: 3
+  BurnFlashDim: 0.75
   VignetteScroll: 0
   VignetteScrollSpeed: 0.3
   VignetteScrollDistance: 0.05
@@ -38501,8 +38519,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Title
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 46123f88e16dae948ad7f7996c893904, type: 2}
-  m_sharedMaterial: {fileID: -5713235714714525122, guid: 46123f88e16dae948ad7f7996c893904, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 178a061070b830d49b3776d2b3adb16c, type: 2}
+  m_sharedMaterial: {fileID: -5722163114887017120, guid: 178a061070b830d49b3776d2b3adb16c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -39923,6 +39941,8 @@ MonoBehaviour:
   VignettePulseSpeed: 1
   VignettePulseDim: 0.4
   VignettePulseSwell: 0.05
+  BurnFlashesPerSecond: 3
+  BurnFlashDim: 0.75
   VignetteScroll: 0
   VignetteScrollSpeed: 0.3
   VignetteScrollDistance: 0.05
@@ -40272,6 +40292,8 @@ MonoBehaviour:
   VignettePulseSpeed: 1
   VignettePulseDim: 0.4
   VignettePulseSwell: 0.05
+  BurnFlashesPerSecond: 3
+  BurnFlashDim: 0.75
   VignetteScroll: 0
   VignetteScrollSpeed: 0.3
   VignetteScrollDistance: 0.05
@@ -40608,6 +40630,8 @@ MonoBehaviour:
   VignettePulseSpeed: 1
   VignettePulseDim: 0.4
   VignettePulseSwell: 0.05
+  BurnFlashesPerSecond: 3
+  BurnFlashDim: 0.75
   VignetteScroll: 0
   VignetteScrollSpeed: 0.3
   VignetteScrollDistance: 0.05
@@ -41077,6 +41101,8 @@ MonoBehaviour:
   VignettePulseSpeed: 1
   VignettePulseDim: 0.4
   VignettePulseSwell: 0.05
+  BurnFlashesPerSecond: 3
+  BurnFlashDim: 0.75
   VignetteScroll: 0
   VignetteScrollSpeed: 0.3
   VignetteScrollDistance: 0.05

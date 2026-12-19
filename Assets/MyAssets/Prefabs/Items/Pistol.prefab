@@ -81,6 +81,7 @@ MonoBehaviour:
   IsDeadCritter: 0
   Flushable: 0
   CanBeBagged: 0
+  CanGoInCrates: 1
   PickupPrompt: Pick up
   UsePrompt: Shoot
   ThrowPrompt: Throw
@@ -91,6 +92,7 @@ MonoBehaviour:
   ReplacementPrefab: {fileID: 5961037686717522323, guid: b50b7625493cf104fa90547cd36e8bc0, type: 3}
   BittenPrefab: {fileID: 0}
   MouthRotation: {x: 0, y: 0, z: 0}
+  MouthPosition: {x: 0, y: 0, z: 0}
   HoldPosition: {x: 0, y: -0.15, z: -0.3}
   HoldRotation: {x: 0, y: 0, z: 0}
   PlaceRotation: {x: 0, y: 0, z: 90}
@@ -107,6 +109,7 @@ MonoBehaviour:
   SicknessChange: 0
   InspirationChange: 0
   MotivationChange: 0
+  DrunkennessChange: 0
   SicknessWhileHeld: 0
   ConsumeOnUse: 0
   OnUsed:
@@ -130,7 +133,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38501078dd9926648acc0a93f4719a92, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StarterAssets.Pistol
-  MaxAmmo: 8
+  MaxAmmo: 16
   FireCooldown: 0.1
   EmptySwapDelay: 0.4
   InfiniteAmmo: 0
@@ -139,9 +142,12 @@ MonoBehaviour:
   DischargeKick: 0.5
   DischargeBurstMin: 1
   DischargeBurstMax: 1
+  CookOffMinWait: 2
+  CookOffMaxWait: 3
   BulletPrefab: {fileID: 703455647589438427, guid: 854f07b8d240289469a70bed4d4b55b1, type: 3}
   BulletSpeed: 90
   Range: 90
+  BulletGravity: 0
   SpreadAngle: 0.25
   HitWidth: 0.25
   MaxRicochets: 4

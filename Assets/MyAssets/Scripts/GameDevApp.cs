@@ -190,6 +190,8 @@ namespace StarterAssets
         PoopCapacity,       // Value multiplies how much poop can be held
         EatSpeed,           // Value is how many times faster food is eaten
         DrinkSpeed,         // Value is how many times faster drinks and water are drunk
+        RestCost,           // what Rest used up by developing and polishing is multiplied by
+        Nourishment,        // Value is how many times more filling food is, like 1.5
     }
 
     /// <summary>Something the player can buy with Game Dev EXP on the Upgrades screen.</summary>
@@ -234,10 +236,10 @@ namespace StarterAssets
         public float Inspiration = 0.0f;
 
         /// <summary>Uses up the stats for this many seconds of work. The scales come from cost upgrades, 1 being full cost.</summary>
-        public void Apply(PlayerStats stats, float seconds, float motivationScale = 1.0f, float inspirationScale = 1.0f)
+        public void Apply(PlayerStats stats, float seconds, float motivationScale = 1.0f, float inspirationScale = 1.0f, float restScale = 1.0f)
         {
             stats.AddMotivation(-Motivation * motivationScale * seconds);
-            stats.AddRest(-Rest * seconds);
+            stats.AddRest(-Rest * restScale * seconds);
             // working burns through food and drink, which turn into poop and pee need like any other
             stats.DigestHunger(Hunger * seconds);
             stats.DigestThirst(Thirst * seconds);
@@ -356,7 +358,9 @@ namespace StarterAssets
         [Tooltip("Title screen: the line explaining what to do")]
         [TextArea(1, 3)] public string TitleScreenHint = "Every game needs a new title.";
         [Tooltip("Title screen: the chance, for each word in a random title that matches one of the game's words (a noun, a place, a verb and so on), that it's swapped for the game's own word")]
-        [Range(0.0f, 1.0f)] public float TitleGameWordChance = 0.75f;
+        [Range(0.0f, 1.0f)] public float TitleGameWordChance = 1.0f;
+        [Tooltip("Upgrades screen: how solid an upgrade that can't be bought right now looks. 1 is the same as one that can")]
+        [Range(0.1f, 1.0f)] public float UnbuyableShade = 0.4f;
         [Tooltip("Title screen: grey text in the empty title box")]
         public string TitleBoxText = "Title";
         [Tooltip("Core Mechanic screen: the line explaining what to do")]
@@ -429,6 +433,8 @@ namespace StarterAssets
         [Header("Ship It Screen")]
         [Tooltip("Optional. Sums up the game about to ship")]
         public TMP_Text ShipSummaryText;
+        [Tooltip("Name your game screen: the whole game described, the same as on the polish screen")]
+        public TMP_Text TitleSummaryText;
         public ComputerHoldButton PolishButton;
         public TMP_Text PolishLabel;
         public RectTransform PolishBarBack;
@@ -891,7 +897,7 @@ namespace StarterAssets
             GoHome();
         }
 
-        // the controller's B: closes a pop up, or presses this screen's home button if it has one
+        // back (right click, or the controller's B): closes a pop up, or goes back towards the home screen
         public bool GoBack()
         {
             if (IdeaPickerPanel != null && IdeaPickerPanel.activeSelf)
@@ -918,7 +924,11 @@ namespace StarterAssets
                     return true;
                 }
             }
-            return false;
+
+            // a screen with no home button still backs out to home first. a new review waiting to be accepted doesn't
+            if (_screen == Screen.Review && !_viewingOld && _pendingPay > 0.0f) return false;
+            GoHome();
+            return true;
         }
 
         public void ScrollTo(RectTransform item) { }   // nothing here scrolls
@@ -1261,6 +1271,7 @@ namespace StarterAssets
             {
                 ShipSummaryText.text = Pitch(ShipPitchFor(Complexity));
             }
+            if (TitleSummaryText != null && screen == Screen.Title) TitleSummaryText.text = Pitch(ShipPitchFor(Complexity));
 
             if (MakeGameLabel != null) MakeGameLabel.text = IsGameInProgress() ? "Continue Game" : "Make Game";
             if (screen == Screen.Home) RefreshExp();
@@ -1649,6 +1660,7 @@ namespace StarterAssets
             stats.PoopCapacity = PlayerStats.MaxValue * Boost(UpgradeEffect.PoopCapacity);
             stats.EatSpeed = Boost(UpgradeEffect.EatSpeed);
             stats.DrinkSpeed = Boost(UpgradeEffect.DrinkSpeed);
+            stats.Nourishment = Boost(UpgradeEffect.Nourishment);
         }
 
         public bool Owns(GameDevUpgrade upgrade) => upgrade != null && OwnedUpgrades.Contains(upgrade.Id);
@@ -1730,6 +1742,10 @@ namespace StarterAssets
                 bool owned = Owns(upgrade);
                 string needed = MissingRequirements(upgrade);
                 SetInteractable(UpgradeRows[i], !owned);
+                // darkened while it can't be bought. it can still be clicked, to be told why
+                bool buyable = !owned && needed.Length == 0 && GameDevExp >= upgrade.Cost;
+                if (!UpgradeRows[i].TryGetComponent(out CanvasGroup shade)) shade = UpgradeRows[i].gameObject.AddComponent<CanvasGroup>();
+                shade.alpha = buyable ? 1.0f : UnbuyableShade;
 
                 // name and price on top, what it does underneath
                 string price;
@@ -2420,6 +2436,8 @@ namespace StarterAssets
                 case "game character": kind = WordKind.MainCharacter; break;
                 case "game style": kind = WordKind.CoreStyle; break;
                 case "game goal": kind = WordKind.MainGoal; break;
+                case "the game location": return WithThe(TitleGameWord("game location"));
+                case "the game character": return WithThe(TitleGameWord("game character"));
                 default: return "";
             }
 
@@ -3101,7 +3119,7 @@ namespace StarterAssets
 
             // what's actually taken (stats stop at 0) is remembered, so scrapping the game can give it back
             float motivation = stats.Motivation, inspiration = stats.Inspiration;
-            drain.Apply(stats, step / speed, MotivationCostScale, InspirationCostScale);
+            drain.Apply(stats, step / speed, MotivationCostScale, InspirationCostScale, CostScale(UpgradeEffect.RestCost));
             SpentMotivation += Mathf.Max(0.0f, motivation - stats.Motivation);
             SpentInspiration += Mathf.Max(0.0f, inspiration - stats.Inspiration);
             PlaytestLog.Work(button == PolishButton ? "Polished \"" + CurrentTitle + "\"" : "Developed " + PartName(_part),

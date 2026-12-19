@@ -105,6 +105,10 @@ namespace StarterAssets
                 60, "complexity2", UpgradeEffect.EatSpeed, 2.0f),
             new GameDevUpgrade("drinkfast", "Drink Faster", "Drinking takes half as long, for the same benefits. Works at the sink too.",
                 60, "complexity2", UpgradeEffect.DrinkSpeed, 2.0f),
+            new GameDevUpgrade("restcost", "Deep Focus", "Developing and polishing tire you out a third less.",
+                150, "complexity3", UpgradeEffect.RestCost, 0.67f),
+            new GameDevUpgrade("nourishment", "Iron Stomach", "Food fills you up half as much again.",
+                150, "complexity3", UpgradeEffect.Nourishment, 1.5f),
         };
     }
 }

@@ -241,7 +241,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38501078dd9926648acc0a93f4719a92, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StarterAssets.Pistol
-  MaxAmmo: 100
+  MaxAmmo: 200
   FireCooldown: 0.09
   EmptySwapDelay: 0.4
   InfiniteAmmo: 0

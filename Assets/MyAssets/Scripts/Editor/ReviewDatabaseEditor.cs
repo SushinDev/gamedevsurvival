@@ -50,7 +50,6 @@ namespace StarterAssets
         /// <summary>A review, title or letter filled in with random words and a random made up game.</summary>
         public static string Proofread(ReviewDatabase database, string template, int complexity, bool isTitle, bool isLetter)
         {
-            if (isTitle) return ReviewDatabase.TitleCase(database.Write(template, null));
             if (isLetter) return database.Write(template.Replace("*?", "*"), null);
 
             string[] verb = Pick(database, WordKind.CoreMechanic, new[] { "fight", "fighting" });
@@ -59,7 +58,8 @@ namespace StarterAssets
             string[] character = Pick(database, WordKind.MainCharacter, new[] { "a store clerk", "she" });
             string style = Pick(database, WordKind.CoreStyle, new[] { "gorey", "" })[0];
             string goal = Pick(database, WordKind.MainGoal, new[] { "kill god", "" })[0];
-            string title = database.WriteTitle();
+            // a title made for another title can't ask for one itself
+            string title = isTitle ? "" : SampleTitle(database);
             if (string.IsNullOrEmpty(title)) title = "Rat Rampage";
 
             string The(string text) => text.StartsWith("a ") ? "the " + text.Substring(2) : text.StartsWith("an ") ? "the " + text.Substring(3) : text;
@@ -85,7 +85,14 @@ namespace StarterAssets
                 return capital && word.Length > 0 ? char.ToUpperInvariant(word[0]) + word.Substring(1) : word;
             }
 
-            return database.Write(template, Fill, null, character[1]);
+            string written = database.Write(template, Fill, null, character[1]);
+            return isTitle ? ReviewDatabase.TitleCase(written) : written;
+        }
+
+        private static string SampleTitle(ReviewDatabase database)
+        {
+            string template = ReviewDatabase.PickFrom(database.GameTitles);
+            return template == null ? "" : Proofread(database, template, 3, true, false);
         }
 
         private static string[] Pick(ReviewDatabase database, WordKind kind, string[] fallback)
@@ -189,7 +196,7 @@ namespace StarterAssets
             }
 
             text += "\n\nTITLES: ";
-            for (int i = 0; i < 3; i++) text += (i > 0 ? ", " : "") + database.WriteTitle();
+            for (int i = 0; i < 3; i++) text += (i > 0 ? ", " : "") + SampleTitle(database);
             return text;
         }
     }

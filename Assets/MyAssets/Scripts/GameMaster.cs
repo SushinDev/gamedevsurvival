@@ -163,7 +163,8 @@ namespace StarterAssets
 
         private void Update()
         {
-            if (!Mathf.Approximately(GameSpeed, _appliedSpeed))
+            // not while paused, which includes the title menu the game opens on
+            if (!PauseMenu.IsPaused && !Mathf.Approximately(GameSpeed, _appliedSpeed))
             {
                 Time.timeScale = GameSpeed;
                 _appliedSpeed = GameSpeed;
